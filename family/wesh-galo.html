@@ -1,0 +1,868 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>وش قالوا؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
+<style>
+/* Layout: a TV game-show stage — scoreboard strip, question card, flip-tile answer board, host controls under it. Single deliberate dark "studio" look. */
+:root{
+  --bg:#13143a; --stage:#1d1f52; --line:#33367a;
+  --tile:#f4b63f; --tile-deep:#c98a14; --tile-ink:#2b1700;
+  --hidden:#2a2d6e; --hidden-ink:#c7c9ff;
+  --ink:#f3f1ff; --muted:#a3a5d6;
+  --strike:#ff5a5f; --teamA:#43d1c4; --teamB:#ff8fc7; --win:#6ee07a;
+  --display:"Lalezar","Readex Pro",system-ui,sans-serif;
+  --body:"Readex Pro",system-ui,"Segoe UI",Tahoma,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);margin:0}
+.app{direction:rtl;max-width:960px;margin:0 auto;padding-inline:16px;padding-block:18px 40px;display:flex;flex-direction:column;gap:18px;
+  background:radial-gradient(ellipse at 50% -10%,rgba(244,182,63,.16),transparent 60%)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:0}
+button{font-family:var(--body);cursor:pointer;border-radius:12px;font-size:15px;font-weight:500;padding:11px 16px;color:var(--ink);background:var(--stage);border:1px solid var(--line);transition:transform .12s,background .15s}
+button:hover{background:var(--line)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+button.primary{background:var(--tile);color:var(--tile-ink);border-color:var(--tile-deep);font-weight:700}
+button.primary:hover{background:#ffc75a}
+button.danger{background:var(--strike);border-color:#c73a3f;color:#fff;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-size:clamp(34px,7vw,52px);line-height:1;color:var(--tile);text-shadow:0 3px 0 var(--tile-deep),0 0 30px rgba(244,182,63,.35)}
+.logo small{display:block;font-family:var(--body);font-size:13px;color:var(--muted);text-shadow:none;margin-top:6px;font-weight:400}
+.tiny{display:flex;gap:8px}
+.tiny button{padding:8px 12px;font-size:13px}
+
+/* setup */
+.panel{background:var(--stage);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+label.check{flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+label.check input{width:18px;height:18px}
+input,select,textarea{font-family:var(--body);font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;direction:rtl}
+textarea{min-height:170px;line-height:1.7;resize:vertical}
+details summary{cursor:pointer;color:var(--tile);font-weight:500}
+.hint{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--muted)}
+.rules b{color:var(--ink);display:block;font-family:var(--display);font-weight:400;font-size:19px}
+
+/* scoreboard */
+.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.team{background:var(--stage);border:2px solid var(--line);border-radius:18px;padding:10px 14px;text-align:center;display:flex;flex-direction:column;gap:2px;transition:border-color .2s,box-shadow .2s;color:var(--ink)}
+.team .nm{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .sc{font-family:var(--display);font-size:clamp(30px,6vw,44px);line-height:1.1;font-variant-numeric:tabular-nums}
+.team.a .sc{color:var(--teamA)} .team.b .sc{color:var(--teamB)}
+.team.active.a{border-color:var(--teamA);box-shadow:0 0 0 4px rgba(67,209,196,.18)}
+.team.active.b{border-color:var(--teamB);box-shadow:0 0 0 4px rgba(255,143,199,.18)}
+.team .turn{font-size:11px;letter-spacing:.04em;color:var(--muted);min-height:15px}
+.pot{background:var(--tile);color:var(--tile-ink);border-radius:18px;padding:8px 16px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:92px;box-shadow:inset 0 -4px 0 var(--tile-deep)}
+.pot .lbl{font-size:11px;font-weight:700}
+.pot .val{font-family:var(--display);font-size:clamp(28px,6vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+.pot .mult{font-size:12px;font-weight:700}
+
+/* question */
+.qbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:14px}
+.chip{background:var(--stage);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.chip.x2{background:var(--strike);border-color:var(--strike);color:#fff;font-weight:700}
+.question{font-family:var(--display);font-size:clamp(24px,4.6vw,36px);line-height:1.4;text-align:center;background:linear-gradient(180deg,var(--stage),var(--bg));border:1px solid var(--line);border-radius:20px;padding:18px 16px}
+
+.survey{margin:0 0 -10px;text-align:center;font-size:13px;letter-spacing:.04em;color:var(--tile)}
+.tv .survey{font-size:clamp(14px,1.6vw,26px)}
+/* board */
+.board{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;gap:10px;background:#0c0d29;border:3px solid var(--tile-deep);border-radius:22px;padding:12px;perspective:900px}
+.tile{height:64px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.4,.5,1);cursor:pointer;border-radius:12px;padding:0;border:0;background:none}
+.tile:hover{background:none}
+.tile .face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tile .front{background:linear-gradient(180deg,#34388a,var(--hidden));border:1px solid #4a4fa8;justify-content:center;color:var(--hidden-ink);gap:10px}
+.tile .num{font-family:var(--display);font-size:26px;width:44px;height:44px;border-radius:50%;background:#1a1c4d;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #5a60c4}
+.tile .peek{position:absolute;inset-inline:12px;bottom:4px;font-size:11px;color:var(--muted);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tile .back{background:linear-gradient(180deg,#ffc95e,var(--tile));color:var(--tile-ink);transform:rotateX(180deg);justify-content:space-between;padding-inline:14px 0;overflow:hidden;box-shadow:inset 0 -3px 0 var(--tile-deep)}
+.tile .ans{font-weight:700;font-size:clamp(15px,2.6vw,19px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .pts{font-family:var(--display);font-size:28px;background:var(--tile-deep);color:#fff8e6;height:100%;min-width:60px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.tile.open{transform:rotateX(180deg);cursor:default}
+.tile.empty{background:#15173f;border-radius:12px;cursor:default;opacity:.5}
+
+/* controls */
+.strikes{display:flex;gap:8px;justify-content:center;min-height:44px;align-items:center}
+.strikes span{font-family:var(--display);font-size:34px;line-height:1;color:var(--line)}
+.strikes span.on{color:var(--strike);text-shadow:0 0 14px rgba(255,90,95,.6)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.controls button{flex:1 1 150px}
+.award-a{background:var(--teamA)!important;color:#03302c!important;border-color:transparent!important;font-weight:700}
+.award-b{background:var(--teamB)!important;color:#3d0a24!important;border-color:transparent!important;font-weight:700}
+.banner{border-radius:16px;padding:12px 16px;text-align:center;line-height:1.7;font-size:15px}
+.banner.steal{background:rgba(255,90,95,.14);border:1px solid var(--strike)}
+.banner.done{background:rgba(244,182,63,.14);border:1px solid var(--tile)}
+.banner.win{background:rgba(110,224,122,.14);border:1px solid var(--win)}
+.keys{font-size:12px;color:var(--muted);text-align:center;margin:0}
+kbd{font-family:var(--body);background:var(--stage);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* big X overlay */
+.xover{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20}
+.xover div{display:flex;gap:2vw;font-family:var(--display);font-size:min(34vw,260px);color:var(--strike);text-shadow:0 0 40px rgba(255,90,95,.8),0 6px 0 #8c1f23;animation:xpop .9s ease forwards}
+@keyframes xpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.08);opacity:1}70%{opacity:1}100%{transform:scale(1);opacity:0}}
+
+/* fast money */
+.fmhead{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.fmhead h2{font-size:clamp(26px,5vw,36px);color:var(--tile)}
+.clock{font-family:var(--display);font-size:clamp(46px,10vw,72px);line-height:1;min-width:2.2em;text-align:center;background:#0c0d29;border:3px solid var(--tile-deep);border-radius:18px;padding:8px 14px 2px;font-variant-numeric:tabular-nums;color:var(--tile)}
+.clock.low{color:var(--strike);border-color:var(--strike)}
+.fmq{background:var(--stage);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.fmq.cur{border-color:var(--tile);box-shadow:0 0 0 3px rgba(244,182,63,.18)}
+.fmq .qt{font-weight:700;font-size:17px;display:flex;gap:10px;align-items:baseline}
+.fmq .qt .n{font-family:var(--display);color:var(--tile);font-size:20px}
+.fmq .qt .got{margin-inline-start:auto;font-size:13px;color:var(--tile);font-weight:500;white-space:nowrap}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{padding:7px 12px;font-size:14px;border-radius:99px}
+.opts button .p{font-family:var(--display);color:var(--tile);margin-inline-start:6px}
+.opts button.sel{background:var(--tile);color:var(--tile-ink);border-color:var(--tile-deep)}
+.opts button.sel .p{color:var(--tile-ink)}
+.opts button.dup{text-decoration:line-through;opacity:.45}
+.opts button.zero.sel{background:var(--strike);border-color:var(--strike);color:#fff}
+.fmboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c0d29;border:3px solid var(--tile-deep);border-radius:22px;padding:12px}
+.fmcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fmcol h3{font-size:18px;text-align:center;color:var(--muted)}
+.fmrow{height:52px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;background:linear-gradient(180deg,#34388a,var(--hidden));border:1px solid #4a4fa8;color:var(--hidden-ink)}
+.fmrow .ans{padding-inline:12px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmrow .pts{font-family:var(--display);font-size:24px;min-width:54px;height:100%;display:grid;place-items:center;background:#1a1c4d;font-variant-numeric:tabular-nums}
+.fmrow.shown{background:linear-gradient(180deg,#ffc95e,var(--tile));color:var(--tile-ink);border-color:var(--tile-deep);animation:pop .35s ease}
+.fmrow.shown .pts{background:var(--tile-deep);color:#fff8e6}
+.fmrow.shown.zero .pts{background:var(--strike)}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.total{display:flex;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap}
+.total .big{font-family:var(--display);font-size:clamp(48px,11vw,84px);line-height:1;color:var(--tile);font-variant-numeric:tabular-nums}
+.total .of{color:var(--muted);font-size:15px}
+.meter{height:12px;background:#0c0d29;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--tile-deep),var(--tile));transition:width .5s}
+.meter i.full{background:var(--win)}
+
+/* end */
+.winner{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding-block:20px}
+.winner .crown{font-family:var(--display);font-size:clamp(40px,9vw,72px);color:var(--tile);text-shadow:0 4px 0 var(--tile-deep)}
+.final{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.final .team{min-width:150px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* display link (host side) */
+.tvlink{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px 14px}
+.tvlink p{margin:0;font-size:14px;line-height:1.8;color:var(--muted);flex:1 1 280px;min-width:0}
+.tvlink b{color:var(--ink)}
+.stat{font-size:12px;border-radius:99px;padding:4px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.stat.ok{color:var(--win);border-color:var(--win)}
+
+/* TV display */
+.app.tv{max-width:none;min-height:100vh;box-sizing:border-box;padding-inline:clamp(16px,3vw,56px);gap:clamp(12px,2vh,26px)}
+.tvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tvbar .logo{font-size:clamp(26px,3vw,46px)}
+.tvctl{display:flex;gap:8px;opacity:.55;transition:opacity .2s}
+.tvctl:hover,.tvctl:focus-within{opacity:1}
+.tvctl button{padding:7px 12px;font-size:13px}
+.tvwait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;min-height:60vh}
+.tvwait .logo{font-size:clamp(60px,12vw,170px)}
+.tvwait p{margin:0;font-size:clamp(17px,2vw,28px);color:var(--muted);max-width:40ch;line-height:1.7}
+.tv .team .nm{font-size:clamp(14px,1.8vw,30px)}
+.tv .team .sc{font-size:clamp(34px,5vw,100px)}
+.tv .pot{min-width:clamp(92px,12vw,220px)}
+.tv .pot .lbl{font-size:clamp(11px,1.2vw,20px)}
+.tv .pot .val{font-size:clamp(30px,5.5vw,100px)}
+.tv .pot .mult{font-size:clamp(12px,1.3vw,22px)}
+.tv .qbar{justify-content:center;font-size:clamp(14px,1.5vw,24px)}
+.tv .question{font-size:clamp(26px,3.4vw,68px);padding:clamp(14px,2vh,30px)}
+.tv .board{gap:clamp(8px,1.2vw,18px);padding:clamp(10px,1.4vw,22px)}
+.tv .tile{height:clamp(50px,7.4vh,112px)}
+.tv .tile .num{font-size:clamp(24px,3vw,52px);width:clamp(44px,5vw,86px);height:clamp(44px,5vw,86px)}
+.tv .tile .ans{font-size:clamp(18px,2.8vw,50px)}
+.tv .tile .pts{font-size:clamp(26px,3.4vw,62px);min-width:clamp(60px,8vw,140px)}
+.tv .strikes span{font-size:clamp(34px,5vw,90px)}
+.tv .banner{font-size:clamp(15px,1.9vw,32px)}
+.tv .fmrow{height:clamp(46px,8vh,100px);font-size:clamp(15px,2.2vw,40px)}
+.tv .fmrow .pts{font-size:clamp(22px,3vw,54px);min-width:clamp(54px,7vw,120px)}
+.tv .fmcol h3{font-size:clamp(18px,2.2vw,38px)}
+.tv .total .big{font-size:clamp(56px,9vw,170px)}
+.tv .total .of{font-size:clamp(15px,1.8vw,30px)}
+.tv .winner .crown{font-size:clamp(44px,8vw,140px)}
+.tv .final .team{min-width:clamp(150px,22vw,380px)}
+.tvfm{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vh,40px);text-align:center;padding-block:4vh}
+.tvfm .clock{font-size:clamp(90px,20vw,340px);padding:1vh 4vw 0}
+.tvfm h2{font-size:clamp(34px,5vw,90px);color:var(--tile)}
+.tvfm .hint{font-size:clamp(15px,2vw,32px)}
+.dots{display:flex;gap:clamp(8px,1.4vw,22px)}
+.dots i{width:clamp(18px,2.4vw,44px);height:clamp(18px,2.4vw,44px);border-radius:50%;background:var(--hidden);border:2px solid #4a4fa8}
+.dots i.on{background:var(--tile);border-color:var(--tile-deep)}
+
+@media (max-width:560px){
+  .board{grid-template-columns:1fr;grid-auto-flow:row}
+  .tile{height:56px}
+  .scores{grid-template-columns:1fr 1fr}
+  .pot{grid-column:1/-1;order:-1;flex-direction:row;gap:10px;align-items:baseline;justify-content:center}
+  .fmrow{height:46px;font-size:14px}
+  .fmrow .pts{min-width:42px;font-size:20px}
+  .fmrow .ans{padding-inline:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tile{transition:none} .xover div{animation-duration:.01s} .fmrow.shown{animation:none}
+}
+</style>
+
+<div class="app" id="app" dir="rtl" lang="ar"></div>
+
+<script>
+/* ---------- question banks ---------- */
+const BANK = [
+ {"q": "تتصل على الدوام وتقول إنك مريض، وش تسوي عشان يصدقونك؟", "a": [["تكح", 68], ["تسوي صوتك مبحوح وتعبان", 18], ["تتأوه", 3], ["تجيب تقرير طبي", 2], ["تعطس وتسوي نفسك مزكوم", 2]]},
+ {"q": "حيوان لو تكلم بيقول: أنا كلّي آذان", "a": [["الفيل", 46], ["الأرنب", 34], ["الكلب", 9], ["الحمار", 4], ["الثعلب", 2], ["الفار", 2]]},
+ {"q": "حيوان يقدر الثعبان يبلعه كامل", "a": [["الفار", 73], ["التمساح", 9], ["الأرنب", 5], ["الكلب", 3], ["القطو", 2]]},
+ {"q": "شي في حوض السمك ما يدري السمك إنه مزيّف", "a": [["النباتات", 51], ["المرجان", 14], ["القلعة", 13], ["الصخور", 7], ["الغواص", 5], ["صندوق الكنز", 4]]},
+ {"q": "النادل يعطس وهو ياخذ طلبك، وش تسوي؟", "a": [["تطلع من المطعم", 43], ["تطلب نادل أو طاولة ثانية", 12], ["تقول يرحمك الله", 11], ["تعطيه منديل", 9], ["تغطي وجهك أو أكلك", 4], ["تكلم المدير", 4]]},
+ {"q": "شي تكلّمه وهو ما يقدر يرد عليك", "a": [["الحيوانات", 52], ["التلفزيون", 11], ["السيارة", 6], ["النباتات والشجر", 6], ["المراية", 5], ["الكمبيوتر", 5]]},
+ {"q": "بائع السيارات وش يتمنى ما يصير وهو يجرّب السيارة مع الزبون؟", "a": [["حادث", 40], ["تخرب أو تطفي", 39], ["يخلص البنزين", 7], ["سرعة جنونية", 3], ["بنشر", 3]]},
+ {"q": "شي ما يسويه إلا الغبي والشرطة وراه", "a": [["يسرع", 61], ["يدعس فرامل فجأة", 12], ["يقطع الإشارة", 7], ["يرمي زبالة من الشباك", 5]]},
+ {"q": "شي تشوفه برا يخليك تقرر تجلس في البيت", "a": [["الطقس أو العاصفة", 71], ["حيوان مفترس", 13], ["زومبي", 3], ["حريق أو دخان", 2], ["نهاية العالم", 2]]},
+ {"q": "شي تتفاجأ إن جدتك سوته بشعرها", "a": [["صبغته وردي", 62], ["حلقته", 10], ["قصته", 5], ["جعّدته", 5], ["سشورته ناعم", 4], ["ضفّرته", 3]]},
+ {"q": "شي في ميكي ماوس ممكن الفيران الثانية يتريقون عليه", "a": [["أذانه الكبيرة", 36], ["ملابسه وقفازاته", 29], ["صوته وضحكته", 19], ["صاحبه بطة", 3], ["خشمه الكبير", 3], ["رجوله الكبيرة", 3]]},
+ {"q": "حيوان عضته ممكن تقتل", "a": [["الثعبان", 38], ["النمر", 19], ["الأسد", 15], ["الدب", 9], ["التمساح", 6], ["القرش", 6]]},
+ {"q": "حيوان ما تتمنى أبدًا يجلس عليك", "a": [["الفيل", 70], ["الدب", 8], ["فرس النهر", 4], ["النيص", 3], ["الظربان", 3], ["الأسد", 3]]},
+ {"q": "حيوان يطلّع لسانه", "a": [["الكلب", 40], ["الثعبان", 20], ["السحلية", 9], ["آكل النمل", 8], ["الضفدع", 5], ["القرد", 5]]},
+ {"q": "وش أكثر شي يأخر الناس عن الدوام؟", "a": [["النوم والمنبه", 35], ["الزحمة أو حادث", 27], ["عطل في السيارة", 9], ["الطقس", 6], ["مشاكل العيال", 5], ["مكالمة", 5]]},
+ {"q": "شي يسبب أضرار كبيرة للبيت", "a": [["الحريق", 35], ["الماء والسيول", 19], ["الزوبعة", 12], ["الإعصار", 8], ["الحشرات", 8], ["الأطفال", 5]]},
+ {"q": "شي في بيتك عمرك ما نظفت تحته", "a": [["الفرن", 25], ["الثلاجة", 19], ["السرير", 16], ["الكنب", 15], ["المغسلة", 5], ["التلفزيون", 5]]},
+ {"q": "شي بعض الناس يسوونه أسرع من غيرهم", "a": [["الجري", 22], ["القراءة", 14], ["المشي", 11], ["الأكل", 9], ["الكتابة", 9], ["الكلام", 6]]},
+ {"q": "شي تسويه الأسنان", "a": [["المضغ", 49], ["تصطك", 20], ["العض", 10], ["الطحن", 6], ["تتسوس", 4], ["توجعك", 3]]},
+ {"q": "شي يخاف الناس يركبونه", "a": [["قطار الملاهي", 44], ["الطيارة", 19], ["الحصان", 10], ["الدباب", 7], ["الثور", 4], ["العجلة الدوارة", 4]]},
+ {"q": "شي أصعب تسويه لورا من قدّام", "a": [["المشي", 39], ["الجري", 17], ["السواقة", 10], ["التزلج", 7], ["القراءة", 5], ["السيكل", 5]]},
+ {"q": "آخر شي سويته قبل تطلع من البيت الصبح", "a": [["قفلت الباب", 38], ["طفيت الأنوار", 8], ["ودّعت أهلي", 8], ["شربت قهوة أو فطرت", 6], ["فرشت أسناني", 4], ["أكّلت الحيوانات", 4]]},
+ {"q": "ليش الناس يقترضون فلوس؟", "a": [["يشترون بيت", 57], ["يشترون سيارة", 24], ["الدراسة", 8], ["يسددون ديون", 4], ["يبدون مشروع", 3], ["الزواج", 2]]},
+ {"q": "شي تشتهيه الحامل", "a": [["المخلل", 53], ["الآيسكريم", 20], ["الشوكولاتة", 18], ["زبدة الفول السوداني", 3], ["البطيخ", 2], ["فطيرة اليقطين", 2]]},
+ {"q": "شي ممكن الناس ياخذونه من المطعم وهم طالعين (حتى لو مو لهم)", "a": [["أدوات الأكل", 19], ["بقايا الأكل", 18], ["الملح والفلفل", 16], ["الكاسات", 12], ["السكر", 7], ["المناديل", 7]]},
+ {"q": "شي صعب على اللي رجوله كبيرة مرة", "a": [["يشتري جزم", 45], ["الرقص", 17], ["المشي", 15], ["الجري", 6], ["نط الحبل", 4], ["يلبس الجزمة", 3]]},
+ {"q": "شي يخاف منه الناس", "a": [["الحشرات", 40], ["المرتفعات", 25], ["الأماكن الضيقة", 13], ["الظلام", 6], ["الثعابين", 6], ["الماء", 5]]},
+ {"q": "مركبة عسكرية", "a": [["الجيب أو الهمر", 70], ["الدبابة", 21], ["الطيارة", 3], ["الغواصة", 2], ["شاحنة الإمداد", 2], ["الهليكوبتر", 2]]},
+ {"q": "شي تسويه الأم لعيالها وتسويه بعد لزوجها", "a": [["الطبخ", 26], ["تنظف وراهم", 16], ["الغسيل", 15], ["الحضن والبوس", 10], ["تشتري لهم ملابس", 7], ["تلبّسهم", 7]]},
+ {"q": "مكان في البيت يحسب الطفل إن فيه وحش", "a": [["الدولاب", 59], ["تحت السرير", 34], ["القبو", 3], ["الدور الثاني", 2], ["العلّية", 2]]},
+ {"q": "شي ما تبي تلقاه في أكل المطعم", "a": [["شعرة", 38], ["ذبانة", 29], ["صرصور", 27], ["فار", 3], ["تراب", 2]]},
+ {"q": "حيوان فيه نقط", "a": [["النمر المرقّط", 62], ["الكلب الدلماسي", 18], ["النمر المخطّط", 8], ["الفهد", 7], ["الزرافة", 3]]},
+ {"q": "شي يشيله رجل الإطفاء", "a": [["خرطوم الماء", 61], ["الفاس", 29], ["السلّم", 4], ["أسطوانة الأكسجين", 2], ["شخص ينقذه", 2]]},
+ {"q": "أكثر كلمة يصارخ فيها اللي جالس جنبك ويتدخل في سواقتك", "a": [["هدّي!", 46], ["انتبه!", 23], ["وقف!", 16], ["لف هنا!", 7], ["أسرع!", 6]]},
+ {"q": "شي يشتريه الناس فيه خراب عشان الخصم", "a": [["الملابس والجزم", 36], ["المعلبات", 21], ["الأجهزة الكهربائية", 19], ["الأثاث", 17], ["السيارة", 5]]},
+ {"q": "شي يحب البيبي يرميه", "a": [["الألعاب", 35], ["الأكل", 32], ["الرضّاعة", 24], ["اللهّاية", 2]]},
+ {"q": "حيوان يحرك ذيله كثير", "a": [["الكلب", 65], ["القطو", 25], ["القرد", 3], ["الحصان", 2], ["البقرة", 2]]},
+ {"q": "وش يسوي الطالب إذا نسي يذاكر للاختبار؟", "a": [["يغش", 48], ["يذاكر آخر لحظة", 19], ["يرسب", 14], ["يسوي نفسه مريض", 12], ["يهرب من المدرسة", 4]]},
+ {"q": "شغلة يشتغلها المراهق إذا يبي فلوس", "a": [["في مطعم", 32], ["شغل الحدايق", 26], ["جليس أطفال", 20], ["في سوبرماركت", 13], ["منقذ سباحة", 4]]},
+ {"q": "شي ممكن طيران رخيص مرة يخلي الركاب يسوونه بأنفسهم", "a": [["يجيبون أكلهم وشربهم", 35], ["يحمّلون الشنط", 30], ["يدورون مقاعدهم", 17], ["البطانيات والمخدات", 7], ["يسوقون الطيارة", 5]]},
+ {"q": "شي عضّك قبل", "a": [["البعوض", 54], ["كلب", 19], ["عنكبوت", 9], ["نحلة", 8], ["ثعبان", 3]]},
+ {"q": "وش تقضي الأم الجديدة أغلب وقتها فيه؟", "a": [["تغيير الحفايض", 35], ["الرضاعة", 28], ["تشيل البيبي وتهزه", 20], ["الغسيل", 5], ["رعاية البيبي", 5]]},
+ {"q": "شي ياخذه المراهق من أبوه بدون ما يستأذن", "a": [["السيارة", 36], ["ماكينة الحلاقة", 18], ["الملابس", 13], ["العطر", 7], ["الفلوس", 6]]},
+ {"q": "أسوأ شي تنساه وأنت تجهز شنطة السفر", "a": [["أغراض النظافة الشخصية", 29], ["الملابس والجزم", 28], ["الفلوس والبطاقة", 20], ["الأدوية", 9], ["الكاميرا", 6]]},
+ {"q": "شي يحاول الناس يطلّون منه", "a": [["الشباك", 44], ["فتحة المفتاح", 18], ["الستارة", 12], ["العين السحرية", 8], ["الشيش", 7]]},
+ {"q": "شي يحطه أكسل شخص جنب سريره", "a": [["الريموت والتلفزيون", 34], ["كرسي الحمام", 28], ["الثلاجة", 9], ["التلفون", 7], ["المايكرويف", 3]]},
+ {"q": "شي يقل عند الإنسان كل ما كبر", "a": [["الشعر", 40], ["النشاط", 12], ["الشهية", 9], ["الأسنان", 9], ["الصبر", 7]]},
+ {"q": "أسوأ شي ممكن تكون عندك حساسية منه", "a": [["الأكل", 32], ["الناس", 17], ["الماء", 12], ["الفلوس", 7], ["الحيوانات", 7]]},
+ {"q": "مهنة لازم أصحابها ينتبهون لأصابعهم", "a": [["الدكتور", 29], ["الموسيقي", 19], ["عامل المكاين", 12], ["الجزار", 9], ["عارض الأيادي", 6]]},
+ {"q": "مكان يتذكر أغلب الناس أول مرة راحوا له", "a": [["المدرسة", 28], ["الملاهي", 25], ["مباراة", 10], ["الشاطئ", 6], ["السينما", 6]]},
+ {"q": "تصرف قليل ذوق يسويه الناس في السوبرماركت", "a": [["يقص الطابور", 29], ["يفتح الأكل وياكل منه", 16], ["يصدم عربيتك", 12], ["يترك عربيته في النص", 9], ["يلمس الأكل", 6]]},
+ {"q": "تطالع السيارة اللي جنبك، وش يسوي السواق غالبًا؟", "a": [["يتكلم بالجوال", 42], ["يطالع قدّام", 23], ["يحط إصبعه في خشمه", 19], ["يطالعك", 8], ["يغني", 6], ["ياكل أو يشرب", 2]]},
+ {"q": "شي في بيتك له أربع رجول", "a": [["الطاولة", 49], ["حيوان أليف", 21], ["الكرسي", 19], ["السرير", 5], ["حشرة", 3], ["الكنب", 2]]},
+ {"q": "شي يحمي سواق سيارات السباق", "a": [["الخوذة واللبس", 48], ["حزام الأمان", 33], ["القفص الحديدي", 7], ["المقعد المبطّن", 6], ["الحذر", 3], ["الوسائد الهوائية", 2]]},
+ {"q": "شي يسويه الناس وهم على يدينهم وركبهم", "a": [["التنظيف", 47], ["الصلاة", 30], ["الحبو", 9], ["الرياضة", 5], ["اللعب", 3], ["يدورون على شي", 3]]},
+ {"q": "الطفل إذا أكل بنفسه، وين يروح أغلب الأكل؟", "a": [["على الأرض", 37], ["ملابسه والمريلة", 28], ["وجهه", 18], ["حضنه وجسمه", 8], ["كرسيه", 4], ["شعره", 2]]},
+ {"q": "شي له تاريخ انتهاء", "a": [["الحليب والأكل", 40], ["رخصة القيادة", 31], ["البطاقة البنكية", 10], ["عمر الإنسان", 7], ["استمارة السيارة", 6], ["الأدوية", 4]]},
+ {"q": "شي يسويه أطفال هالأيام بدل القراءة", "a": [["ألعاب الفيديو", 46], ["التلفزيون", 30], ["الكمبيوتر والإنترنت", 10], ["الرياضة", 7], ["الأكل", 3], ["ألعاب الورق", 2]]},
+ {"q": "مكان تنهزأ فيه كثير", "a": [["الدوام", 56], ["البيت", 16], ["المدرسة والمدير", 16], ["العسكرية", 3], ["المحكمة", 3], ["عيادة الدكتور", 3]]},
+ {"q": "شي تتركه إذا تأخرت على الدوام", "a": [["الفطور والقهوة", 80], ["الشاور", 6], ["تفريش الأسنان", 3], ["الرد على الجوال", 3], ["المكياج", 2], ["الأخبار", 2]]},
+ {"q": "مكان الكل فيه مستعجل", "a": [["المترو والقطار", 19], ["الطرق", 19], ["المطار", 17], ["السوبرماركت", 13], ["الدوام", 7], ["المول", 5]]},
+ {"q": "كلب معصّب يلحقك، وش تسوي؟", "a": [["تشرد", 44], ["توقف وتثبت", 24], ["تنط فوق شي", 14], ["ترفسه", 9], ["تصارخ", 6], ["تدعي", 2]]},
+ {"q": "شي يسويه الغوريلا طول اليوم", "a": [["يحك نفسه", 26], ["ياكل موز", 25], ["يضرب صدره", 19], ["يطلّع أصوات", 14], ["ينط", 6], ["ينظفون بعض", 6]]},
+ {"q": "شي فيه شعر كثير مرة", "a": [["الغوريلا", 38], ["الكلب", 27], ["الإنسان", 15], ["القطو", 7], ["الدب", 5], ["الظربان", 3]]},
+ {"q": "شي تسويه عشان تنام في ليلة صيف حارة", "a": [["المكيف أو المروحة", 55], ["تتروش", 23], ["تشرب شي بارد", 5], ["تسمع شي", 4], ["تفتح الشباك", 4], ["تشغل التلفزيون", 3]]},
+ {"q": "حرّكت الكنب لأول مرة من عشر سنين، وش تلقى تحته؟", "a": [["فلوس", 49], ["غبار", 24], ["أكل قديم", 7], ["ألعاب", 5], ["الريموت", 4], ["ملابس أو جزم", 4]]},
+ {"q": "قطعة من السيارة يسرقها الحرامية كثير", "a": [["المسجل", 46], ["الكفرات والجنوط", 22], ["الطاسات", 13], ["المكينة", 4], ["الوسائد الهوائية", 4], ["البطارية", 4]]},
+ {"q": "شي تسويه لو تقلد قطو", "a": [["تموء", 50], ["تخرخر", 32], ["تخرمش", 7], ["تلحس نفسك", 5], ["تنام", 4]]},
+ {"q": "شي تفتح فمك عشان تسويه", "a": [["الكلام والصراخ", 42], ["الأكل والشرب", 41], ["التثاؤب", 8], ["الغناء", 4], ["عند دكتور الأسنان", 3]]},
+ {"q": "مهنة لازم أصحابها يكونون نظيفين مرة", "a": [["الدكتور", 40], ["الطباخ", 25], ["الممرض", 25], ["عامل النظافة", 4], ["الشرطي", 3]]},
+ {"q": "مكان عام يخلي فيه الأهل عيالهم يشاغبون", "a": [["المول والمحلات", 39], ["الحديقة", 32], ["المطعم", 17], ["الملاهي", 7], ["السينما", 2]]},
+ {"q": "شي ممكن يكون في يد الدكتور", "a": [["السماعة", 66], ["المشرط", 21], ["ميزان الحرارة", 4], ["الدفتر", 3], ["الإبرة", 2]]},
+ {"q": "شي كان مصنوع أحسن زمان", "a": [["السيارات", 36], ["البيوت", 35], ["الأثاث", 19], ["العائلات", 3], ["الأفران", 3]]},
+ {"q": "شي ما يهتم فيه الأطفال زين", "a": [["الألعاب والسياكل", 32], ["الملابس والجزم", 29], ["غرفتهم", 15], ["حيواناتهم", 11], ["أسنانهم", 9]]},
+ {"q": "شي يحبه بعض الناس أكثر من البشر", "a": [["الحيوانات", 53], ["الفلوس", 30], ["السيارات", 5], ["الأكل والشوكولاتة", 5], ["الرياضة", 2]]},
+ {"q": "شي لازم تنظفه قبل يجونك ضيوف", "a": [["الحمام", 59], ["المطبخ", 18], ["الأرضية والسجاد", 11], ["نفسك", 3], ["الصالة", 3]]},
+ {"q": "مخالفة مرورية جاتك", "a": [["السرعة", 50], ["الوقوف الخطأ", 18], ["قطع الإشارة", 15], ["ما وقفت عند علامة قف", 7], ["لفة ممنوعة", 4]]},
+ {"q": "شي ينزل عشانه الشرطي من سيارته", "a": [["يكتب مخالفة", 66], ["يقبض على أحد", 10], ["يستخدم سلاحه", 8], ["يشتري دونات", 6], ["يشيك على الرخصة", 3]]},
+ {"q": "طلعت من الدوام بدون إذن وانمسكت، وش عذرك؟", "a": [["كنت تعبان", 49], ["ظرف عائلي", 30], ["موعد دكتور", 7], ["رحت آكل", 4], ["رحت أدخن", 3]]},
+ {"q": "شي تورّثه الأم لبنتها", "a": [["المجوهرات", 37], ["النصايح", 25], ["الملابس", 14], ["الشكل والجينات", 12], ["الطبخ", 5]]},
+ {"q": "هدية يجيبها الزوج لزوجته وهي مريضة", "a": [["ورد", 53], ["شوربة", 13], ["شوكولاتة", 12], ["آيسكريم", 9], ["كتاب أو مجلة", 5]]},
+ {"q": "شي من أغراض عيالك تنغرى تفتشه", "a": [["المذكرات", 50], ["الأدراج", 17], ["شنطة المدرسة", 12], ["غرفتهم", 8], ["المحفظة", 5]]},
+ {"q": "شي كل ما كبر صار يسوي إزعاج أكثر", "a": [["السيارة", 61], ["الإنسان", 19], ["الغسالة", 5], ["الدباب", 3], ["المكيف", 3]]},
+ {"q": "أكثر مادة مدرسية تفيدك في الحياة", "a": [["الرياضيات", 43], ["اللغة الأم", 32], ["القراءة", 9], ["التاريخ", 4], ["العلوم", 3]]},
+ {"q": "شي في بيتك ما تبي مصارع سومو يستخدمه", "a": [["الكرسي", 32], ["كرسي الحمام", 27], ["الكنب", 17], ["الأرضية", 8], ["الطاولة", 6]]},
+ {"q": "مكان عام تتمنى الناس ما ياخذون كلابهم له", "a": [["الحديقة", 56], ["المطعم", 14], ["ملعب الأطفال", 8], ["المحلات", 7], ["الرصيف", 4]]},
+ {"q": "شي يسبب دمار إذا فاض", "a": [["السيفون", 36], ["النهر أو السد", 26], ["البانيو", 16], ["الغسالة", 6], ["البركان", 5]]},
+ {"q": "المرأة تسوقت كثير، وين تخبي المشتريات عن زوجها؟", "a": [["الدولاب", 55], ["تحت السرير", 11], ["الأدراج", 9], ["شنطة السيارة", 8], ["المخزن", 5]]},
+ {"q": "وش تسوي لما تكتشف فار في البيت؟", "a": [["تحط مصيدة", 43], ["تصارخ", 24], ["تطلع من البيت", 10], ["تجيب قطو", 10], ["تتصل على أحد", 9], ["تنط فوق الكرسي", 3]]},
+ {"q": "شي في البيت ممكن تهمله الأم الموظفة", "a": [["التنظيف والصحون", 57], ["الغسيل والكوي", 12], ["الطبخ", 11], ["العيال", 10], ["الزرع والحديقة", 6], ["الزوج", 3]]},
+ {"q": "أكثر شي مزعج في التخييم", "a": [["الحشرات", 74], ["ما فيه حمام", 7], ["الحيوانات البرية", 6], ["المطر", 5], ["الخيمة", 3], ["النوم على الأرض", 3]]},
+ {"q": "شي يتهافت الناس على شراه بعد كارثة طبيعية", "a": [["الماء", 57], ["الأكل", 23], ["الكشاف", 8], ["البطاريات", 4], ["الملابس", 3], ["التأمين", 3]]},
+ {"q": "أكثر شي ممتع تتسوق له", "a": [["الملابس والجزم", 43], ["السيارة", 24], ["البيت", 11], ["المجوهرات", 8], ["الكمبيوتر", 3], ["الأكل", 3]]},
+ {"q": "شكوى الناس من شوارع المدينة", "a": [["الحفر", 43], ["الوساخة", 37], ["الزحمة", 10], ["المواقف قليلة", 3], ["ضيقة", 3], ["الإنارة ضعيفة", 2]]},
+ {"q": "أكبر شكوى من المواصلات العامة", "a": [["ما تجي في وقتها", 30], ["بطيئة", 25], ["غالية", 21], ["الانتظار", 11], ["زحمة", 5], ["وسخة", 4]]},
+ {"q": "لو غلى البنزين أكثر، شي ممكن تستغني عنه", "a": [["السواقة", 63], ["الأكل برا", 9], ["الملابس الجديدة", 7], ["السفر", 7], ["التكييف والتدفئة", 6], ["الدخان", 3]]},
+ {"q": "لعبة لوحية ما تكبر عليها", "a": [["مونوبولي", 55], ["سكرابل", 20], ["الداما", 11], ["الشطرنج", 5], ["لعبة الحياة", 2], ["لودو", 2]]},
+ {"q": "سبب تبارك فيه لأحد", "a": [["الزواج أو الخطوبة", 27], ["وظيفة أو ترقية", 25], ["مولود جديد", 21], ["التخرج", 12], ["عيد الميلاد", 5], ["فاز بشي", 5]]},
+ {"q": "شي ياخذه العيال من أمهم أكثر من أبوهم", "a": [["الحب والحنان", 40], ["الاهتمام والوقت", 22], ["الفلوس", 14], ["العقاب", 9], ["الأكل", 5], ["الألعاب", 2]]},
+ {"q": "شي يقدر المراهق يسويه لساعات", "a": [["الكمبيوتر والألعاب", 38], ["الجوال", 32], ["التلفزيون", 12], ["الرقص", 4], ["التسوق", 3], ["سماع الأغاني", 3]]},
+ {"q": "قالوا لك اطلع من البيت فورًا، وش أول شي تاخذه؟", "a": [["الشنطة والفلوس", 32], ["العائلة", 29], ["الحيوان الأليف", 10], ["الصور", 9], ["الملابس", 7], ["الأوراق الرسمية", 5]]},
+ {"q": "شي فيه نقص في المستشفيات", "a": [["الممرضين", 55], ["الأطباء", 14], ["الأسرّة", 12], ["الدم", 4], ["الأدوية", 3], ["الأكل الزين", 3]]},
+ {"q": "شي تكره تكون فيه لما يخرب", "a": [["السيارة", 57], ["الطيارة", 19], ["القارب", 6], ["القطار", 5], ["الباص", 5], ["الأسانسير", 5]]},
+ {"q": "شي تتمنى تنوّم عيالك مغناطيسيًا عشان يسوونه", "a": [["يرتبون غرفهم", 49], ["يسمعون الكلام", 27], ["الواجبات والدرجات", 14], ["ينامون", 3], ["يطبخون لك", 2], ["يبعدون عن المخدرات", 2]]},
+ {"q": "شي تكرهه في التنويم بالمستشفى", "a": [["الأكل", 35], ["الإبر والإجراءات", 23], ["الانتظار والحبسة", 8], ["لبس المستشفى", 7], ["يصحّونك", 6], ["الألم", 5]]},
+ {"q": "شي يكره الناس ينتظرونه", "a": [["المواصلات", 43], ["الأكل في المطعم", 18], ["الراتب", 17], ["الدكتور", 6], ["طابور الكاشير", 6], ["تذاكر السينما", 4]]},
+ {"q": "شي بعض الناس ينامون وهو صاير وغيرهم يصحون على طول", "a": [["الرعد", 42], ["المنبه", 12], ["الأغاني العالية", 9], ["التلفزيون", 9], ["صفارات الإسعاف", 3], ["الكوابيس", 3]]},
+ {"q": "شي يكره المتنزّه في الطبيعة يكتشف إنه نساه", "a": [["الماء", 49], ["الملابس والجزم", 9], ["البوصلة", 8], ["الحبل", 6], ["الكبريت", 5], ["الكشاف", 4]]},
+ {"q": "شي ما تبي تضيّعه على البحر", "a": [["لبس السباحة", 30], ["الفلوس والمحفظة", 19], ["المجوهرات والساعة", 15], ["المفاتيح", 7], ["الجوال", 5], ["الطفل", 5]]},
+ {"q": "شي يبي صيانة على طول", "a": [["السيارة", 38], ["البيت", 27], ["الحديقة", 10], ["الشعر", 5], ["الحيوانات", 4], ["الأطفال", 3]]},
+ {"q": "شي يطفو على الماء", "a": [["القارب", 50], ["الطوافة", 10], ["النباتات", 7], ["الناس", 6], ["الخشب", 5], ["الصابون", 5]]},
+ {"q": "وش يسوون الأطفال إذا ماتت سمكتهم؟", "a": [["يبكون", 57], ["يرمونها في السيفون", 23], ["يدفنونها", 14], ["يسوون لها جنازة", 4], ["يشترون وحدة جديدة", 2]]},
+ {"q": "وظيفة ما تصلح للي يكره الأطفال", "a": [["الحضانة", 40], ["معلم", 33], ["جليس أطفال", 11], ["مربية", 9], ["سواق باص", 4]]},
+ {"q": "شي الناس ينقعونه في الماء", "a": [["رجولهم أو أنفسهم", 49], ["الملابس", 39], ["الصحون", 5], ["طقم الأسنان", 4], ["الفاصوليا", 2]]},
+ {"q": "شي تكره تلقى فيه عفن", "a": [["الأكل والحليب", 85], ["جسمك", 4], ["البانيو", 3], ["الجدران", 2], ["الملابس", 2]]},
+ {"q": "شي يحتاج بعض الناس منه أكثر من غيرهم", "a": [["الفلوس", 45], ["الحب والاهتمام", 36], ["النوم", 6], ["الأصدقاء", 5], ["الحلويات", 2]]},
+ {"q": "سبب يخلي أحد ينتقل لمدينة ثانية", "a": [["الوظيفة", 64], ["يقرب من أهله", 10], ["الجو", 7], ["الضرايب أقل", 6], ["البيوت أرخص", 6]]},
+ {"q": "مكان أكيد بتشوف فيه أهل يصارخون على عيالهم", "a": [["السوبرماركت", 23], ["المباريات", 13], ["المول", 10], ["المطعم", 9], ["البيت", 8]]},
+ {"q": "خدمة يسويها الصديق لصديقه", "a": [["يسلّفه فلوس", 32], ["يجلس مع عياله", 26], ["يوصّله", 18], ["يرعى بيته", 6], ["يساعده في النقل", 5]]},
+ {"q": "شي يخرب عليك مشوار المول", "a": [["ما معك فلوس", 59], ["السيارة خربت", 9], ["العيال", 7], ["المطر", 6], ["ما فيه مواقف", 5]]},
+ {"q": "مكان تكره يدق جوالك وأنت فيه", "a": [["الحمام", 21], ["المسجد", 20], ["وأنت تسوق", 17], ["السينما", 9], ["الدوام", 6]]},
+ {"q": "شي لازم تنتبه له وأنت تمشي في الشارع", "a": [["الناس والحرامية", 29], ["السيارات", 26], ["وساخة الكلاب", 15], ["الحفر", 13], ["الكلاب", 12]]},
+ {"q": "أكل تطبخه بنفس مستوى المطاعم", "a": [["الباستا", 23], ["الستيك", 22], ["البرجر", 15], ["الدجاج", 10], ["البطاطس", 5]]},
+ {"q": "شي ما تتحمل تسويه وأنت منفلونزا", "a": [["تروح الدوام", 21], ["تاكل", 19], ["تقوم وتتحرك", 19], ["تاخذ دواء أو إبرة", 8], ["تطبخ", 7]]},
+ {"q": "شي من أغراضك حالته تعبانة", "a": [["السيارة", 24], ["الملابس والجزم", 23], ["جسمك وصحتك", 18], ["البيت", 13], ["الأثاث", 6]]},
+ {"q": "شي ياخذ فيه الكبار دروس", "a": [["الرقص", 36], ["الكمبيوتر", 12], ["الموسيقى", 10], ["التربية", 9], ["الرياضة والسباحة", 8]]},
+ {"q": "شي يخرب في الوقت اللي تحتاجه فيه", "a": [["السيارة", 34], ["الكشاف", 10], ["الجوال", 9], ["القلم", 8], ["فتاحة العلب", 5]]},
+ {"q": "شي الفنّي يخربه بقد ما يصلحه", "a": [["السباكة", 28], ["السيارة", 24], ["التلفزيون", 12], ["الغسالة", 7], ["السقف", 6]]},
+ {"q": "حيوان يسبح", "a": [["السمك", 24], ["الدولفين", 19], ["الكلب", 15], ["الفقمة", 11], ["الحوت", 8]]},
+ {"q": "سيارة تلفت الانتباه", "a": [["بورش", 14], ["لامبورغيني", 11], ["كورفيت", 10], ["جاكوار", 10], ["فيراري", 9]]}
+];
+const FM_BANK = [
+ {"q": "أداة تستخدم للقص", "a": [["السكين", 46], ["المقص", 41], ["المنشار", 11], ["الفاس", 2]]},
+ {"q": "شي يحب الناس يسوونه حول النار", "a": [["يغنون", 36], ["يطبخون وياكلون", 34], ["يسولفون", 27], ["يجلسون ويتدفون", 3]]},
+ {"q": "رياضة كورتها ممكن تكون أكبر من راسك", "a": [["كرة السلة", 64], ["كرة القدم", 16], ["الكرة الطائرة", 14], ["البولينغ", 5]]},
+ {"q": "شي أحيانًا ما تكلف تشيله إذا رحت تنام", "a": [["الملابس والجزمة", 72], ["المجوهرات", 13], ["المكياج", 11], ["طقم الأسنان", 2]]},
+ {"q": "باب لازم تدق عليه قبل تدخل", "a": [["الباب الرئيسي", 65], ["باب الحمام", 24], ["باب غرفة النوم", 5], ["باب المكتب", 4]]},
+ {"q": "آلة موسيقية ممكن يعزفها طفل عبقري", "a": [["البيانو", 53], ["الكمان", 34], ["الجيتار", 5], ["الفلوت", 5]]},
+ {"q": "وش يصارخ الناس لما أحد يدق الباب؟", "a": [["مين؟", 66], ["تفضل", 15], ["جايك", 10], ["لحظة", 5]]},
+ {"q": "حيوان يحلم الطفل إنه يملكه", "a": [["كلب", 64], ["مهر صغير", 25], ["فيل", 4], ["قرد", 3]]},
+ {"q": "مكان تشوف فيه أسرّة دورين", "a": [["غرفة الأطفال", 70], ["المخيم الصيفي", 11], ["السكن العسكري", 7], ["محل الأثاث", 6]]},
+ {"q": "مشروب يشربه الأطفال مع العشا", "a": [["الحليب", 65], ["المشروبات الغازية", 15], ["العصير", 8], ["الشاي", 6]]},
+ {"q": "شي يجي صغير ووسط وكبير", "a": [["الملابس", 60], ["المشروبات", 23], ["الناس", 6], ["البطاطس", 4]]},
+ {"q": "شي تكره تضيعه في المول", "a": [["الشنطة أو المحفظة", 58], ["المفاتيح", 20], ["السيارة", 8], ["العيال", 7]]},
+ {"q": "شي تتعب فيه أصابعك", "a": [["الكتابة على الكيبورد", 67], ["عزف البيانو", 14], ["الخياطة والتطريز", 6], ["ألعاب الفيديو", 5]]},
+ {"q": "اختراع قرّب الناس من بعض", "a": [["التلفون", 45], ["الكمبيوتر والإنترنت", 27], ["التلفزيون", 12], ["السيارة", 8]]},
+ {"q": "شي يصفّر", "a": [["إبريق الشاي", 29], ["القطار", 28], ["الطير", 21], ["الإنسان", 14]]},
+ {"q": "وش يسوي الناس في المطار وهم ينتظرون الطيارة؟", "a": [["يقرون", 52], ["ياكلون ويشربون", 30], ["ينامون", 5], ["يطالعون الناس", 3]]},
+ {"q": "شي الناس يطحنونه", "a": [["أسنانهم", 40], ["القهوة", 35], ["الفلفل", 10], ["اللحم", 5]]},
+ {"q": "شي تنتبه له وأنت تسوق", "a": [["المشاة", 49], ["السيارات الثانية", 31], ["السواقين المتهورين", 5], ["الحيوانات", 4]]},
+ {"q": "شي يستفرد فيه الشخص الأناني عن غيره", "a": [["الأكل", 44], ["الريموت", 32], ["الحمام", 7], ["البطانية", 4]]},
+ {"q": "شي تلقاه في قفص أي هامستر", "a": [["العجلة", 37], ["الهامستر", 18], ["الأكل", 12], ["قارورة الماء", 10]]},
+ {"q": "قطعة في السيارة ممكن تخرب وتقدر تسوق عادي", "a": [["الأنوار", 24], ["المساحات", 22], ["المسجل", 10], ["المراية", 8]]},
+ {"q": "شي يمسح فيه الوصخ يده بدال المنديل", "a": [["كمّه أو ثوبه", 88], ["يده", 7], ["مفرش الطاولة", 3], ["المريلة", 2]]},
+ {"q": "غير الحليب، منتج ألبان مشهور", "a": [["الجبن", 58], ["الآيسكريم", 21], ["الزبدة", 10], ["الزبادي", 10]]},
+ {"q": "حيوان يستخدمه الناس للتنقل", "a": [["الحصان", 77], ["الجمل", 13], ["الكلب", 7], ["الفيل", 2]]},
+ {"q": "حيوان أذانه طويلة", "a": [["الأرنب", 56], ["الكلب", 18], ["الفيل", 14], ["الحمار", 11]]},
+ {"q": "شي يسويه الناس يوم الراتب", "a": [["يروحون البنك", 34], ["ياكلون برا", 26], ["يتسوقون", 23], ["يسددون الفواتير", 16]]},
+ {"q": "فاكهة لذيذة مغطسة بالشوكولاتة", "a": [["الفراولة", 71], ["الموز", 19], ["التفاح", 4], ["الكرز", 4]]},
+ {"q": "شي يوصفونه إنه غالي وثمين", "a": [["الأطفال والعائلة", 69], ["الألماس والمجوهرات", 18], ["الحيوانات", 6], ["الحياة والصحة", 5]]},
+ {"q": "سمكة تخاف منها", "a": [["القرش", 64], ["البيرانا", 28], ["الباراكودا", 3], ["ثعبان البحر", 3]]},
+ {"q": "شي بعض الناس يأمّنون عليه وغيرهم يخاطرون", "a": [["البيت والأغراض", 45], ["السيارة", 30], ["الحياة", 20], ["الصحة", 3]]},
+ {"q": "مكان يتوتر الأطفال إذا راحوا له", "a": [["دكتور الأسنان", 39], ["الدكتور", 36], ["المدرسة والمدير", 21], ["بيت الرعب", 2]]},
+ {"q": "أكل ينقلى في زيت غزير", "a": [["الدجاج", 61], ["البطاطس", 23], ["السمك والمأكولات البحرية", 11], ["الباذنجان", 2]]},
+ {"q": "شي أول واحد يصحى في البيت يسويه عادة", "a": [["القهوة والفطور", 77], ["يصحّي العيال", 10], ["يطلّع الكلب", 5], ["يشغّل التدفئة", 4]]},
+ {"q": "شي يخلي الخشم يسيل", "a": [["الزكام والإنفلونزا", 61], ["الأكل الحار", 14], ["الحساسية", 13], ["البرد", 8]]},
+ {"q": "شي يلبسه رجل الإطفاء", "a": [["الخوذة", 58], ["الجزمة", 20], ["البدلة المضادة للحريق", 15], ["قناع الأكسجين", 3]]},
+ {"q": "أسوأ غرفة في البيت تخبي فيها أغراضك الثمينة", "a": [["غرفة النوم", 57], ["الصالة", 20], ["المطبخ", 10], ["الحمام", 9]]},
+ {"q": "شي يخلص عندك دايم وأنت مريض", "a": [["الدواء", 55], ["المناديل", 30], ["الشوربة", 6], ["العصير", 5]]},
+ {"q": "مرحلة ينتظر الأهل عيالهم يخلصون منها", "a": [["يكبرون ويطلعون من البيت", 36], ["الحفايض", 35], ["المدرسة والجامعة", 21], ["المراهقة", 4]]},
+ {"q": "شخص يكذب عليه الأطفال", "a": [["الأهل", 61], ["المعلمين", 19], ["الأصدقاء", 11], ["الجد والجدة", 4]]},
+ {"q": "شي تبي تعرفه عن المطعم قبل تاكل فيه", "a": [["نوع الأكل", 57], ["النظافة والتقييم", 18], ["الأسعار", 16], ["الخدمة", 4]]},
+ {"q": "شي يشيك عليه الناس أول ما يصحون", "a": [["الوقت والمنبه", 81], ["العيال", 6], ["الجوال والرسايل", 3], ["الطقس", 3]]},
+ {"q": "شي يبي المراهق أهله يشترونه له", "a": [["سيارة", 63], ["ملابس وجزم", 14], ["لعبة فيديو", 8], ["كمبيوتر", 5]]},
+ {"q": "شي تعرفه عن النحل", "a": [["يسوي عسل", 41], ["يقرص", 28], ["عنده ملكة", 11], ["يموت إذا قرص", 7]]},
+ {"q": "شي في البيت تفضّيه", "a": [["سلة الزبالة", 84], ["الطفاية", 7], ["غسالة الصحون", 6], ["قالب الثلج", 2]]},
+ {"q": "جهاز كهربائي في الحمام", "a": [["السشوار", 74], ["ماكينة الحلاقة", 15], ["مكواة الشعر", 6], ["فرشاة الأسنان الكهربائية", 4]]},
+ {"q": "مهنة ممكن يستدعونها لموقع حادث", "a": [["الشرطة", 52], ["الإسعاف", 28], ["الإطفاء", 17], ["شركة التأمين", 2]]},
+ {"q": "وظيفة في السوبرماركت", "a": [["الكاشير", 72], ["مرتب الرفوف", 12], ["معبّي الأكياس", 12], ["الجزار", 2]]},
+ {"q": "غير الدجاج، طير لذيذ ينأكل", "a": [["الديك الرومي", 64], ["البط", 22], ["الحجل", 8], ["فرّوج الكورنيش", 4]]},
+ {"q": "أول شي يقول لك سوّ رجيم", "a": [["الميزان", 50], ["الملابس ضيقة", 40], ["الدكتور والصحة", 4], ["الأهل والأصدقاء", 4]]},
+ {"q": "لو طول البيبي مترين، وش يصعب تشتري له؟", "a": [["ملابس وجزم", 47], ["حفايض", 39], ["سرير", 10], ["كرسي السيارة", 2]]},
+ {"q": "حيوان في السيرك بيكون أسعد في الغابة", "a": [["النمر", 34], ["الفيل", 31], ["الأسد", 25], ["القرد", 8]]},
+ {"q": "شي لو ضاع منك يخرب السفرة", "a": [["الفلوس والمحفظة", 85], ["الشنط", 4], ["التذاكر", 4], ["مفتاح السيارة", 3]]},
+ {"q": "شي تتمنى ما يصير وأنت تسوق", "a": [["حادث", 81], ["تغفى", 6], ["تتعب فجأة", 6], ["تصدم أحد يمشي", 2]]},
+ {"q": "في لعبة التمثيل الصامت، كيف تقلد الكلب؟", "a": [["تنبح", 67], ["تطلع لسانك وتلهث", 14], ["تمشي على أربع", 11], ["ترفع يدينك كأنك تطلب", 3]]},
+ {"q": "شي يسويه الدجاج", "a": [["يبيض", 38], ["يقاقي", 37], ["ينقر", 12], ["ينبش الأرض", 8]]},
+ {"q": "شي يكذب فيه الناس في طلب القرض", "a": [["الدخل والوظيفة", 70], ["السجل الائتماني", 14], ["السوابق", 5], ["العمر", 5]]},
+ {"q": "كائن حي ينط", "a": [["الأرنب", 48], ["الضفدع", 18], ["الكنغر", 15], ["الجرادة", 13]]},
+ {"q": "سبب يمنع الطفل يطلع يلعب برا", "a": [["المطر والطقس", 34], ["معاقب", 27], ["مريض", 23], ["الظلام", 10]]},
+ {"q": "شي ممكن يضيعه لاعب الغولف وهو يلعب", "a": [["الكورة", 79], ["حامل الكورة", 6], ["أعصابه", 5], ["العصا", 3]]},
+ {"q": "مكان تكره الكلاب تروح له", "a": [["البيطري", 64], ["الحلاق والاستحمام", 11], ["الملجأ", 9], ["الفندق البيطري", 9]]},
+ {"q": "شي يطلبه الأطفال وقت النوم", "a": [["ماء", 31], ["قصة", 23], ["يسهرون أكثر", 21], ["سناك", 16]]},
+ {"q": "شي معروف إنه يمص الدم", "a": [["العلقة", 50], ["البعوض", 25], ["مصاص الدماء", 10], ["القرادة", 6]]},
+ {"q": "شي لازم توصل له في الوقت", "a": [["الدوام", 50], ["الزواج", 22], ["المحكمة", 14], ["فعاليات المدرسة", 5]]},
+ {"q": "ألد عدو للكلب", "a": [["القطو", 51], ["الإنسان", 23], ["البراغيث", 9], ["الكلاب الثانية", 7]]}
+];
+const FM_TARGET=200, FM_TIME=[20,25];
+
+let S, audio=null, muted=false, tick=null;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Number(n).toLocaleString("ar-SA");
+
+function fresh(){return {screen:"setup",teams:["الصقور","النمور"],scores:[0,0],rounds:5,custom:"",fmOn:true,qs:[],r:0,open:[],strikes:0,active:0,pot:0,done:false,winnerRound:null,peek:false,fm:null}}
+
+/* ---------- avoid repeats between games (per browser, optional) ---------- */
+function loadUsed(k){try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return []}}
+function saveUsed(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pickFresh(bank,n,key){
+  let used=loadUsed(key);
+  let unseen=shuffle(bank.filter(x=>!used.includes(x.q)));
+  if(unseen.length<n){used=[];unseen=shuffle(bank)}
+  const out=unseen.slice(0,n);
+  saveUsed(key,used.concat(out.map(x=>x.q)));
+  return out;
+}
+function unseenCount(){const u=loadUsed("wq_used");return BANK.filter(x=>!u.includes(x.q)).length}
+
+/* ---------- sound ---------- */
+function ctx(){if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return audio}
+function tone(f,t0,d,type="sine",g=.18){const a=ctx();if(!a||muted)return;const o=a.createOscillator(),v=a.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,a.currentTime+t0);v.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(v).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const SND={
+  ding:()=>{tone(880,0,.25);tone(1320,.12,.45)},
+  buzz:()=>{tone(110,0,.7,"sawtooth",.22);tone(116,0,.7,"square",.08)},
+  blip:()=>tone(660,0,.08,"square",.06),
+  fanfare:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,"triangle",.16)),
+  jackpot:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.4,"triangle",.17))
+};
+/* host records each sound so the display can play it too */
+let FX=[], fxId=Date.now();
+function fxLog(t,n){FX.push({id:++fxId,t,n:n||0});FX=FX.slice(-8)}
+function sfx(t){fxLog(t);SND[t]()}
+const ding=()=>sfx("ding"),buzz=()=>sfx("buzz"),blip=()=>SND.blip(),fanfare=()=>sfx("fanfare"),jackpot=()=>sfx("jackpot");
+
+/* ---------- main game ---------- */
+function mult(i){const n=S.qs.length;if(n>=4&&i===n-1)return 3;if(n>=3&&i>=n-2)return 2;return 1}
+function parseCustom(txt){
+  return txt.split(/\n\s*\n/).map(b=>b.split("\n").map(l=>l.trim()).filter(Boolean)).filter(b=>b.length>=3).map(b=>{
+    const a=b.slice(1).map(l=>{const m=l.match(/^(.*?)[\s]*[-–:،,=]\s*([\d٠-٩]+)\s*$/);if(!m)return null;
+      const n=+m[2].replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));return [m[1].trim(),n]}).filter(Boolean).sort((x,y)=>y[1]-x[1]).slice(0,8);
+    return {q:b[0],a}}).filter(x=>x.a.length>=2);
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(){
+  const tA=$("#tA").value.trim()||"الفريق الأول", tB=$("#tB").value.trim()||"الفريق الثاني";
+  S.teams=[tA,tB];S.rounds=+$("#rounds").value;S.custom=$("#custom").value;S.fmOn=$("#fmOn").checked;
+  const custom=parseCustom(S.custom);
+  S.qs=custom.length?custom.slice(0,S.rounds):pickFresh(BANK,S.rounds,"wq_used");
+  S.scores=[0,0];S.r=0;S.fm=null;S.active=0;newRound();S.screen="play";ctx();render();
+}
+function newRound(){S.open=[];S.strikes=0;S.pot=0;S.done=false;S.winnerRound=null}
+function reveal(i){
+  const q=S.qs[S.r];if(!q||!q.a[i]||S.open.includes(i))return;
+  S.open.push(i);
+  if(!S.done){S.pot+=q.a[i][1]}
+  ding();render();
+}
+function strike(){if(S.done||S.strikes>=3)return;S.strikes++;buzz();fxLog("x",S.strikes);render();showX(S.strikes)}
+function showX(n){const o=document.createElement("div");o.className="xover";o.innerHTML="<div>"+"✕".repeat(n)+"</div>";document.body.appendChild(o);setTimeout(()=>o.remove(),950)}
+function award(t){if(S.done)return;S.scores[t]+=S.pot*mult(S.r);S.done=true;S.winnerRound=t;fanfare();render()}
+function revealRest(){const q=S.qs[S.r];q.a.forEach((_,i)=>{if(!S.open.includes(i))S.open.push(i)});ding();render()}
+function next(){if(S.r>=S.qs.length-1){S.screen="end";fanfare();render();return}S.r++;S.active=1-S.active;newRound();render()}
+
+/* ---------- fast money ---------- */
+function startFM(team){
+  S.fm={team,qs:pickFresh(FM_BANK,5,"wq_fm_used"),p:0,picks:[[null,null,null,null,null],[null,null,null,null,null]],cur:0,t:FM_TIME[0],running:false,phase:"play",shown:0,players:["اللاعب الأول","اللاعب الثاني"],added:false};
+  S.screen="fm";render();
+}
+function fmTotal(upTo){const f=S.fm;let t=0,k=0;for(let p=0;p<2;p++)for(let i=0;i<5;i++){if(upTo!=null&&k>=upTo)return t;const v=f.picks[p][i];if(v&&v.pts)t+=v.pts;k++}return t}
+function fmStartClock(){
+  const f=S.fm;if(f.running)return;f.running=true;f.endsAt=Date.now()+f.t*1000;ctx();
+  clearInterval(tick);tick=setInterval(()=>{
+    if(!S.fm||!S.fm.running){clearInterval(tick);return}
+    S.fm.t--; if(S.fm.t<=5&&S.fm.t>0)blip();
+    if(S.fm.t<=0){S.fm.t=0;S.fm.running=false;clearInterval(tick);buzz()}
+    const c=$("#clock");if(c){c.textContent=fmt(S.fm.t);c.classList.toggle("low",S.fm.t<=5)}
+    const b=$("#clockBtn");if(b&&!S.fm.running)render();
+  },1000);
+  render();
+}
+function fmPause(){if(!S.fm)return;S.fm.running=false;clearInterval(tick);render()}
+function fmPick(qi,ai){
+  const f=S.fm,p=f.p;
+  if(ai===-1){f.picks[p][qi]={txt:"إجابة غير موجودة",pts:0};buzz()}
+  else{
+    const a=f.qs[qi].a[ai];
+    if(p===1&&f.picks[0][qi]&&f.picks[0][qi].ai===ai){buzz();flash(qi);return}
+    f.picks[p][qi]={txt:a[0],pts:a[1],ai};ding();
+  }
+  const nx=f.picks[p].findIndex(v=>!v);f.cur=nx===-1?qi:nx;
+  render();
+}
+function flash(qi){const e=document.querySelector(`.fmq[data-q="${qi}"] .got`);if(e){e.textContent="مكررة! خله يجاوب غيرها";e.style.color="var(--strike)"}}
+function fmClear(qi){S.fm.picks[S.fm.p][qi]=null;S.fm.cur=qi;render()}
+function fmDone(){
+  const f=S.fm;fmPause();
+  if(f.p===0){f.phase="handover"}else{f.phase="reveal";f.shown=0}
+  render();
+}
+function fmNextPlayer(){const f=S.fm;f.p=1;f.cur=0;f.t=FM_TIME[1];f.phase="play";render()}
+function fmRevealNext(){
+  const f=S.fm;if(f.shown>=10)return;
+  const p=f.shown<5?0:1,i=f.shown%5,v=f.picks[p][i];
+  f.shown++; if(v&&v.pts)ding();else buzz();
+  if(f.shown>=10){
+    const tot=fmTotal();
+    if(!f.added){S.scores[f.team]+=tot;f.added=true}
+    setTimeout(()=>{tot>=FM_TARGET?jackpot():fanfare();pushTV()},400);
+  }
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=$("#app");
+  const top=`<header class="brand"><div class="logo">وش قالوا؟<small>خمّن أشهر إجابات الناس، واجمع النقاط لفريقك</small></div>
+   <div class="tiny">${S.screen!=="setup"?`<span class="stat tvs ${tvStat==="ok"?"ok":""}" style="align-self:center">${tvStatText()}</span>`:""}<button id="mute" aria-pressed="${muted}">${muted?"الصوت مغلق":"الصوت يعمل"}</button>${S.screen!=="setup"?'<button id="home">لعبة جديدة</button>':""}</div></header>`;
+  const v={setup:setupView,play:playView,end:endView,fm:fmView,final:finalView}[S.screen]||setupView;
+  app.className="app";
+  app.innerHTML=top+v();
+  bind();flipNew();pushTV();
+}
+/* tiles revealed since the last render flip in instead of appearing already open */
+const seenOpen=new Set();
+function flipNew(){
+  document.querySelectorAll(".tile[data-flip]").forEach(el=>{
+    seenOpen.add(el.dataset.flip);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("open")));
+  });
+}
+function tileHTML(i,a,open,key,peek){
+  if(!a)return `<div class="tile empty"></div>`;
+  const isNew=open&&!seenOpen.has(key);
+  return `<button class="tile ${open&&!isNew?"open":""}" ${isNew?`data-flip="${key}"`:""} data-i="${i}" aria-label="${open?esc(a[0])+" "+a[1]+" نقطة":"الإجابة رقم "+(i+1)}">
+      <span class="face front"><span class="num">${fmt(i+1)}</span>${peek?`<span class="peek">${esc(a[0])} · ${a[1]}</span>`:""}</span>
+      <span class="face back"><span class="ans">${open?esc(a[0]):""}</span><span class="pts">${open?a[1]:""}</span></span></button>`;
+}
+function tvLinkPanel(){
+  return `<div class="tvlink"><p><b>شاشة العرض:</b> افتح نفس رابط اللعبة على التلفزيون أو اللابتوب، واضغط "هذا الجهاز شاشة عرض". بعدها تتحكم من جوالك واللوحة تظهر على الشاشة الكبيرة.</p>
+    <span class="stat tvs ${tvStat==="ok"?"ok":""}">${tvStatText()}</span>
+    <button id="beTV">هذا الجهاز شاشة عرض</button></div>`;
+}
+function setupView(){
+  return `<section class="panel">
+   <h2 style="font-size:26px">جهّز الفريقين</h2>
+   <div class="row">
+    <label for="tA">اسم الفريق الأول<input id="tA" value="${esc(S.teams[0])}" maxlength="24"></label>
+    <label for="tB">اسم الفريق الثاني<input id="tB" value="${esc(S.teams[1])}" maxlength="24"></label>
+    <label for="rounds">عدد الجولات<select id="rounds">${[3,4,5,6,8,10].map(n=>`<option value="${n}" ${n==S.rounds?"selected":""}>${fmt(n)} جولات</option>`).join("")}</select></label>
+   </div>
+   <label class="check" for="fmOn"><input type="checkbox" id="fmOn" ${S.fmOn?"checked":""}> أضف جولة "المال السريع" للفريق الفائز في النهاية</label>
+   <details ${S.custom?"open":""}><summary>أسئلتك الخاصة (اختياري)</summary>
+    <p class="hint">اكتب السؤال في سطر، وتحته كل إجابة ونقاطها في سطر، واترك سطرًا فارغًا بين كل سؤال والثاني. إذا تركته فاضي نستخدم بنك الأسئلة الجاهز.</p>
+    <textarea id="custom" placeholder="شي تلقاه في ثلاجة أي بيت&#10;ماي - 35&#10;حليب - 25&#10;بيض - 18&#10;فواكه - 12">${esc(S.custom)}</textarea>
+   </details>
+   <p class="hint">الأسئلة والإجابات مأخوذة من استفتاءات البرنامج الأمريكي الأصلي ومترجمة. في البنك ${fmt(BANK.length)} سؤال للجولات و${fmt(FM_BANK.length)} سؤال للمال السريع. باقي ${fmt(unseenCount())} سؤال ما لعبتوه على هذا الجهاز، واللعبة تختار منها أول.</p>
+   ${tvLinkPanel()}
+   <button class="primary" id="go" style="font-size:18px;padding:14px">ابدأ اللعبة</button>
+  </section>
+  <ul class="rules">
+   <li><b>المواجهة</b>كل جولة فيها سؤال، والفريق اللي دوره يحاول يكشف كل الإجابات على اللوحة.</li>
+   <li><b>ثلاث أخطاء</b>كل إجابة غلط تاخذ ✕. بعد الثالثة، الفريق الثاني عنده فرصة وحدة يسرق النقاط.</li>
+   <li><b>المضاعفة</b>آخر جولتين نقاطها ×٢ و×٣، يعني الفريق المتأخر يقدر يقلبها.</li>
+   <li><b>المال السريع</b>لاعبين من الفريق الفائز، خمس أسئلة سريعة بوقت محدد. إذا جمعوا ${fmt(FM_TARGET)} نقطة فازوا بالجائزة الكبرى.</li>
+  </ul>`;
+}
+function playView(){
+  const q=S.qs[S.r], m=mult(S.r), slots=q.a.length>6?8:6, rows=Math.ceil(slots/2);
+  let tiles="";
+  for(let i=0;i<slots;i++) tiles+=tileHTML(i,q.a[i],S.open.includes(i),"h"+S.r+"-"+i,S.peek);
+  const other=1-S.active;
+  let banner="";
+  if(S.done) banner=`<div class="banner done">ذهبت <b>${fmt(S.pot*m)}</b> نقطة لفريق <b>${esc(S.teams[S.winnerRound])}</b>. تقدر تكشف باقي الإجابات قبل الجولة الجاية.</div>`;
+  else if(S.strikes>=3) banner=`<div class="banner steal">ثلاث أخطاء! الدور على فريق <b>${esc(S.teams[other])}</b> يسرق: إجابة وحدة صحيحة وتصير له كل النقاط، وإذا غلط ترجع النقاط لفريق <b>${esc(S.teams[S.active])}</b>.</div>`;
+  const allOpen=S.open.length>=q.a.length;
+  return `<section class="scores">
+    ${[0,1].map(t=>`<button class="team ${t?"b":"a"} ${S.active===t?"active":""}" data-team="${t}" aria-pressed="${S.active===t}"><span class="nm">${esc(S.teams[t])}</span><span class="sc">${fmt(S.scores[t])}</span><span class="turn">${S.active===t?"الدور عليهم":"اضغط لتحويل الدور"}</span></button>`).join("")}
+    <div class="pot" aria-live="polite"><span class="lbl">نقاط الجولة</span><span class="val">${fmt(S.pot)}</span><span class="mult">${m>1?"×"+fmt(m):"&nbsp;"}</span></div>
+  </section>
+  <div class="qbar"><span class="chip">الجولة ${fmt(S.r+1)} من ${fmt(S.qs.length)}</span>${m>1?`<span class="chip x2">نقاط مضاعفة ×${fmt(m)}</span>`:""}
+   <label class="check" for="peek"><input type="checkbox" id="peek" ${S.peek?"checked":""}> وضع المقدّم (يظهر الإجابات بخط صغير)</label></div>
+  <p class="survey">سألنا ١٠٠ شخص</p><h2 class="question">${esc(q.q)}</h2>
+  <div class="board" style="grid-template-rows:repeat(${rows},auto)">${tiles}</div>
+  <div class="strikes" aria-label="الأخطاء ${S.strikes} من 3">${[0,1,2].map(i=>`<span class="${i<S.strikes?"on":""}">✕</span>`).join("")}</div>
+  ${banner}
+  <div class="controls">
+   ${S.done?`
+     <button id="rest" ${allOpen?"disabled":""}>اكشف باقي الإجابات</button>
+     <button class="primary" id="next">${S.r>=S.qs.length-1?"النتيجة":"الجولة التالية"}</button>`
+   :`
+     <button class="danger" id="x" ${S.strikes>=3?"disabled":""}>إجابة خاطئة ✕</button>
+     <button class="award-a" data-award="0" ${S.pot?"":"disabled"}>النقاط لـ ${esc(S.teams[0])}</button>
+     <button class="award-b" data-award="1" ${S.pot?"":"disabled"}>النقاط لـ ${esc(S.teams[1])}</button>`}
+  </div>
+  <p class="keys">للمقدّم: اضغط على اللوحة لكشف الإجابة، أو استخدم الأرقام <kbd>1</kbd>–<kbd>8</kbd>، و <kbd>X</kbd> للخطأ.</p>`;
+}
+function scoreCards(hl){return `<div class="final">${[0,1].map(t=>`<div class="team ${t?"b":"a"} ${hl===t?"active":""}"><span class="nm">${esc(S.teams[t])}</span><span class="sc">${fmt(S.scores[t])}</span></div>`).join("")}</div>`}
+function endView(){
+  const [a,b]=S.scores, tie=a===b, w=a>b?0:1;
+  if(tie) return `<section class="panel winner">
+   <span class="hint">انتهت الجولات</span><div class="crown">تعادل!</div>${scoreCards(-1)}
+   <p class="hint">نلعب جولة فاصلة؟ سؤال واحد واللي ياخذ نقاطه يفوز.</p>
+   <div class="btns"><button class="primary" id="tiebreak">جولة فاصلة</button><button id="again">لعبة جديدة</button></div></section>`;
+  return `<section class="panel winner">
+   <span class="hint">انتهت الجولات</span>
+   <div class="crown">الفوز لفريق ${esc(S.teams[w])}</div>${scoreCards(w)}
+   ${S.fmOn?`<p class="hint" style="max-width:46ch">الحين جولة المال السريع: يختار فريق ${esc(S.teams[w])} لاعبين. الأول يطلع وما يسمع إجابات الثاني، والعكس.</p>
+   <div class="btns"><button class="primary" id="fmGo" style="font-size:18px;padding:14px 26px">ابدأ المال السريع</button><button id="again">لعبة جديدة</button></div>`
+   :`<div class="btns"><button class="primary" id="again" style="font-size:18px;padding:14px 28px">العب مرة ثانية</button></div>`}
+  </section>`;
+}
+function fmView(){
+  const f=S.fm, team=S.teams[f.team];
+  if(f.phase==="handover") return `<section class="panel winner">
+    <span class="hint">المال السريع · فريق ${esc(team)}</span>
+    <div class="crown" style="font-size:clamp(32px,7vw,54px)">دور اللاعب الثاني</div>
+    <p class="hint" style="max-width:48ch">جمع اللاعب الأول <b style="color:var(--tile)">${fmt(fmtSum(0))}</b> نقطة. خلّ اللاعب الثاني يدخل، وإجابات الأول تبقى مخفية. إذا كرر نفس إجابة الأول تسمع صوت الخطأ ويجاوب غيرها. وقته ${fmt(FM_TIME[1])} ثانية.</p>
+    <button class="primary" id="fmP2" style="font-size:18px;padding:14px 26px">جاهز، ابدأ</button></section>`;
+  if(f.phase==="reveal") return fmRevealView();
+  const p=f.p, picks=f.picks[p], answered=picks.filter(Boolean).length;
+  return `<div class="fmhead"><div><span class="hint">المال السريع · فريق ${esc(team)}</span><h2>${p?"اللاعب الثاني":"اللاعب الأول"}</h2>
+     <p class="hint">المقدّم يقرأ الأسئلة بسرعة، ويضغط على الإجابة اللي قالها اللاعب. جاوب ${fmt(answered)} من ٥.</p></div>
+     <div class="clock ${f.t<=5?"low":""}" id="clock" aria-live="off">${fmt(f.t)}</div></div>
+   <div class="controls">
+     ${f.running?`<button id="clockBtn" data-act="pause">أوقف الوقت</button>`:`<button class="primary" id="clockBtn" data-act="start" ${f.t<=0?"disabled":""}>${f.t===FM_TIME[p]?"ابدأ الوقت":"كمّل الوقت"}</button>`}
+     <button id="fmDone" ${answered?"":"disabled"}>${p?"خلصنا، اكشف النتائج":"خلص اللاعب الأول"}</button>
+   </div>
+   ${f.qs.map((q,i)=>{const v=picks[i], other=p?f.picks[0][i]:null;
+     return `<div class="fmq ${f.cur===i&&!v?"cur":""}" data-q="${i}">
+       <div class="qt"><span class="n">${fmt(i+1)}</span><span>${esc(q.q)}</span><span class="got">${v?esc(v.txt)+" · "+fmt(v.pts):""}</span></div>
+       <div class="opts">${q.a.map((a,ai)=>`<button data-fm="${i}" data-ai="${ai}" class="${v&&v.ai===ai?"sel":""} ${other&&other.ai===ai?"dup":""}">${esc(a[0])}<span class="p">${a[1]}</span></button>`).join("")}
+         <button class="zero ${v&&v.pts===0?"sel":""}" data-fm="${i}" data-ai="-1">إجابة ثانية (٠)</button>
+         ${v?`<button data-clear="${i}">تراجع</button>`:""}</div></div>`}).join("")}
+   <p class="keys">إجابات اللاعب ${p?"الأول مشطوبة عشان تعرف المكرر":"الأول تنحفظ وتنخفى عن اللاعب الثاني"}.</p>`;
+}
+function fmtSum(p){return S.fm.picks[p].reduce((s,v)=>s+(v?v.pts:0),0)}
+/* rows: 10 entries, null = still hidden, [text, pts] = revealed */
+function fmRows(){const f=S.fm,out=[];for(let k=0;k<10;k++){const v=f.picks[k<5?0:1][k%5];out.push(k<f.shown?[v?v.txt:"ما جاوب",v?v.pts:0]:null)}return out}
+function revealBoardHTML(rows,teamName){
+  const tot=rows.reduce((s,r)=>s+(r?r[1]:0),0), pct=Math.min(100,tot/FM_TARGET*100), done=rows.every(Boolean);
+  const col=p=>`<div class="fmcol"><h3>${p?"اللاعب الثاني":"اللاعب الأول"}</h3>${[0,1,2,3,4].map(i=>{const r=rows[p*5+i];
+     return `<div class="fmrow ${r?"shown":""} ${r&&!r[1]?"zero":""}"><span class="ans">${r?esc(r[0]):""}</span><span class="pts">${r?fmt(r[1]):""}</span></div>`}).join("")}</div>`;
+  let res="";
+  if(done) res=tot>=FM_TARGET
+    ?`<div class="banner win">فريق <b>${esc(teamName)}</b> جمع <b>${fmt(tot)}</b> نقطة وفاز بالجائزة الكبرى! 🏆</div>`
+    :`<div class="banner done">قريبين! جمعوا <b>${fmt(tot)}</b> من ${fmt(FM_TARGET)}. النقاط انضافت لرصيد الفريق.</div>`;
+  return `<div class="fmboard">${col(0)}${col(1)}</div>
+   <div class="total"><span class="big">${fmt(tot)}</span><span class="of">من ${fmt(FM_TARGET)} نقطة</span></div>
+   <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${FM_TARGET}" aria-valuenow="${tot}"><i class="${pct>=100?"full":""}" style="width:${pct}%"></i></div>
+   ${res}`;
+}
+function fmRevealView(){
+  const f=S.fm, done=f.shown>=10;
+  return `<div class="fmhead"><div><span class="hint">المال السريع · فريق ${esc(S.teams[f.team])}</span><h2>كشف النتائج</h2></div></div>
+   ${revealBoardHTML(fmRows(),S.teams[f.team])}
+   <div class="controls">${done?`<button class="primary" id="toFinal">النتيجة النهائية</button>`:`<button class="primary" id="fmReveal">اكشف الإجابة التالية</button><button id="fmAll">اكشف الكل</button>`}</div>`;
+}
+function finalView(){
+  const [a,b]=S.scores, tie=a===b, w=a>b?0:1, f=S.fm, big=f&&fmTotal()>=FM_TARGET;
+  return `<section class="panel winner">
+   <span class="hint">النتيجة النهائية</span>
+   <div class="crown">${tie?"تعادل!":"الفوز لفريق "+esc(S.teams[w])}</div>
+   ${big?`<div class="banner win">ومعهم الجائزة الكبرى من المال السريع 🏆</div>`:""}
+   ${scoreCards(tie?-1:w)}
+   <div class="btns"><button class="primary" id="again" style="font-size:18px;padding:14px 28px">العب مرة ثانية</button></div>
+  </section>`;
+}
+function bind(){
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  on("mute",()=>{muted=!muted;render()});
+  on("home",()=>{clearInterval(tick);const t=S.teams,c=S.custom,r=S.rounds,fo=S.fmOn;S=fresh();S.teams=t;S.custom=c;S.rounds=r;S.fmOn=fo;render()});
+  on("go",startGame);
+  on("beTV",()=>{location.hash="tv"});
+  on("again",()=>{clearInterval(tick);S.fm=null;S.screen="setup";render()});
+  on("x",strike);on("rest",revealRest);on("next",next);
+  on("tiebreak",()=>{const extra=pickFresh(BANK,1,"wq_used")[0];S.qs.push(extra);S.r=S.qs.length-1;newRound();S.screen="play";render()});
+  on("fmGo",()=>startFM(S.scores[0]>S.scores[1]?0:1));
+  on("fmDone",fmDone);on("fmP2",fmNextPlayer);on("fmReveal",fmRevealNext);
+  on("fmAll",()=>{while(S.fm.shown<10)fmRevealNext()});
+  on("toFinal",()=>{S.screen="final";render()});
+  const cb=$("#clockBtn");if(cb)cb.onclick=()=>cb.dataset.act==="start"?fmStartClock():fmPause();
+  const pk=$("#peek");if(pk)pk.onchange=()=>{S.peek=pk.checked;render()};
+  document.querySelectorAll(".tile[data-i]").forEach(t=>t.onclick=()=>reveal(+t.dataset.i));
+  document.querySelectorAll("[data-team]").forEach(t=>t.onclick=()=>{S.active=+t.dataset.team;render()});
+  document.querySelectorAll("[data-award]").forEach(t=>t.onclick=()=>award(+t.dataset.award));
+  document.querySelectorAll("[data-fm]").forEach(t=>t.onclick=()=>fmPick(+t.dataset.fm,+t.dataset.ai));
+  document.querySelectorAll("[data-clear]").forEach(t=>t.onclick=()=>fmClear(+t.dataset.clear));
+}
+document.addEventListener("keydown",e=>{
+  if(TV)return;
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(S.screen==="play"){
+    const d=e.key.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+    if(/^[1-8]$/.test(d))reveal(+d-1);
+    else if(e.key==="x"||e.key==="X"||e.key==="ء")strike();
+  } else if(S.screen==="fm"&&S.fm.phase==="reveal"&&(e.key===" "||e.key==="Enter")){e.preventDefault();fmRevealNext()}
+});
+
+/* ================= display screen sync ================= */
+const DOC="live/screen";
+let TV=location.hash==="#tv", dbRef=null, bc=null, tvStat="wait", acted=false;
+let tvBusy=false, tvPending=null, lastSent="";
+try{bc=new BroadcastChannel("wesh-galo")}catch(e){}
+function tvStatText(){return {ok:"البث للشاشة يعمل",wait:"جاري تجهيز البث…",local:"البث يعمل على هذا الجهاز فقط",off:"البث غير متاح"}[tvStat]||"البث غير متاح"}
+function paintStat(){document.querySelectorAll(".tvs").forEach(e=>{e.textContent=tvStatText();e.classList.toggle("ok",tvStat==="ok")})}
+document.addEventListener("pointerdown",()=>{acted=true},true);
+document.addEventListener("keydown",()=>{acted=true},true);
+
+/* what the display shows: never includes hidden answers */
+function tvState(){
+  const st={v:1,at:Date.now(),screen:S.screen,teams:S.teams,scores:S.scores,fx:FX};
+  if(S.screen==="play"){
+    const q=S.qs[S.r], slots=q.a.length>6?8:6;
+    st.play={q:q.q,round:S.r,total:S.qs.length,mult:mult(S.r),pot:S.pot,strikes:S.strikes,done:S.done,winner:S.winnerRound,active:S.active,
+      tiles:Array.from({length:slots},(_,i)=>!q.a[i]?"e":(S.open.includes(i)?q.a[i]:"h"))};
+  }
+  if(S.screen==="fm"&&S.fm){
+    const f=S.fm;
+    st.fm={phase:f.phase,p:f.p,team:f.team,running:f.running,endsAt:f.endsAt||0,t:f.t,
+      answered:f.picks[f.p].filter(Boolean).length,p1:fmtSum(0),rows:f.phase==="reveal"?fmRows():null};
+  }
+  if(S.screen==="end"||S.screen==="final"){
+    const [a,b]=S.scores;st.end={tie:a===b,w:a>b?0:1,big:!!(S.fm&&S.fm.shown>=10&&fmTotal()>=FM_TARGET),final:S.screen==="final"};
+  }
+  return st;
+}
+function pushTV(){
+  if(TV||!acted)return;
+  const st=tvState(), key=JSON.stringify({...st,at:0});
+  if(key===lastSent)return;
+  lastSent=key;
+  try{bc&&bc.postMessage(st)}catch(e){}
+  tvPending=st;flushTV();
+}
+async function flushTV(){
+  if(tvBusy||!dbRef||!tvPending)return;
+  tvBusy=true;const st=tvPending;tvPending=null;
+  try{await dbRef.set(st);tvStat="ok"}catch(e){tvStat=bc?"local":"off"}
+  tvBusy=false;paintStat();
+  if(tvPending)setTimeout(flushTV,120);
+}
+
+/* ---------- display side ---------- */
+let D=null, lastFx=null, soundOn=false, tvTick=null, lastRem=null;
+const tvSeen=new Set();
+function applyTV(st){
+  if(!st||!st.v)return;
+  if(D&&st.at<D.at)return;
+  const first=lastFx===null;
+  (st.fx||[]).forEach(e=>{
+    if(!first&&e.id>lastFx){
+      if(e.t==="x")showX(e.n);
+      else if(SND[e.t]&&soundOn)SND[e.t]();
+    }
+  });
+  lastFx=Math.max(lastFx||0,...(st.fx||[]).map(e=>e.id),0);
+  D=st;renderTV();
+}
+function tvTeams(active){
+  return `<section class="scores">${[0,1].map(t=>`<div class="team ${t?"b":"a"} ${active===t?"active":""}"><span class="nm">${esc(D.teams[t])}</span><span class="sc">${fmt(D.scores[t])}</span><span class="turn">${active===t?"الدور عليهم":""}</span></div>`).join("")}
+   <div class="pot"><span class="lbl">نقاط الجولة</span><span class="val">${fmt(D.play?D.play.pot:0)}</span><span class="mult">${D.play&&D.play.mult>1?"×"+fmt(D.play.mult):"&nbsp;"}</span></div></section>`;
+}
+function renderTV(){
+  const app=$("#app");app.className="app tv";
+  const bar=`<div class="tvbar"><span class="logo">وش قالوا؟</span><span class="tvctl">
+    ${soundOn?"":'<button class="primary" id="tvSound">شغّل الصوت</button>'}<button id="tvFull">ملء الشاشة</button><button id="tvExit">رجوع للتحكم</button></span></div>`;
+  let body="";
+  if(!D||D.screen==="setup"){
+    body=`<section class="tvwait"><div class="logo">وش قالوا؟</div>
+      <p>شاشة العرض جاهزة. ابدأ اللعبة من جهاز المقدّم وتظهر اللوحة هنا تلقائيًا.</p>
+      <span class="stat ${dbRef?"ok":""}">${dbRef?"متصلة وتنتظر المقدّم":(bc?"تستقبل من نفس الجهاز فقط":"غير متصلة")}</span></section>`;
+  } else if(D.screen==="play"){
+    const P=D.play, key="t"+P.round+"|"+P.q;
+    const tiles=P.tiles.map((t,i)=>{
+      if(t==="e")return `<div class="tile empty"></div>`;
+      const open=Array.isArray(t), k=key+"-"+i, isNew=open&&!tvSeen.has(k);
+      if(open)tvSeen.add(k);
+      return `<div class="tile ${open&&!isNew?"open":""}" ${isNew?'data-tvflip="1"':""}>
+        <span class="face front"><span class="num">${fmt(i+1)}</span></span>
+        <span class="face back"><span class="ans">${open?esc(t[0]):""}</span><span class="pts">${open?t[1]:""}</span></span></div>`}).join("");
+    let banner="";
+    if(P.done&&P.winner!=null)banner=`<div class="banner done">ذهبت <b>${fmt(P.pot*P.mult)}</b> نقطة لفريق <b>${esc(D.teams[P.winner])}</b></div>`;
+    else if(P.strikes>=3)banner=`<div class="banner steal">ثلاث أخطاء! فرصة فريق <b>${esc(D.teams[1-P.active])}</b> يسرق النقاط</div>`;
+    body=tvTeams(P.active)+`<div class="qbar"><span class="chip">الجولة ${fmt(P.round+1)} من ${fmt(P.total)}</span>${P.mult>1?`<span class="chip x2">نقاط مضاعفة ×${fmt(P.mult)}</span>`:""}</div>
+      <p class="survey">سألنا ١٠٠ شخص</p><h2 class="question">${esc(P.q)}</h2>
+      <div class="board" style="grid-template-rows:repeat(${Math.ceil(P.tiles.length/2)},auto)">${tiles}</div>
+      <div class="strikes">${[0,1,2].map(i=>`<span class="${i<P.strikes?"on":""}">✕</span>`).join("")}</div>${banner}`;
+  } else if(D.screen==="fm"){
+    const F=D.fm, team=D.teams[F.team];
+    if(F.phase==="reveal") body=`<div class="tvfm" style="padding-block:0"><span class="hint">المال السريع · فريق ${esc(team)}</span><h2>كشف النتائج</h2></div>${revealBoardHTML(F.rows,team)}`;
+    else if(F.phase==="handover") body=`<section class="tvfm"><span class="hint">المال السريع · فريق ${esc(team)}</span><h2>دور اللاعب الثاني</h2>
+      <p class="hint">جمع اللاعب الأول</p><div class="total"><span class="big">${fmt(F.p1)}</span><span class="of">نقطة</span></div></section>`;
+    else body=`<section class="tvfm"><span class="hint">المال السريع · فريق ${esc(team)}</span><h2>${F.p?"اللاعب الثاني":"اللاعب الأول"}</h2>
+      <div class="clock" id="tvclock">${fmt(tvRemaining())}</div>
+      <div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<F.answered?"on":""}"></i>`).join("")}</div>
+      <p class="hint">${F.running?"الوقت يمشي!":"استعد…"}</p></section>`;
+  } else {
+    const E=D.end;
+    body=`<section class="winner"><span class="hint">${E.final?"النتيجة النهائية":"انتهت الجولات"}</span>
+      <div class="crown">${E.tie?"تعادل!":"الفوز لفريق "+esc(D.teams[E.w])}</div>
+      ${E.big?'<div class="banner win">ومعهم الجائزة الكبرى من المال السريع 🏆</div>':""}
+      <div class="final">${[0,1].map(t=>`<div class="team ${t?"b":"a"} ${!E.tie&&t===E.w?"active":""}"><span class="nm">${esc(D.teams[t])}</span><span class="sc">${fmt(D.scores[t])}</span></div>`).join("")}</div></section>`;
+  }
+  app.innerHTML=bar+body;
+  document.querySelectorAll("[data-tvflip]").forEach(el=>requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("open"))));
+  const on=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  on("tvSound",()=>{const a=ctx();if(a&&a.resume)a.resume();soundOn=true;SND.ding();renderTV()});
+  on("tvFull",()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
+  on("tvExit",()=>{location.hash=""});
+  clockTV();
+}
+function tvRemaining(){const F=D&&D.fm;if(!F)return 0;return F.running?Math.max(0,Math.ceil((F.endsAt-Date.now())/1000)):F.t}
+function clockTV(){
+  clearInterval(tvTick);
+  if(!D||D.screen!=="fm"||D.fm.phase!=="play"||!D.fm.running)return;
+  tvTick=setInterval(()=>{
+    const r=tvRemaining(), c=$("#tvclock");
+    if(c){c.textContent=fmt(r);c.classList.toggle("low",r<=5)}
+    if(r!==lastRem&&r<=5&&r>0&&soundOn)SND.blip();
+    lastRem=r;
+    if(r<=0)clearInterval(tvTick);
+  },250);
+}
+
+/* ---------- boot ---------- */
+async function connect(){
+  if(bc)bc.onmessage=e=>{if(TV)applyTV(e.data)};
+  let db=null;
+  try{db=await window.claude?.use?.("db")}catch(e){}
+  if(!db){tvStat=bc?"local":"off";TV?renderTV():paintStat();return}
+  dbRef=db.doc(DOC);tvStat="ok";
+  dbRef.onSnapshot(s=>{if(s.exists&&TV)applyTV(s.data())},()=>{});
+  if(TV)renderTV(); else {paintStat();flushTV()}
+}
+let subscribed=false;
+function boot(){
+  TV=location.hash==="#tv";
+  if(TV){renderTV()} else {render()}
+  if(!subscribed){subscribed=true;connect()}
+  else if(TV&&dbRef){dbRef.get().then(s=>{if(s.exists)applyTV(s.data())}).catch(()=>{})}
+  else if(!TV){lastSent=""}
+}
+window.addEventListener("hashchange",()=>{clearInterval(tvTick);boot()});
+
+function start(data){
+  S=(data&&data.state)||fresh();
+  if(S.fm&&S.fm.running){S.fm.running=false} /* timer resumes by button after an update */
+  boot();
+}
+window.claude?.hot?.snapshot?.(()=>({state:S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>

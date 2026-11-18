@@ -1,0 +1,1030 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Abdulaziz’s English Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one centered play column, scoreboard on top, question in the middle, big action buttons at the bottom. */
+:root{
+  --ink:#15324A; --ink-soft:#4E6577;
+  --teal:#1E9C97; --teal-deep:#14706C; --teal-wash:#E2F3F1;
+  --grass:#2F8F4E; --grass-wash:#E3F4E8;
+  --glove:#F2A22C; --glove-deep:#C97A0B; --glove-wash:#FFF2DC;
+  --coral:#D9503B; --coral-wash:#FCE7E3;
+  --paper:#F3F8F6; --card:#FFFFFF; --line:#D3E4DF;
+  --f-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --f-ayah:"JetBrains Mono",ui-monospace,monospace;
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#E6F1EE; --ink-soft:#A9BFC0; --teal:#3FC2BC; --teal-deep:#7FD8D3; --teal-wash:#173A3B;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0F1D24; --card:#162A33; --line:#25424B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#E6F1EE; --ink-soft:#A9BFC0; --teal:#3FC2BC; --teal-deep:#7FD8D3; --teal-wash:#173A3B;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0F1D24; --card:#162A33; --line:#25424B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+#app{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 120px}
+h1,h2,h3,.disp{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--glove);outline-offset:2px}
+.ayah{font-family:var(--f-ayah);color:var(--grass);font-size:1.12em;line-height:1.9}
+.muted{color:var(--ink-soft)}
+
+/* ── Home ── */
+.hero{background:var(--teal-deep);color:#fff;border-radius:26px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;border:3px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.05)}
+.hero .eyebrow{font-family:var(--f-display);font-size:15px;opacity:.85;letter-spacing:.02em}
+.hero h1{font-size:clamp(30px,6vw,42px);margin-top:2px}
+.hero .sub{opacity:.9;font-size:16px;margin-top:4px}
+.rank{display:flex;align-items:center;gap:14px;margin-top:16px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;position:relative;z-index:1}
+.rank svg{flex:none}
+.rank .meta{flex:1;min-width:0}
+.rank .t{font-family:var(--f-display);font-size:20px;font-weight:800}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--glove);border-radius:99px;transition:width .6s}
+.rank .pts{font-family:var(--f-display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.rank .pts small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 10px}
+.section-h h2{font-size:22px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:start;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .12s,border-color .12s}
+.mode:active{transform:scale(.98)}
+.mode:hover{border-color:var(--teal)}
+.mode .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.mode h3{font-size:21px}
+.mode p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.mode .tag{margin-top:auto;font-family:var(--f-display);font-size:14px;font-weight:700}
+.m-train .ic{background:var(--teal-wash);color:var(--teal-deep)} .m-train .tag{color:var(--teal-deep)}
+.m-mock .ic{background:var(--glove-wash);color:var(--glove-deep)} .m-mock .tag{color:var(--glove-deep)}
+.m-hard .ic{background:var(--coral-wash);color:var(--coral)} .m-hard .tag{color:var(--coral)}
+.m-review .ic{background:var(--grass-wash);color:var(--grass)} .m-review .tag{color:var(--grass)}
+.mode[disabled]{opacity:.55;cursor:default}
+.lessons{display:flex;flex-direction:column;gap:8px}
+.lesson-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:start;width:100%}
+.lesson-row .num{width:34px;height:34px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-family:var(--f-display);font-weight:800;display:grid;place-items:center}
+.lesson-row .nm{font-weight:700;font-size:17px;line-height:1.4}
+.lesson-row .pg{font-size:13px;color:var(--ink-soft)}
+.lesson-row .mini{width:70px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.lesson-row .mini i{display:block;height:100%;background:var(--grass)}
+.lesson-row .st{font-family:var(--f-display);font-size:14px;font-weight:700;text-align:center;min-width:70px}
+.mastery{background:var(--card);border:2px solid var(--glove);border-radius:22px;padding:16px 18px;margin-top:16px}
+.mastery .mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mastery .mt{font-family:var(--f-display);font-size:22px;font-weight:800}
+.mastery .ms{font-size:15px;color:var(--ink-soft)}
+.mastery .mp{font-family:var(--f-display);font-size:34px;font-weight:800;color:var(--glove-deep);line-height:1}
+.mastery .mbar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.mastery .mbar i{display:block;height:100%;background:var(--glove);border-radius:99px}
+.mastery .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-family:var(--f-display);font-weight:700}
+.mastery .mrow .big{flex:0 1 auto;min-height:52px;font-size:19px;padding:10px 18px}
+.unit-label{font-family:var(--f-display);font-size:14px;color:var(--ink-soft);margin:10px 4px 0}
+.foot{margin-top:24px;font-size:13px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.linkbtn{color:var(--teal-deep);text-decoration:underline;font-size:13px}
+
+/* ── Quiz ── */
+.topbar{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);padding-block:8px;z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.iconbtn{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.progress{flex:1;min-width:0}
+.progress .lbl{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:15px;font-weight:700}
+.progress .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.progress .track i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+.score-pill{font-family:var(--f-display);font-weight:800;background:var(--glove-wash);color:var(--glove-deep);border-radius:99px;padding:6px 12px;font-variant-numeric:tabular-nums;flex:none;font-size:17px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:10px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-family:var(--f-display);font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--teal-wash);color:var(--teal-deep)}
+.chip.lv1{background:var(--grass-wash);color:var(--grass)} .chip.lv2{background:var(--glove-wash);color:var(--glove-deep)} .chip.lv3{background:var(--coral-wash);color:var(--coral)}
+.qtext{font-size:clamp(21px,3.6vw,26px);font-weight:700;line-height:1.75}
+.qtype{font-family:var(--f-display);font-size:15px;color:var(--ink-soft);margin-bottom:2px}
+.slot{display:inline-block;min-width:90px;border-bottom:3px dashed var(--teal);padding:0 8px;color:var(--teal-deep);text-align:center}
+.slot.filled{border-bottom-style:solid;background:var(--teal-wash);border-radius:8px 8px 0 0}
+.speak{margin-inline-start:6px;vertical-align:middle;width:38px;height:38px;border-radius:12px;background:var(--teal-wash);color:var(--teal-deep);display:inline-grid;place-items:center}
+.answers{display:grid;gap:10px;margin-top:16px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:start;font-size:20px;line-height:1.6;display:flex;gap:12px;align-items:center;min-height:62px;transition:border-color .12s,background .12s}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-size:15px;font-weight:700;color:var(--ink-soft)}
+.opt .tx{min-width:0}
+.opt.sel{border-color:var(--teal);background:var(--teal-wash)}
+.opt.sel .k{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.right{border-color:var(--grass);background:var(--grass-wash)}
+.opt.right .k{background:var(--grass);border-color:var(--grass);color:#fff}
+.opt.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.opt.wrong .k{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt[disabled]{cursor:default}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tfbtn{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:16px;font-family:var(--f-display);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px}
+.tfbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.tfbtn.right{border-color:var(--grass);background:var(--grass-wash);color:var(--grass)}
+.tfbtn.wrong{border-color:var(--coral);background:var(--coral-wash);color:var(--coral)}
+.step2{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.step2 h4{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+.statement{background:var(--paper);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:22px;font-weight:700}
+.order-built{min-height:70px;border:2px dashed var(--teal);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;background:var(--teal-wash)}
+.order-built:empty::before{content:"Tap the items in the correct order";color:var(--ink-soft);font-size:16px}
+.order-pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tok{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:21px;font-weight:700;min-height:54px}
+.tok.used{visibility:hidden}
+.order-built .tok{border-color:var(--teal)}
+.sort-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sort-item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr;gap:8px}
+.sort-item .tx{font-size:19px;font-weight:700}
+.sort-item .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.binbtn{border:2px solid var(--line);border-radius:12px;padding:8px;font-family:var(--f-display);font-size:16px;font-weight:700;min-height:48px}
+.binbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.sort-item.right{border-color:var(--grass)} .sort-item.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.sort-item .fixnote{font-size:15px;color:var(--coral);font-weight:700}
+.qimg{margin-top:14px;display:flex;justify-content:center;color:var(--ink)}
+.qimg svg{height:auto}
+.selfcheck{margin-top:14px;border:2px dashed var(--teal);border-radius:18px;padding:14px 16px;background:var(--teal-wash)}
+.selfcheck h4{font-family:var(--f-display);margin:0 0 6px;font-size:18px}
+.writebox{width:100%;margin-top:16px;font:inherit;font-size:22px;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);color:var(--ink);min-height:110px;resize:vertical;direction:ltr}
+.hint-sm{font-size:14px;color:var(--ink-soft);margin-top:6px}
+.actionbar{position:fixed;inset:auto 0 0 0;background:linear-gradient(to top,var(--paper) 70%,transparent);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6}
+.actionbar .in{max-width:780px;margin:0 auto;display:flex;gap:10px}
+.big{flex:1;border-radius:18px;padding:14px 20px;font-family:var(--f-display);font-size:23px;font-weight:800;min-height:64px;background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-deep);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--teal-deep)}
+.big[disabled]{background:var(--line);color:var(--ink-soft);box-shadow:none;cursor:default}
+.big.glove{background:var(--glove);color:#3B2600;box-shadow:0 5px 0 var(--glove-deep)}
+.big.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.feedback{margin-top:14px;border-radius:20px;padding:16px 18px;border:2px solid}
+.feedback.ok{background:var(--grass-wash);border-color:var(--grass)}
+.feedback.no{background:var(--coral-wash);border-color:var(--coral)}
+.feedback .head{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:24px;font-weight:800}
+.feedback.ok .head{color:var(--grass)} .feedback.no .head{color:var(--coral)}
+.feedback .plus{margin-inline-start:auto;font-size:18px;color:var(--glove-deep)}
+.feedback .ans{margin-top:8px;font-size:19px}
+.feedback .ans b{font-weight:700}
+.feedback .why{margin-top:6px;font-size:18px}
+.feedback .src{margin-top:10px;font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.review-box{margin-top:10px;background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px}
+.review-box h5{font-family:var(--f-display);font-size:15px;margin:0 0 4px;color:var(--teal-deep)}
+.review-box ul{margin:0;padding-inline-start:20px}
+.override{margin-top:8px}
+.mock-note{margin-top:12px;font-family:var(--f-display);font-size:15px;color:var(--ink-soft);text-align:center}
+
+/* ── Report ── */
+.scoreboard{background:var(--ink);color:var(--paper);border-radius:26px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.scoreboard .big-num{font-family:var(--f-display);font-size:clamp(56px,13vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.scoreboard .pct{font-family:var(--f-display);font-size:22px;color:var(--glove)}
+.scoreboard .cap{font-family:var(--f-display);font-size:18px;opacity:.85}
+.scoreboard .msg{font-family:var(--f-display);font-size:22px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-soft)}
+.stat.g b{color:var(--grass)} .stat.c b{color:var(--coral)} .stat.y b{color:var(--glove-deep)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.lrow:last-child{border-bottom:0}
+.lrow .bar2{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.lrow .bar2 i{display:block;height:100%;border-radius:99px}
+.lrow .p{font-family:var(--f-display);font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag-ok{background:var(--grass-wash);color:var(--grass);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.tag-no{background:var(--coral-wash);color:var(--coral);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.wrong-item{border-top:1px solid var(--line);padding:12px 0}
+.wrong-item:first-of-type{border-top:0}
+.wrong-item .q{font-weight:700;font-size:17px}
+.wrong-item .yours{color:var(--coral);font-size:16px}
+.wrong-item .right{color:var(--grass);font-size:16px;font-weight:700}
+.wrong-item .why{font-size:15px;color:var(--ink-soft)}
+.reco{background:var(--glove-wash);border:2px solid var(--glove);border-radius:20px;padding:16px;margin-top:14px}
+.reco h3{font-size:20px;color:var(--glove-deep)}
+.reco ol{margin:6px 0 0;padding-inline-start:22px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btnrow .big{min-width:200px}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pick .lesson-row{cursor:pointer}
+.empty{text-align:center;padding:30px 10px}
+.empty h2{font-size:24px;margin:10px 0}
+.burst{position:absolute;inset:0;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall 1.6s ease-out forwards}
+@keyframes fall{from{transform:translateY(-20px) rotate(0);opacity:1}to{transform:translateY(240px) rotate(540deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:0}
+  .lrow{grid-template-columns:minmax(0,1fr) 70px 46px}
+  .opt{font-size:18px}
+  .stats{gap:6px}
+}
+</style>
+
+<div id="app" dir="ltr" lang="en"></div>
+
+<script>
+// Abdulaziz — Grade 4 English Grammar (i-Ready Language Handbook Lessons 1–3, pp. 464–469).
+// Correct answer FIRST (shuffled on display). Only content and rules from the three lessons.
+const LESSONS = {
+  1: { n: 'Relative pronouns & adverbs', bl: 'Lesson 1', unit: 'Language Handbook', pg: 'pp. 464–465',
+       facts: ['A clause is a group of words with a subject and a predicate.', 'A dependent clause depends on, or gives more information about, the main clause. It cannot stand alone as a sentence.', 'Relative pronouns who, whose, whom, which and that can introduce a dependent clause. Use who, whose and whom for people; use that and which for things or places.', 'Relative adverbs where, when and why can also introduce a dependent clause.', 'A dependent clause can come at the beginning, middle or end of a sentence.'] },
+  2: { n: 'Progressive verb tenses', bl: 'Lesson 2', unit: 'Language Handbook', pg: 'pp. 466–467',
+       facts: ['Progressive tenses show action that continues (is ongoing): a form of the helping verb be + a main verb ending in -ing.', 'Present progressive: am (I), is (he, she, it, singular nouns), are (we, you, they, plural nouns) + -ing.', 'Past progressive: was (I, he, she, it, singular nouns), were (we, you, they, plural nouns) + -ing.', 'Future progressive: will be + -ing.', 'Time words help: yesterday / last night → past; now / right now / at the moment → present; tomorrow / next week → future.'] },
+  3: { n: 'Modal auxiliaries', bl: 'Lesson 3', unit: 'Language Handbook', pg: 'pp. 468–469',
+       facts: ['A helping (auxiliary) verb works with a main verb to make a verb phrase.', 'can = able to · could = able to / possibly · will = definitely, in the future · would = under a certain condition', 'might = possibly, now or in the future · may = possibly / allowed to · must = definitely need to · should = expect to / need to', '“not” is an adverb, not a helping verb; it can come between a helping verb and a main verb.'] }
+};
+
+const BANK = [
+  // ═════════ Lesson 1 ═════════
+  { id: 'R-01', l: 1, p: 'p. 464', lv: 1, t: 'mcq', q: 'What is a clause?', o: ['A group of words with a subject and a predicate', 'Any group of words that ends with a period or a question mark', 'A single word that describes a noun', 'Two sentences joined by the word and'], ex: 'p. 464: “A clause is a group of words with a subject and a predicate.”' },
+  { id: 'R-02', l: 1, p: 'p. 464', lv: 1, t: 'tf', s: 'A dependent clause can stand alone as a sentence.', v: false,
+    fix: ['A dependent clause cannot stand alone as a sentence.', 'A dependent clause is always a full sentence.', 'A main clause cannot stand alone as a sentence.'], ex: 'p. 464: “A dependent clause cannot stand alone as a sentence.” It depends on, or gives more information about, the main clause.' },
+  { id: 'R-03', l: 1, p: 'p. 464', lv: 1, t: 'sort', q: 'Which words are relative PRONOUNS and which are relative ADVERBS?', bins: ['Relative pronoun', 'Relative adverb'],
+    items: [['who', 0], ['whose', 0], ['whom', 0], ['which', 0], ['that', 0], ['where', 1], ['when', 1], ['why', 1]], ex: 'p. 464: pronouns who, whose, whom, which, that; adverbs where, when, why.' },
+  { id: 'R-04', l: 1, p: 'p. 464', lv: 2, t: 'sort', q: 'Which relative pronouns are used for people, and which for things or places?', bins: ['People', 'Things or places'],
+    items: [['who', 0], ['whose', 0], ['whom', 0], ['which', 1], ['that', 1]], ex: 'p. 464: “Use who, whose, and whom when talking about people. Use that and which when talking about things or places.”' },
+  { id: 'R-05', l: 1, p: 'p. 464', lv: 2, t: 'mcq', q: '“Some restaurants offer meals that come from different countries.” Which part is the DEPENDENT clause?', o: ['that come from different countries', 'Some restaurants offer meals', 'Some restaurants offer', 'Some restaurants offer meals that come'], ex: 'p. 464: main clause [Some restaurants offer meals] + dependent clause [that come from different countries].' },
+  { id: 'R-06', l: 1, p: 'p. 464 Guided 1', lv: 1, t: 'mcq', q: '“Chinese restaurants are popular in San Francisco, where many Chinese Americans live.” Which word introduces the dependent clause?', o: ['where', 'are', 'popular', 'live'], ex: 'Guided Practice 1: the dependent clause “where many Chinese Americans live” is introduced by the relative adverb where.' },
+  { id: 'R-07', l: 1, p: 'p. 464 Guided 2', lv: 2, t: 'mcq', q: '“People who live in the Northeast can enjoy wonderful Italian restaurants.” Which is the dependent clause?', o: ['who live in the Northeast', 'People who live', 'can enjoy wonderful Italian restaurants', 'People can enjoy'], ex: 'Guided Practice 2: “who live in the Northeast” — introduced by who. It comes in the middle of the sentence.' },
+  { id: 'R-08', l: 1, p: 'p. 464 Guided 3', lv: 2, t: 'mcq', q: '“Tex-Mex, which became popular in the 1950s, is a blend of Mexican and American food.” Which word introduces the dependent clause?', o: ['which', 'became', 'is', 'blend'], ex: 'Guided Practice 3: “which became popular in the 1950s” — introduced by the relative pronoun which.' },
+  { id: 'R-09', l: 1, p: 'p. 464 Guided 4', lv: 2, t: 'mcq', q: '“Now I understand why there are so many Tex-Mex restaurants in the Southwest.” Which is the dependent clause?', o: ['why there are so many Tex-Mex restaurants in the Southwest', 'Now I understand', 'Now I understand why there are so many Tex-Mex restaurants', 'restaurants in the Southwest'], ex: 'Guided Practice 4: the dependent clause starts with the relative adverb why.' },
+  { id: 'R-10', l: 1, p: 'p. 464 Guided 5', lv: 2, t: 'mcq', q: '“When I go out to eat, I love to try new foods.” Which is the dependent clause?', o: ['When I go out to eat', 'I love to try new foods', 'I go out', 'to try new foods'], ex: 'Guided Practice 5: “When I go out to eat” is the dependent clause; it comes at the BEGINNING of the sentence.' },
+  { id: 'R-11', l: 1, p: 'p. 464 Guided 6', lv: 2, t: 'mcq', q: '“My friend Kanti, whose family is from India, took me to a great Indian restaurant.” Which word introduces the dependent clause?', o: ['whose', 'took', 'from', 'great'], ex: 'Guided Practice 6: “whose family is from India” — introduced by whose (used for people).' },
+  { id: 'R-12', l: 1, p: 'p. 465 Q1', lv: 1, t: 'mcq', q: '“San Francisco is one place where you will find Chinese hot pot dishes.” Which word introduces a dependent clause?', o: ['where', 'place', 'you', 'find'], ex: 'Independent Practice 1: where.' },
+  { id: 'R-13', l: 1, p: 'p. 465 Q2', lv: 1, t: 'mcq', q: '“Chicken, pork, and fish are just some of the ingredients that might go into the hot pot.” Which word introduces a dependent clause?', o: ['that', 'are', 'might', 'just'], ex: 'Independent Practice 2: that.' },
+  { id: 'R-14', l: 1, p: 'p. 465 Q3', lv: 2, t: 'mcq', q: '“I have a good friend whose family comes from China.” Which group of words is a dependent clause?', o: ['whose family comes from China', 'I have a good friend whose family', 'I have a good friend', 'family comes from China'], ex: 'Independent Practice 3: the clause must include the relative pronoun whose.' },
+  { id: 'R-15', l: 1, p: 'p. 465 Q4', lv: 3, t: 'mcq', q: '“When I eat at his house, his mother serves hot pot dishes.” Which group of words is a dependent clause?', o: ['When I eat at his house', 'his mother serves hot pot dishes', 'When I eat at his house, his mother', 'serves hot pot dishes'], ex: 'Independent Practice 4: “When I eat at his house” cannot stand alone; “his mother serves hot pot dishes” is the main clause.' },
+  { id: 'R-16', l: 1, p: 'p. 464', lv: 2, t: 'mcq', q: 'Choose the correct word: “The recipe might have come from relatives ___ lived long ago.”', o: ['who', 'which', 'where', 'why'], ex: 'p. 464 example: “relatives who lived long ago” — relatives are people, so use who.' },
+  { id: 'R-17', l: 1, p: 'p. 464', lv: 2, t: 'mcq', q: 'Choose the correct word: “Many immigrants have a recipe ___ they brought from another country.”', o: ['that', 'who', 'whose', 'when'], ex: 'p. 464 example: “a recipe that they brought” — a recipe is a thing, so use that.' },
+  { id: 'R-18', l: 1, p: 'p. 464', lv: 2, t: 'mcq', q: 'Choose the correct word: “___ Gina’s parents lived in Italy, they owned restaurants.”', o: ['When', 'Who', 'Whose', 'Which'], ex: 'p. 464 example: “When Gina’s parents lived in Italy…” — the relative adverb when tells the time.' },
+  { id: 'R-19', l: 1, p: 'p. 464', lv: 3, t: 'mcq', q: 'Choose the correct word: “I visited the city ___ my grandfather was born.”', o: ['where', 'who', 'whose', 'why'], ex: 'Lesson 1: where introduces a clause about a place (the city).' },
+  { id: 'R-20', l: 1, p: 'p. 464', lv: 3, t: 'mcq', q: 'Choose the correct word: “I met a girl ___ brother plays softball.”', o: ['whose', 'which', 'where', 'when'], ex: 'Lesson 1: whose is used for people and shows that something belongs to them (her brother).' },
+  { id: 'R-21', l: 1, p: 'p. 464', lv: 3, t: 'tf', s: 'A dependent clause can come only at the end of a sentence.', v: false,
+    fix: ['A dependent clause can come at the beginning, middle, or end of a sentence.', 'A dependent clause can come only at the beginning of a sentence.', 'A dependent clause can come only in the middle of a sentence.'], ex: 'p. 464 HINT: “A dependent clause can come at the beginning, middle, or end of a sentence.”' },
+
+  // ═════════ Lesson 2 ═════════
+  { id: 'P-01', l: 2, p: 'p. 466', lv: 1, t: 'mcq', q: 'What do progressive verb tenses show?', o: ['Action that continues, or is ongoing', 'Action that happened only once in the past', 'Action that will never happen', 'Who owns something in the sentence'], ex: 'p. 466: “The progressive tenses show action that continues, or is ongoing.”' },
+  { id: 'P-02', l: 2, p: 'p. 466', lv: 1, t: 'mcq', q: 'A progressive verb combines a form of the helping verb be with a main verb that ends in…', o: ['-ing', '-ed', '-ness', '-ly'], ex: 'p. 466: “They combine a form of the helping verb be with a main verb that ends in -ing.”' },
+  { id: 'P-03', l: 2, p: 'p. 466', lv: 1, t: 'sort', q: 'Which tense is each sentence?', bins: ['Present progressive', 'Past progressive', 'Future progressive'],
+    items: [['I am walking with a friend.', 0], ['The sun is shining.', 0], ['She was walking here yesterday.', 1], ['The birds were chirping.', 1], ['I will be coming back tomorrow.', 2]], ex: 'p. 466 examples: am/is/are + -ing (present), was/were + -ing (past), will be + -ing (future).' },
+  { id: 'P-04', l: 2, p: 'p. 466', lv: 2, t: 'sort', q: 'Present progressive: which form of be goes with each subject?', bins: ['am', 'is', 'are'],
+    items: [['I', 0], ['he', 1], ['she', 1], ['it', 1], ['we', 2], ['you', 2], ['they', 2]], ex: 'p. 466: “Use am with the pronoun I. Use is with he, she, it, and singular nouns. Use are with we, you, they, and plural nouns.”' },
+  { id: 'P-05', l: 2, p: 'p. 466', lv: 2, t: 'sort', q: 'Past progressive: was or were?', bins: ['was', 'were'],
+    items: [['I', 0], ['she', 0], ['the dog', 0], ['we', 1], ['they', 1], ['the birds', 1]], ex: 'p. 466: “Use was with I, he, she, it, and singular nouns. Use were with we, you, they, and plural nouns.”' },
+  { id: 'P-06', l: 2, p: 'p. 466 Guided 1', lv: 2, t: 'mcq', q: '“Our scout troop ___ on a hike next week.” (go)', o: ['will be going', 'was going', 'were be going', 'were going'], ex: 'Guided Practice 1: next week = future → will be going.' },
+  { id: 'P-07', l: 2, p: 'p. 466 Guided 2', lv: 2, t: 'mcq', q: '“I ___ last night to get ready for the trip.” (pack)', o: ['was packing', 'am packing', 'will be packing', 'were packing'], ex: 'Guided Practice 2: last night = past; with I use was → was packing.' },
+  { id: 'P-08', l: 2, p: 'p. 466 Guided 3', lv: 2, t: 'mcq', q: '“Right now, I ___ about the weather forecast.” (wonder)', o: ['am wondering', 'is wondering', 'was wondering', 'will be wondering'], ex: 'Guided Practice 3: right now = present; with I use am → am wondering.' },
+  { id: 'P-09', l: 2, p: 'p. 466 Guided 4', lv: 2, t: 'mcq', q: '“At the moment, it ___ and very cold!” (rain)', o: ['is raining', 'are raining', 'was raining', 'will be raining'], ex: 'Guided Practice 4: at the moment = present; with it use is → is raining.' },
+  { id: 'P-10', l: 2, p: 'p. 467 Q1', lv: 2, t: 'mcq', q: '“Yesterday, we will be hiking to the top of a mountain.” Which words should replace the underlined part (will be hiking)?', o: ['were hiking', 'was hiking', 'are hiking', 'will hiking'], ex: 'Independent Practice 1: yesterday = past; with we use were → were hiking.' },
+  { id: 'P-11', l: 2, p: 'p. 467 Q2', lv: 2, t: 'mcq', q: '“Yesterday, we hiked up a mountain. At first, I are struggling with my heavy backpack.” Replace “are struggling”.', o: ['was struggling', 'is struggling', 'were struggling', 'will be struggling'], ex: 'Independent Practice 2: yesterday = past; with I use was → was struggling.' },
+  { id: 'P-12', l: 2, p: 'p. 467 Q3', lv: 3, t: 'mcq', q: '“When we reached the top, my back am aching.” Replace “am aching”.', o: ['was aching', 'were aching', 'will be aching', 'are aching'], ex: 'Independent Practice 3: “reached” is past; “my back” is singular → was aching.' },
+  { id: 'P-13', l: 2, p: 'p. 467 Q4', lv: 2, t: 'mcq', q: '“Right now, I is feeling sore but proud.” Replace “is feeling”.', o: ['am feeling', 'are feeling', 'were feeling', 'will be feeling'], ex: 'Independent Practice 4: right now = present; with I use am → am feeling.' },
+  { id: 'P-14', l: 2, p: 'p. 467 Q5', lv: 2, t: 'mcq', q: '“Tomorrow, my troop were taking an even longer hike.” Replace “were taking”.', o: ['will be taking', 'am taking', 'was taking', 'were be taking'], ex: 'Independent Practice 5: tomorrow = future → will be taking.' },
+  { id: 'P-15', l: 2, p: 'p. 466', lv: 1, t: 'sort', q: 'Which time words point to the past, the present, or the future?', bins: ['Past', 'Present', 'Future'],
+    items: [['yesterday', 0], ['last night', 0], ['now', 1], ['right now', 1], ['at the moment', 1], ['tomorrow', 2], ['next week', 2]], ex: 'p. 466 HINT: look for time words such as yesterday, now and next week to know when the action takes place.' },
+  { id: 'P-16', l: 2, p: 'p. 466', lv: 1, t: 'mcq', q: '“She is walking in the woods today.” Which word is the HELPING verb?', o: ['is', 'walking', 'woods', 'today'], ex: 'p. 466: helping verb [is] + main verb [walking].' },
+  { id: 'P-17', l: 2, p: 'p. 466', lv: 3, t: 'mcq', q: '“The players ___ on the field when the rain started.” (practice)', o: ['were practicing', 'was practicing', 'are practicing', 'will be practicing'], ex: 'Lesson 2: “started” is past; players is plural → were practicing.' },
+  { id: 'P-18', l: 2, p: 'p. 466', lv: 3, t: 'mcq', q: '“Next summer, my family ___ in the mountains.” (camp)', o: ['will be camping', 'was camping', 'were be camping', 'were camping'], ex: 'Lesson 2: next summer = future → will be camping.' },
+
+  // ═════════ Lesson 3 ═════════
+  { id: 'M-01', l: 3, p: 'p. 468', lv: 1, t: 'mcq', q: 'What is another name for a helping verb?', o: ['Auxiliary verb', 'Main verb', 'Relative pronoun', 'Adverb'], ex: 'p. 468: “Helping verbs can also be called auxiliary verbs.”' },
+  { id: 'M-02', l: 3, p: 'p. 468', lv: 1, t: 'sort', q: 'Which words are in the special group of helping verbs in Lesson 3?', bins: ['In the group', 'Not in the group'],
+    items: [['can', 0], ['could', 0], ['will', 0], ['would', 0], ['might', 0], ['may', 0], ['must', 0], ['should', 0], ['not', 1], ['where', 1]], ex: 'p. 468: can, could, will, would, might, may, must, should. The HINT says “not” is an adverb, not a helping verb.' },
+  { id: 'M-03', l: 3, p: 'p. 468', lv: 1, t: 'mcq', q: 'Which helping verb means “able to”?', o: ['can', 'must', 'should', 'would'], ex: 'p. 468 table: can = “able to”.' },
+  { id: 'M-04', l: 3, p: 'p. 468', lv: 1, t: 'mcq', q: 'Which helping verb means “definitely need to”?', o: ['must', 'might', 'could', 'would'], ex: 'p. 468 table: must = “definitely need to” (We must practice hard).' },
+  { id: 'M-05', l: 3, p: 'p. 468', lv: 2, t: 'mcq', q: 'Which helping verb means “under a certain condition”?', o: ['would', 'must', 'should', 'will'], ex: 'p. 468 table: would = “under a certain condition” (I would be on your team).' },
+  { id: 'M-06', l: 3, p: 'p. 468', lv: 2, t: 'mcq', q: 'What does “may” mean in “You may play if you wish”?', o: ['allowed to', 'definitely need to', 'definitely, in the future', 'under a certain condition'], ex: 'p. 468 table: may = “possibly” or “allowed to”.' },
+  { id: 'M-07', l: 3, p: 'p. 468', lv: 2, t: 'mcq', q: 'What does “will” mean in “I will play softball later”?', o: ['definitely, in the future', 'possibly, now or in the future', 'under a certain condition', 'expect to or need to'], ex: 'p. 468 table: will = “definitely, in the future”.' },
+  { id: 'M-08', l: 3, p: 'p. 468', lv: 2, t: 'mcq', q: 'What does “should” mean in “We should win the game”?', o: ['expect to', 'allowed to', 'able to', 'under a certain condition'], ex: 'p. 468 table: should = “expect to” or “need to”.' },
+  { id: 'M-09', l: 3, p: 'p. 468', lv: 2, t: 'mcq', q: 'What does “might” mean in “I might play Monday”?', o: ['possibly, now or in the future', 'definitely need to', 'definitely, in the future', 'under a certain condition only'], ex: 'p. 468 table: might = “possibly, now or in the future”.' },
+  { id: 'M-10', l: 3, p: 'p. 468 Guided 1', lv: 1, t: 'mcq', q: '“People must play softball according to certain rules.” Helping verb and main verb?', o: ['must — play', 'People — must', 'play — softball', 'must — rules'], ex: 'Guided Practice 1: helping verb must, main verb play.' },
+  { id: 'M-11', l: 3, p: 'p. 468 Guided 2', lv: 1, t: 'mcq', q: '“A team should have nine players on the field.” Helping verb and main verb?', o: ['should — have', 'team — should', 'have — players', 'should — field'], ex: 'Guided Practice 2: should + have.' },
+  { id: 'M-12', l: 3, p: 'p. 468 Guided 3', lv: 2, t: 'mcq', q: '“In slow-pitch softball, there might be one more player.” Helping verb and main verb?', o: ['might — be', 'there — might', 'be — player', 'might — one'], ex: 'Guided Practice 3: might + be.' },
+  { id: 'M-13', l: 3, p: 'p. 468 Guided 4', lv: 1, t: 'mcq', q: '“Teams may play from three to seven innings.” Helping verb and main verb?', o: ['may — play', 'Teams — may', 'play — innings', 'may — seven'], ex: 'Guided Practice 4: may + play.' },
+  { id: 'M-14', l: 3, p: 'p. 468 Guided 5', lv: 2, t: 'mcq', q: '“A tied score can push the game into extra innings.” Helping verb and main verb?', o: ['can — push', 'score — can', 'push — game', 'can — extra'], ex: 'Guided Practice 5: can + push.' },
+  { id: 'M-15', l: 3, p: 'p. 468 Guided 6', lv: 2, t: 'mcq', q: '“With the creation of softball, people could play year-round.” Helping verb and main verb?', o: ['could — play', 'people — could', 'play — year-round', 'could — creation'], ex: 'Guided Practice 6: could + play.' },
+  { id: 'M-16', l: 3, p: 'p. 468 Guided 7', lv: 2, t: 'mcq', q: '“Baseball players would enjoy softball in the off-season.” Helping verb and main verb?', o: ['would — enjoy', 'players — would', 'enjoy — softball', 'would — season'], ex: 'Guided Practice 7: would + enjoy.' },
+  { id: 'M-17', l: 3, p: 'p. 468 Guided 8', lv: 3, t: 'mcq', q: '“In summer 2016, softball will not be an Olympic sport.” Helping verb and main verb?', o: ['will — be', 'not — be', 'will — not', 'softball — will'], ex: 'Guided Practice 8 + HINT: “not” is an adverb, not a helping verb. Helping verb will, main verb be.' },
+  { id: 'M-18', l: 3, p: 'p. 468', lv: 2, t: 'tf', s: 'The word “not” is a helping verb.', v: false,
+    fix: ['“Not” is an adverb; it can come between a helping verb and a main verb.', '“Not” is a main verb that names an action.', '“Not” is a relative pronoun that introduces a clause.'], ex: 'p. 468 HINT: “The word not is an adverb. It is not a helping verb. But it can come between a helping verb and a main verb to make the sentence negative.”' },
+  { id: 'M-19', l: 3, p: 'p. 469 Q1', lv: 2, t: 'mcq', q: '“People are able to enjoy softball all year round.” Which verb phrase best replaces “are able to enjoy”?', o: ['can enjoy', 'must enjoy', 'should enjoy', 'will enjoy'], ex: 'Independent Practice 1: can means “able to”.' },
+  { id: 'M-20', l: 3, p: 'p. 469 Q4', lv: 3, t: 'mcq', q: '“Most people definitely agree that the game is great fun.” Which verb phrase best replaces “definitely agree”?', o: ['will agree', 'could agree', 'should not agree', 'may agree'], ex: 'Independent Practice 4: will = “definitely”.' },
+  { id: 'M-21', l: 3, p: 'p. 469 Q2', lv: 3, t: 'mcq', q: '“Most players are usually between the ages of eight and seventy.” Which verb phrase best replaces “are usually”?', o: ['may be', 'will not be', 'must be', 'would be'], ex: 'Independent Practice 2: “usually” means not always, so the closest meaning is may = “possibly” (p. 468 table).' },
+  { id: 'M-22', l: 3, p: 'p. 468', lv: 3, t: 'mcq', q: 'Choose the best helping verb: “You ___ wear a helmet; it is a rule for every player.” (definitely need to)', o: ['must', 'might', 'could', 'would'], ex: 'p. 468: must = “definitely need to”.' },
+  { id: 'M-23', l: 3, p: 'p. 468', lv: 3, t: 'mcq', q: 'Choose the best helping verb: “If I had a bat, I ___ play with you.” (under a certain condition)', o: ['would', 'must', 'may', 'should'], ex: 'p. 468: would = “under a certain condition”.' }
+];
+
+// ═════════ Added sources: Lesson 4 Order of Adjectives, Writing revision sheet, Lesson 7 Problem Solvers, Reading study guide ═════════
+Object.assign(LESSONS, {
+  4: { n: 'Order of adjectives', bl: 'Lesson 4', unit: 'Language Handbook', pg: 'pp. 470–471',
+       facts: ['An adjective describes a noun or a pronoun; some tell what kind or how many.', 'When you use more than one adjective, put them in this order: Number → Opinion → Size → Shape → Color → Material.', 'Example: three interesting wooden statues; two huge square murals.', 'HINT: say the sentence aloud; if it doesn’t sound right, check the chart.'] },
+  5: { n: 'Verbs, adverbs, modals & vocabulary', bl: 'Writing revision', unit: 'Midterm study guide', pg: 'Writing practice sheet',
+       facts: ['Verb: shows action (planted) or a state of being. A linking verb links the subject to a describing word: The soup smells delicious.', 'Adverb: tells how (loudly, carefully), when (tomorrow), where (outside), or how much / to what degree (extremely).', 'Modals: can = ability; may = permission; might = possibility; must = necessity.', 'examine = to inspect or study closely · resemble = to look or seem alike · pesky = annoying or troublesome · elevate = to lift or raise'] },
+  6: { n: 'Lesson 7: Problem Solvers', bl: 'Reading · Lesson 7', unit: 'Unit 2 Technology', pg: 'pp. 118–133',
+       facts: ['Focus question: How can people use technology to solve problems?', 'Main idea = the big idea, the most important thing the author wants you to know. Key details = facts and examples that support the main idea.', 'Mr. Trash Wheel (John Kellett): a machine that removes trash from the river in Baltimore’s Inner Harbor.', 'The Strongest Thread: Stephanie Kwolek’s determination led to Kevlar, five times stronger than steel.', 'Meet Stevie: a social robot that helps researchers learn how robots can be useful in retirement communities.'] },
+  7: { n: 'Reading skills: summary & sequence', bl: 'Reading study guide', unit: 'Midterm study guide', pg: 'Study guide',
+       facts: ['Summarize a story: characters, setting, and events in the beginning, middle, and end, using details from the text.', 'Historical text: tell events in order using dates and time-order words (first, next, then, after that, finally).', 'Mystery story: look for the clues that lead to the answer.', 'An objective summary includes only important events and no opinion.'] }
+});
+BANK.push(
+  // ── Lesson 4 Order of adjectives
+  { id: 'A-01', l: 4, p: 'p. 470', lv: 1, t: 'mcq', q: 'What is an adjective?', o: ['A word that describes a noun or a pronoun', 'A word that names a person, place or thing', 'A word that shows an action', 'A word that joins two clauses'], ex: 'p. 470: “An adjective is a word that describes a noun or a pronoun.”' },
+  { id: 'A-02', l: 4, p: 'p. 470', lv: 1, t: 'order', q: 'Put the kinds of adjectives in the correct order (first → last).', words: ['Number', 'Opinion', 'Size', 'Shape', 'Color', 'Material'], ex: 'p. 470 chart: Number, Opinion, Size, Shape, Color, Material.' },
+  { id: 'A-03', l: 4, p: 'p. 470', lv: 1, t: 'sort', q: 'Which kind of adjective is each word (from the p. 470 chart)?', bins: ['Number', 'Opinion', 'Size', 'Shape', 'Color', 'Material'],
+    items: [['three', 0], ['several', 0], ['pretty', 1], ['cute', 1], ['huge', 2], ['tall', 2], ['oval', 3], ['round', 3], ['green', 4], ['yellow', 4], ['leather', 5], ['plastic', 5]], ex: 'p. 470 chart.' },
+  { id: 'A-04', l: 4, p: 'p. 470', lv: 2, t: 'mcq', q: 'Which is correct?', o: ['There are two huge square murals near the exit.', 'There are square two huge murals near the exit.', 'There are huge two square murals near the exit.', 'There are two square huge murals near the exit.'], ex: 'p. 470 example: two (number) huge (size) square (shape).' },
+  { id: 'A-05', l: 4, p: 'p. 470 Guided 1', lv: 2, t: 'order', q: '“The museum has metal beautiful blue vases on display.” Put the adjectives in the correct order.', words: ['beautiful', 'blue', 'metal'], ex: 'Opinion (beautiful) → Color (blue) → Material (metal).' },
+  { id: 'A-06', l: 4, p: 'p. 470 Guided 2', lv: 2, t: 'order', q: '“Round one crystal vase comes from India.” Put the adjectives in the correct order.', words: ['One', 'round', 'crystal'], ex: 'Number (one) → Shape (round) → Material (crystal).' },
+  { id: 'A-07', l: 4, p: 'p. 470 Guided 3', lv: 2, t: 'order', q: '“I see tiny wonderful many paintings on that wall.” Put the adjectives in the correct order.', words: ['many', 'wonderful', 'tiny'], ex: 'Number (many) → Opinion (wonderful) → Size (tiny).' },
+  { id: 'A-08', l: 4, p: 'p. 470 Guided 4', lv: 2, t: 'order', q: '“That painting includes brick several tall buildings.” Put the adjectives in the correct order.', words: ['several', 'tall', 'brick'], ex: 'Number (several) → Size (tall) → Material (brick).' },
+  { id: 'A-09', l: 4, p: 'p. 471 Q1', lv: 2, t: 'mcq', q: 'Which has the adjectives in the correct order?', o: ['This artist created small square green paintings.', 'This artist created square small green paintings.', 'This artist created green square small paintings.', 'This artist created square green small paintings.'], ex: 'Independent Practice 1: Size (small) → Shape (square) → Color (green).' },
+  { id: 'A-10', l: 4, p: 'p. 471 Q2', lv: 2, t: 'mcq', q: 'Which has the adjectives in the correct order?', o: ['She also drew some graceful gray birds.', 'She also drew graceful some gray birds.', 'She also drew graceful gray some birds.', 'She also drew some gray graceful birds.'], ex: 'Independent Practice 2: Number (some) → Opinion (graceful) → Color (gray).' },
+  { id: 'A-11', l: 4, p: 'p. 471 Q3', lv: 3, t: 'mcq', q: 'Which has the adjectives in the correct order?', o: ['That watercolor has beautiful wavy blue lines.', 'That watercolor has beautiful blue wavy lines.', 'That watercolor has wavy beautiful blue lines.', 'That watercolor has wavy blue beautiful lines.'], ex: 'Independent Practice 3: Opinion (beautiful) → Shape (wavy) → Color (blue).' },
+  { id: 'A-12', l: 4, p: 'p. 471 Q4', lv: 2, t: 'mcq', q: 'Which has the adjectives in the correct order?', o: ['I love the two small silver teapots in this picture.', 'I love the two silver small teapots in this picture.', 'I love the silver two small teapots in this picture.', 'I love the small two silver teapots in this picture.'], ex: 'Independent Practice 4: Number (two) → Size (small) → Material (silver).' },
+  { id: 'A-13', l: 4, p: 'p. 471 Q5', lv: 3, t: 'mcq', q: 'Which has the adjectives in the correct order?', o: ['Did you notice the long red silk tablecloth?', 'Did you notice the red long silk tablecloth?', 'Did you notice the silk red long tablecloth?', 'Did you notice the red silk long tablecloth?'], ex: 'Independent Practice 5: Size (long) → Color (red) → Material (silk).' },
+  { id: 'A-14', l: 4, p: 'p. 470', lv: 3, t: 'mcq', q: 'Which is correct?', o: ['several cute round plastic toys', 'cute several round plastic toys', 'several round cute plastic toys', 'several cute plastic round toys'], ex: 'Number (several) → Opinion (cute) → Shape (round) → Material (plastic).' },
+
+  // ── Writing revision sheet
+  { id: 'W-01', l: 5, p: 'Writing sheet Q1', lv: 1, t: 'mcq', q: '“The gardeners planted flowers beside the playground.” Which word is the action verb?', o: ['planted', 'gardeners', 'flowers', 'beside'], ex: 'Answer key: planted — action verb.' },
+  { id: 'W-02', l: 5, p: 'Writing sheet Q2', lv: 2, t: 'mcq', q: '“The soup smells delicious.” Which word is the linking verb?', o: ['smells', 'soup', 'delicious', 'The'], ex: 'Answer key: smells — linking verb (“smells” links soup with delicious).' },
+  { id: 'W-03', l: 5, p: 'Writing sheet Q3', lv: 2, t: 'sort', q: 'Each word is an adverb. What does it tell?', bins: ['how', 'when', 'where', 'how much / to what degree'],
+    items: [['loudly', 0], ['carefully', 0], ['tomorrow', 1], ['outside', 2], ['extremely', 3]], ex: 'Answer key 3a–3e: loudly (how), tomorrow (when), outside (where), carefully (how), extremely (to what degree).' },
+  { id: 'W-04', l: 5, p: 'Writing sheet Q3a', lv: 1, t: 'mcq', q: '“The puppy barked loudly at the gate.” Which word is the adverb?', o: ['loudly', 'barked', 'puppy', 'gate'], ex: 'Answer key 3a: loudly — tells how.' },
+  { id: 'W-05', l: 5, p: 'Writing sheet Q3e', lv: 2, t: 'mcq', q: '“The mountain was extremely tall.” Which word is the adverb?', o: ['extremely', 'tall', 'mountain', 'The mountain'], ex: 'Answer key 3e: extremely — tells to what degree. (tall is an adjective.)' },
+  { id: 'W-06', l: 5, p: 'Writing sheet Q3c', lv: 2, t: 'mcq', q: '“The children waited outside.” Which word is the adverb?', o: ['outside', 'waited', 'children', 'The'], ex: 'Answer key 3c: outside — tells where.' },
+  { id: 'W-07', l: 5, p: 'Writing sheet Q4–7', lv: 1, t: 'sort', q: 'Match each modal to what it shows (writing sheet reminder).', bins: ['ability', 'permission', 'possibility', 'necessity'],
+    items: [['can', 0], ['may', 1], ['might', 2], ['must', 3]], ex: 'Reminder: can = ability; may = permission; might = possibility; must = necessity.' },
+  { id: 'W-08', l: 5, p: 'Writing sheet Q5', lv: 2, t: 'mcq', q: 'Choose the modal showing PERMISSION: “___ we enter the classroom?”', o: ['May', 'Must', 'Did', 'Will'], ex: 'Answer key 5: May — permission.' },
+  { id: 'W-09', l: 5, p: 'Writing sheet Q7', lv: 2, t: 'mcq', q: 'Choose the modal showing NECESSITY: “Visitors ___ wear safety helmets.”', o: ['must', 'might', 'may', 'can'], ex: 'Answer key 7: must — necessity.' },
+  { id: 'W-10', l: 5, p: 'Writing sheet Q6', lv: 2, t: 'mcq', q: 'Choose the modal showing POSSIBILITY: “The team ___ win tomorrow.”', o: ['might', 'must', 'has to', 'did'], ex: 'Answer key 6: might — possibility.' },
+  { id: 'W-11', l: 5, p: 'Writing sheet Q8–11', lv: 2, t: 'sort', q: 'Match each word to its meaning.', bins: ['to inspect or study closely', 'to look or seem alike', 'annoying or troublesome', 'to lift or raise'],
+    items: [['examine', 0], ['resemble', 1], ['pesky', 2], ['elevate', 3]], ex: 'Answer key: examine = inspect closely, resemble = look alike, pesky = annoying, elevate = lift or raise.' },
+  { id: 'W-12', l: 5, p: 'Writing sheet Q9', lv: 2, t: 'mcq', q: '“The two brothers resemble each other; they have the same curly hair and smile.” What does resemble mean?', o: ['to look or seem alike', 'to lift or raise', 'to inspect closely', 'annoying or troublesome'], ex: 'Answer key 9: to look or seem alike.' },
+  { id: 'W-13', l: 5, p: 'Writing sheet Q11', lv: 2, t: 'mcq', q: '“The workers used a lift to elevate the heavy box onto the high shelf.” What does elevate mean?', o: ['to lift or raise', 'to look alike', 'to study closely', 'to throw away'], ex: 'Answer key 11: to lift or raise.' },
+  { id: 'W-14', l: 5, p: 'Writing sheet Section C', lv: 3, t: 'sort', q: '“The Garden Surprise” — match each part of the summary.', bins: ['Characters & setting', 'Beginning (problem)', 'Middle (steps)', 'End (solution)'],
+    items: [['Lina, Hamad and Mr. Saleh in the school garden on Tuesday', 0], ['A strong wind blew away the plant labels', 1], ['They made stronger labels and tied them to wooden sticks', 2], ['Families read the labels and Mr. Saleh thanked the children', 3]], ex: 'Answer key — Summary organizer expected answers.' },
+  { id: 'W-15', l: 5, p: 'Writing sheet Section C', lv: 2, t: 'mcq', q: 'What should an objective summary include?', o: ['Only the important events, without your opinion', 'Every small detail and your own opinion about the story', 'Only the ending of the story', 'Only the names of the characters'], ex: 'Writing sheet: “Include only important events. Do not add your opinion.”' },
+
+  // ── Lesson 7 Problem Solvers
+  { id: 'L7-01', l: 6, p: 'p. 118', lv: 1, t: 'mcq', q: 'What is the focus question of Lesson 7 “Problem Solvers”?', o: ['How can people use technology to solve problems?', 'How do robots learn to dance?', 'Why is plastic bad for the ocean?', 'Who invented the first computer, and in which year?'], ex: 'p. 118: Focus question.' },
+  { id: 'L7-02', l: 6, p: 'p. 122', lv: 1, t: 'mcq', q: 'What is the main idea of a text?', o: ['The big idea, the most important thing the author wants you to know', 'The first sentence of every single paragraph in the whole text, always', 'A fact or example that supports another, bigger idea in the text', 'The title of the text'], ex: 'p. 122: “The main idea of a text is the big idea, or the most important thing the author wants you to know about the topic.”' },
+  { id: 'L7-03', l: 6, p: 'p. 122', lv: 1, t: 'mcq', q: 'What are key details?', o: ['Facts and examples that support the main idea', 'Words in the glossary boxes', 'The pictures in the text', 'The questions and activities at the end of the text'], ex: 'p. 122: “Key details are facts and examples that support the main idea.”' },
+  { id: 'L7-04', l: 6, p: 'p. 120', lv: 1, t: 'mcq', q: 'What is Mr. Trash Wheel?', o: ['A machine that eats garbage in the harbor', 'A large fish that lives deep in the harbor water', 'A museum in Baltimore', 'A garbage truck on the street'], ex: 'p. 120 ¶2: “This monster is actually a machine named Mr. Trash Wheel.”' },
+  { id: 'L7-05', l: 6, p: 'p. 120', lv: 1, t: 'mcq', q: 'Who designed Mr. Trash Wheel?', o: ['John Kellett', 'Stephanie Kwolek', 'Niamh Donnelly', 'Phil Soriano'], ex: 'p. 120 ¶2.' },
+  { id: 'L7-06', l: 6, p: 'p. 120', lv: 2, t: 'mcq', q: 'Why is plastic in the ocean a big problem?', o: ['It harms sea life and destroys their habitats', 'It makes the water too warm for the fish to swim', 'It blocks ships from sailing', 'It makes the harbor smell'], ex: 'p. 120 ¶3.' },
+  { id: 'L7-07', l: 6, p: 'p. 120', lv: 2, t: 'mcq', q: 'What problem did Kellett think about every day?', o: ['Trash flowing into the harbor when it rained', 'How to build a bigger museum for the city of Baltimore', 'How to clean the city streets', 'How to make boats faster'], ex: 'p. 120 ¶4: “you [would] see the flow of trash just dumping into the harbor… I thought about it every day.”' },
+  { id: 'L7-08', l: 6, p: 'p. 121', lv: 2, t: 'mcq', q: 'What problems did the first prototype have?', o: ['It looked like a garden shed and wasn’t strong enough', 'It was too fast and too noisy for the people in the city', 'It used too much solar power', 'It was much too big and heavy for the harbor water'], ex: 'p. 121 ¶6. Kellett improved it with strong steel parts, extra solar panels and a new look.' },
+  { id: 'L7-09', l: 6, p: 'p. 121', lv: 2, t: 'sort', q: 'Which are sources of power for Mr. Trash Wheel?', bins: ['Power source', 'Not a power source'],
+    items: [['A waterwheel', 0], ['Solar panels', 0], ['The conveyor belt', 1], ['The dumpster', 1]], ex: 'p. 121 diagram: a waterwheel and large solar panels are the power sources.' },
+  { id: 'L7-10', l: 6, p: 'p. 121', lv: 2, t: 'order', q: 'Put the steps of how Mr. Trash Wheel works in order.', words: ['Floats move trash toward the mouth', 'Rakes drop trash on the conveyor belt', 'The belt moves trash into a dumpster', 'Workers take the full dumpster away'], ex: 'p. 121 diagram steps 2–5.' },
+  { id: 'L7-11', l: 6, p: 'pp. 120–121', lv: 2, t: 'sort', q: 'Match each word to its meaning.', bins: ['upset, angered', 'eaten in a messy, hurried way', 'something that excites and brings change'],
+    items: [['disgusted', 0], ['guzzled', 1], ['inspiration', 2]], ex: 'Glossary boxes pp. 120–121.' },
+  { id: 'L7-12', l: 6, p: 'p. 124', lv: 1, t: 'mcq', q: 'In “The Strongest Thread”, what challenge was Kwolek given in 1955?', o: ['Create the strongest fibers ever made, stronger than steel', 'Build a helpful robot for people in retirement homes', 'Clean the trash from a river', 'Make a new kind of plastic shopping bag that never tears apart'], ex: 'p. 124 ¶2.' },
+  { id: 'L7-13', l: 6, p: 'p. 125', lv: 2, t: 'mcq', q: 'Why did Kwolek think of throwing out her new batch?', o: ['It was cloudy and watery, unlike any other she had seen', 'It broke the spinning machine', 'It smelled very bad', 'Her boss told her to stop working on new chemical mixtures'], ex: 'p. 125 ¶5.' },
+  { id: 'L7-14', l: 6, p: 'p. 125', lv: 2, t: 'mcq', q: 'Why didn’t the scientist who operated the spinning machine want to test her mixture?', o: ['He was afraid it would clog and break the machine', 'He thought it was much too strong for the spinning room', 'He was too busy with other work', 'He didn’t like Kwolek'], ex: 'p. 125 ¶6.' },
+  { id: 'L7-15', l: 6, p: 'p. 126', lv: 1, t: 'mcq', q: 'How strong was Kwolek’s thread?', o: ['Five times stronger than steel', 'Ten times stronger than steel', 'Exactly as strong as steel', 'Twice as strong as hard plastic'], ex: 'p. 126 ¶9.' },
+  { id: 'L7-16', l: 6, p: 'p. 126', lv: 2, t: 'mcq', q: 'What was Kwolek’s invention named in 1970?', o: ['Kevlar', 'Nylon', 'Steel', 'Stevie'], ex: 'p. 126 ¶10.' },
+  { id: 'L7-17', l: 6, p: 'p. 126', lv: 3, t: 'mcq', q: 'According to paragraph 12, why does the world now have this incredible thread?', o: ['Because of Kwolek’s determination and willingness to experiment', 'Because the machine was very strong', 'Because her first mixture worked', 'Because another scientist did the work and helped her finish it'], ex: 'p. 126 ¶12.' },
+  { id: 'L7-18', l: 6, p: 'pp. 124–126', lv: 2, t: 'sort', q: 'Match each word to its meaning.', bins: ['thin threads', 'block up', 'make a hole in', 'strength to move forward with a goal'],
+    items: [['fibers', 0], ['clog', 1], ['penetrate', 2], ['determination', 3]], ex: 'Glossary boxes pp. 124–126.' },
+  { id: 'L7-19', l: 6, p: 'p. 131 Q1A', lv: 2, t: 'mcq', q: '“Meet Stevie” — What is the main idea of the text?', o: ['Stevie is helping researchers understand how robots can be useful for retirement communities.', 'Stevie is one of the only robots that has the same feelings that humans have.', 'Researchers built Stevie so it could teach people how to dance at sing-alongs.', 'Researchers created Stevie to answer questions from people who live in retirement communities.'], ex: 'p. 131 Part A: Stevie is helping researchers understand how robots can be useful for retirement communities.' },
+  { id: 'L7-20', l: 6, p: 'p. 131 Q1B', lv: 3, t: 'mcq', q: '“Meet Stevie” — The main idea is that Stevie is helping researchers understand how robots can be useful for retirement communities. Which key detail BEST supports this main idea?', o: ['“Researchers are working hard to learn what staff and residents might want from a robot.”', '“Tell Stevie you’re sick, and it frowns and says, ‘I’m sorry to hear that.’”', '“Stevie can answer about 100 common questions, such as ‘How are you?’” (paragraph 5)', '“Phil led the singing while Stevie’s arms circled around, doing its best to copy the dance moves.”'], ex: 'p. 131 Part B: paragraph 3 — researchers are working to learn what staff and residents want from a robot.' },
+  { id: 'L7-21', l: 6, p: 'p. 131 Q2', lv: 2, t: 'mcq', q: '“Phil Soriano, age 86, hosts fun sing-alongs at his retirement community.” What does hosts mean?', o: ['entertains guests', 'plays with', 'listens to musicians', 'watches closely'], ex: 'p. 131 Q2: hosts = entertains guests.' },
+  { id: 'L7-22', l: 6, p: 'p. 132 Q3', lv: 2, t: 'mcq', q: 'What did researchers discover residents wanted Stevie to do?', o: ['to keep them company', 'to roll away from them', 'to take orders from them', 'to help them with chores'], ex: 'p. 130 ¶6: “They wanted Stevie to stay and keep them company.”' },
+  { id: 'L7-23', l: 6, p: 'p. 132 Q4', lv: 1, t: 'mcq', q: 'What did Stevie do at the bingo game?', o: ['Stevie called out numbers.', 'Stevie served snacks to the residents.', 'Stevie answered questions.', 'Stevie danced and sang.'], ex: 'p. 130 ¶7.' },
+  { id: 'L7-24', l: 6, p: 'p. 129', lv: 2, t: 'sort', q: 'Match each word to its meaning.', bins: ['people who live in a certain place', 'talk to or communicate with', 'meeting; gathering'],
+    items: [['residents', 0], ['interact', 1], ['session', 2]], ex: 'Glossary boxes pp. 129–130.' },
+  { id: 'L7-25', l: 6, p: 'p. 130', lv: 2, t: 'mcq', q: 'When asked what they liked most about Stevie, what did residents say?', o: ['“It made me laugh.”', '“It cleaned my room.”', '“It danced perfectly.”', '“It knows everything.”'], ex: 'p. 130 ¶6.' },
+
+  // ── Reading study guide
+  { id: 'S-01', l: 7, p: 'Study guide', lv: 1, t: 'sort', q: 'To summarize a story, which parts do you describe?', bins: ['Include', 'Don’t need'],
+    items: [['Characters', 0], ['Setting', 0], ['Events in the beginning, middle and end', 0], ['Your favorite color', 1], ['Your opinion of the author', 1]], ex: 'Learning goal: summarize by describing the characters, setting, and events in the beginning, middle and end.' },
+  { id: 'S-02', l: 7, p: 'Study guide', lv: 1, t: 'mcq', q: 'In a historical text, what helps you see what happened first and what came later?', o: ['Dates and time-order words', 'The pictures only', 'The longest paragraph in the text', 'The title only'], ex: 'Study guide: notice the dates and time-order words.' },
+  { id: 'S-03', l: 7, p: 'Study guide', lv: 1, t: 'order', q: 'Put the time-order words in order.', words: ['first', 'next', 'finally'], ex: 'Study guide Step 3: first … next … finally.' },
+  { id: 'S-04', l: 7, p: 'Practice passage Q1', lv: 1, t: 'mcq', q: '“The Missing Library Book” — Where did Sara look first?', o: ['in her school bag', 'under her bed', 'in the garden', 'in the kitchen sink'], ex: 'Answer key 1: in her school bag.' },
+  { id: 'S-05', l: 7, p: 'Practice passage Q2', lv: 1, t: 'tf', s: 'Sara found her book under her bed.', v: false,
+    fix: ['Sara found her book under the bench in the garden.', 'Sara found her book in her school bag.', 'Sara found her book in the kitchen.'], ex: 'Answer key 2: False — she found only a pencil under her bed; the cat was sleeping on the book under the bench.' },
+  { id: 'S-06', l: 7, p: 'Practice passage Q3', lv: 2, t: 'order', q: 'Put the events in order.', words: ['Sara checked her school bag.', 'Huda noticed a wet paw print.', 'The girls followed the paw prints.'], ex: 'Answer key 3: 3, 1, 2.' },
+  { id: 'S-07', l: 7, p: 'Practice passage Q4', lv: 1, t: 'mcq', q: '“Huda noticed a wet paw print.” What does noticed mean?', o: ['saw', 'cleaned', 'drew', 'hid'], ex: 'Answer key 4: noticed = saw.' },
+  { id: 'S-08', l: 7, p: 'Practice passage Q5', lv: 1, t: 'mcq', q: 'Sara could not find her library book on ___ morning.', o: ['Sunday', 'Monday', 'Tuesday', 'Friday'], ex: 'Answer key 5: Sunday.' },
+  { id: 'S-09', l: 7, p: 'Practice passage Q6', lv: 2, t: 'mcq', q: 'Who took the book, and which clue helped the girls?', o: ['The family cat — the wet paw prints led to the garden', 'Huda — she hid it under the bench to play a joke on Sara', 'Sara’s mother — she put it in the kitchen', 'The family dog — it barked at the door'], ex: 'Answer key 6.' },
+  { id: 'S-10', l: 7, p: 'Study guide', lv: 2, t: 'mcq', q: 'When reading a mystery story, what should you look for?', o: ['The clues that lead to the answer', 'Dates and years', 'The longest words and the hardest names', 'Rhyming words'], ex: 'Study guide — On exam day.' }
+);
+
+if (typeof module !== 'undefined') module.exports = { LESSONS, BANK };
+
+</script>
+<script>
+(function(){
+document.documentElement.setAttribute('lang','en');
+document.documentElement.setAttribute('dir','ltr');
+const $app = document.getElementById('app');
+
+/* ───────── Storage ───────── */
+const KEY = 'abdulaziz-grammar-g4-l1-3-v1';
+const blank = () => ({ mastered: {}, points: 0, rounds: 0, mistakes: {}, seen: {}, lstat: {}, bestMock: null, sound: true });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ───────── Helpers ───────── */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/﴿[^﴾]*﴾/g, m => '<span class="ayah">' + m + '</span>');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const AR_NUM = n => String(n);
+function norm(s){
+  return String(s).toLowerCase().replace(/[ً-ٰٟـۖ-ۭ]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[﴿﴾«»".,،؛:!?؟()\-]/g,' ').replace(/\s+/g,' ').trim();
+}
+const LIDS = Object.keys(LESSONS).map(Number);
+const LV_NAME = {1:'Core', 2:'Hard', 3:'Challenge'};
+const TYPE_NAME = {mcq:'Choose the correct answer', fill:'Fill in the blank', tf:'True or false?', order:'Put in order', sort:'Classify', write:'Written answer'};
+const PTS = {1:10, 2:15, 3:20};
+const RANKS = [
+  [0,'Word Rookie'],[120,'Sentence Builder'],[300,'Clause Finder'],[550,'Verb Expert'],[850,'Grammar Star'],[1200,'Grammar Legend']
+];
+function rankOf(p){ let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); const next = RANKS[i+1]; return { i, name: RANKS[i][1], next, pct: next ? Math.round((p - RANKS[i][0]) / (next[0] - RANKS[i][0]) * 100) : 100 }; }
+
+const ICON = {
+  glove: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="27" ry="22" fill="${c}" stroke="#3B2600" stroke-width="2.5"/><circle cx="28" cy="30" r="9" fill="#fff" stroke="#3B2600" stroke-width="2.5"/><circle cx="28" cy="30" r="3.5" fill="#3B2600"/><ellipse cx="46" cy="38" rx="6" ry="3.5" fill="#fff" stroke="#3B2600" stroke-width="2"/><circle cx="17" cy="42" r="2" fill="#3B2600"/><circle cx="44" cy="22" r="2" fill="#3B2600"/></svg>`,
+  flask: c => `<svg width="54" height="56" viewBox="0 0 60 64" aria-hidden="true"><path d="M22 4h16M25 4v18L8 54a5 5 0 0 0 4 7h36a5 5 0 0 0 4-7L35 22V4" fill="#fff" stroke="#1F1400" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 42h30l7 12a5 5 0 0 1-4 7H12a5 5 0 0 1-4-7z" fill="${c}" stroke="#1F1400" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="50" r="2.5" fill="#fff"/><circle cx="34" cy="46" r="1.8" fill="#fff"/></svg>`,
+  peak: c => `<svg width="58" height="54" viewBox="0 0 64 60" aria-hidden="true"><path d="M2 56L24 16l10 16 8-10 20 34z" fill="${c}" stroke="#1F1400" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16l-6 11 6-3 4 4 4-4z" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/><path d="M24 16V3l9 4-9 4" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  plane: c => `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30L58 8 44 56 30 38z" fill="${c}" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 8L30 38l-4 16 9-12" fill="#fff" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  glove: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="32" rx="27" ry="22" fill="${c}" stroke="#3B2600" stroke-width="2.5"/><circle cx="28" cy="30" r="9" fill="#fff" stroke="#3B2600" stroke-width="2.5"/><circle cx="28" cy="30" r="3.5" fill="#3B2600"/><ellipse cx="46" cy="38" rx="6" ry="3.5" fill="#fff" stroke="#3B2600" stroke-width="2"/><circle cx="17" cy="42" r="2" fill="#3B2600"/><circle cx="44" cy="22" r="2" fill="#3B2600"/></svg>`,
+  book: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>',
+  clip: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l2 2 4-4M9 16h6"/></svg>',
+  bolt: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  redo: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speaker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  x: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  page: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
+};
+
+/* ───────── Sound (after a tap only) ───────── */
+let actx = null;
+function beep(ok){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [523, 659, 784] : [330, 247];
+    notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, actx.currentTime + i*.11); g.gain.exponentialRampToValueAtTime(.18, actx.currentTime + i*.11 + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + i*.11 + .2); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*.11); o.stop(actx.currentTime + i*.11 + .22); });
+  } catch (e) {}
+}
+function speak(text){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const t = String(text).replace(/____/g, ' blank ');
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .95;
+    const v = speechSynthesis.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ───────── Round building ───────── */
+const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+const seenN = id => S.seen[id] || 0;
+function pickFresh(pool, n){
+  // أقل الأسئلة ظهورًا أولًا، مع عشوائية بين المتساوية
+  return shuffle(pool).sort((a, b) => seenN(a.id) - seenN(b.id)).slice(0, n);
+}
+function balanced(pool, n){
+  const groups = {}; pool.forEach(q => (groups[q.l] = groups[q.l] || []).push(q));
+  Object.keys(groups).forEach(k => groups[k] = pickFresh(groups[k], groups[k].length));
+  const out = []; let keys = shuffle(Object.keys(groups));
+  while (out.length < n && keys.length){ keys = keys.filter(k => groups[k].length); keys.forEach(k => { if (out.length < n && groups[k].length) out.push(groups[k].shift()); }); }
+  return out;
+}
+const byLevel = arr => arr.slice().sort((a, b) => a.lv - b.lv);
+function buildRound(mode, opt){
+  opt = opt || {};
+  let qs = [];
+  if (mode === 'train'){
+    const pool = opt.lesson ? BANK.filter(q => q.l === opt.lesson) : BANK;
+    qs = opt.lesson ? pickFresh(pool, 12) : balanced(pool, 14);
+  } else if (mode === 'mock'){
+    // 4 questions per topic (28)
+    for (const l of LIDS){
+      const L = BANK.filter(q => q.l === l), used = new Set();
+      const take = f => { const c = pickFresh(L.filter(q => f(q) && !used.has(q.id)), 1)[0] || pickFresh(L.filter(q => !used.has(q.id)), 1)[0]; used.add(c.id); return c; };
+      qs.push(take(q => q.lv === 1), take(q => q.lv === 2), take(q => q.lv === 2), take(q => q.lv >= 2));
+    }
+  } else if (mode === 'hard'){
+    const pool3 = BANK.filter(q => q.lv === 3), pool2 = BANK.filter(q => q.lv === 2);
+    qs = balanced(pool3, 10); qs = qs.concat(balanced(pool2.filter(q => !qs.includes(q)), 4));
+  } else if (mode === 'review'){
+    qs = Object.keys(S.mistakes).map(id => byId[id]).filter(Boolean);
+    qs = pickFresh(qs, 15);
+  } else if (mode === 'master'){
+    qs = pickFresh(BANK.filter(q => !S.mastered[q.id]), 12);
+  } else if (mode === 'retry'){
+    qs = opt.ids.map(id => byId[id]).filter(Boolean);
+  }
+  return byLevel(qs).map(prep);
+}
+function prep(q){
+  const inst = { q, ans: null };
+  if (q.o) inst.opts = shuffle(q.o.map((t, i) => ({ t, ok: i === 0 })));
+  if (q.t === 'tf') inst.fixOpts = shuffle(q.fix.map((t, i) => ({ t, ok: !q.v && i === 0 })));
+  if (q.t === 'order'){ let s; do { s = shuffle(q.words.map((w, i) => ({ w, i }))); } while (s.every((x, k) => x.i === k)); inst.pool = s; inst.built = []; }
+  if (q.t === 'sort') { inst.items = shuffle(q.items.map(([t, b]) => ({ t, b, pick: null }))); }
+  if (q.t === 'tf') { inst.tf = null; inst.fixPick = null; }
+  if (q.t === 'write') inst.text = '';
+  return inst;
+}
+
+/* ───────── Game state ───────── */
+let G = null;
+let SAMPLE = null;
+(async () => { try { SAMPLE = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { SAMPLE = null; } })();
+async function aiMark(inst){
+  const q = inst.q, L = LESSONS[q.l];
+  const prompt = 'You are marking a Grade 4 (9–10 year old) student\'s short written English answer in a revision game.\n'
+    + 'Mark by MEANING, not exact wording. Accept synonyms, paraphrases, informal phrasing and spelling mistakes if the science is right. '
+    + 'Mark incorrect only if a required idea is missing or something scientifically wrong is stated.\n\n'
+    + 'Question: ' + q.q + '\nModel answer: ' + q.model + '\nRequired ideas: ' + (q.rub || q.model)
+    + '\nCourse notes for this topic:\n- ' + L.facts.join('\n- ')
+    + '\n\nStudent answer (between the markers):\n<<<\n' + inst.text.slice(0, 800) + '\n>>>\n\n'
+    + 'Reply with only JSON: {"correct": true or false, "feedback": "one short, encouraging sentence to the student saying what was right or what idea was missing"}';
+  const r = await SAMPLE.json(prompt, { modelTier: 'quick' });
+  if (!r || typeof r.correct !== 'boolean') throw { code: 'invalid_json' };
+  return { ok: r.correct, given: inst.text.trim(), right: q.model, fb: String(r.feedback || '').slice(0, 300), how: 'ai' };
+}
+const MODE_INFO = {
+  train: { name: 'Practice', icon: 'book', cls: 'm-train' },
+  mock: { name: 'Mock exam', icon: 'clip', cls: 'm-mock' },
+  hard: { name: 'Hard challenge', icon: 'bolt', cls: 'm-hard' },
+  review: { name: 'Mistake review', icon: 'redo', cls: 'm-review' },
+  master: { name: 'Road to 100%', icon: 'bolt', cls: 'm-mock' },
+  retry: { name: 'Retry round mistakes', icon: 'redo', cls: 'm-review' }
+};
+function start(mode, opt){
+  const qs = buildRound(mode, opt);
+  if (!qs.length) { renderHome(); return; }
+  G = { mode, opt: opt || {}, qs, i: 0, results: [], streak: 0, earned: 0, checked: false };
+  LOG.begin(G);
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+const instant = () => G.mode !== 'mock';
+
+/* ───────── Answer checking ───────── */
+function isComplete(inst){
+  const q = inst.q;
+  if (q.t === 'mcq' || q.t === 'fill') return inst.sel != null;
+  if (q.t === 'tf') return inst.tf === true || (inst.tf === false && inst.fixPick != null);
+  if (q.t === 'order') return inst.built.length === q.words.length;
+  if (q.t === 'sort') return inst.items.every(it => it.pick != null);
+  if (q.t === 'write') return norm(inst.text).length > 0;
+}
+function grade(inst){
+  const q = inst.q;
+  let ok = false, given = '', right = '';
+  if (q.t === 'mcq' || q.t === 'fill'){ ok = inst.opts[inst.sel].ok; given = inst.opts[inst.sel].t; right = q.o[0]; }
+  else if (q.t === 'tf'){
+    right = q.v ? 'True (the statement is correct as written)' : 'False. Correction: ' + q.fix[0];
+    given = inst.tf ? 'True' : 'False. Correction: ' + inst.fixOpts[inst.fixPick].t;
+    ok = q.v ? inst.tf === true : (inst.tf === false && inst.fixOpts[inst.fixPick].ok);
+  }
+  else if (q.t === 'order'){ ok = inst.built.every((x, k) => inst.pool[x].i === k); given = inst.built.map(x => inst.pool[x].w).join(' ← '); right = q.words.join(' ← '); }
+  else if (q.t === 'sort'){ ok = inst.items.every(it => it.pick === it.b); given = inst.items.filter(it => it.pick !== it.b).map(it => it.t + ': ' + q.bins[it.pick]).join('; ') || '—'; right = q.bins.map((b, k) => b + ': ' + q.items.filter(x => x[1] === k).map(x => x[0]).join(', ')).join(' | '); }
+  else if (q.t === 'write' && q.exact){
+    const n = norm(inst.text); given = inst.text.trim(); right = q.model;
+    const dig = x => String(x).replace(/[\s,]/g,'');
+    ok = q.num ? (/^\d[\d,\s]*$/.test(inst.text.trim()) && q.answers.some(a => dig(a) === dig(inst.text))) : q.answers.some(a => norm(a) === n);
+  }
+  else if (q.t === 'write'){
+    const n = norm(inst.text); given = inst.text.trim(); right = q.model;
+    if (q.keys) ok = q.keys.every(g => g.some(k => n.includes(norm(k))));
+    else ok = q.any.filter(g => g.some(k => n.includes(norm(k)))).length >= q.need;
+  }
+  return { ok, given, right };
+}
+function record(inst, res){
+  const q = inst.q;
+  S.seen[q.id] = seenN(q.id) + 1;
+  const ls = S.lstat[q.l] = S.lstat[q.l] || { c: 0, t: 0 };
+  ls.t++; if (res.ok) ls.c++;
+  let pts = 0;
+  if (res.ok){
+    G.streak++;
+    pts = PTS[q.lv] + (G.mode === 'hard' ? 5 : 0) + (G.streak % 3 === 0 ? 10 : 0);
+    delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  } else {
+    G.streak = 0; delete S.mastered[q.id];
+    S.mistakes[q.id] = (S.mistakes[q.id] || 0) + 1;
+  }
+  G.earned += pts; S.points += pts;
+  G.results.push({ id: q.id, ok: res.ok, given: res.given, right: res.right, pts, streak: G.streak });
+  LOG.answer(inst, res);
+  save();
+  return pts;
+}
+function overrideLast(){
+  // لولي الأمر: احتساب إجابة مكتوبة صحيحة بنفس المعنى
+  const r = G.results[G.results.length - 1]; if (!r || r.ok) return;
+  const q = byId[r.id]; r.ok = true; r.pts = PTS[q.lv]; G.earned += r.pts; S.points += r.pts;
+  delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  const ls = S.lstat[q.l]; if (ls) ls.c++;
+  save(); renderQuestion(true);
+}
+
+/* ───────── Render: home ───────── */
+function lessonAcc(l){ const s = S.lstat[l]; return s && s.t ? Math.round(s.c / s.t * 100) : null; }
+function renderHome(){
+  G = null;
+  const r = rankOf(S.points), mc = Object.keys(S.mistakes).length;
+  const lessonRows = LIDS.map(l => {
+    const L = LESSONS[l], a = lessonAcc(l);
+    const st = a == null ? '<span class="muted">Not started</span>' : (a >= 80 ? `<span style="color:var(--grass)">Mastered ${a}%</span>` : `<span style="color:var(--glove-deep)">${a}%</span>`);
+    const unitLbl = (l === 1 || l === 6) ? `<div class="unit-label">${esc(L.unit)}</div>` : '';
+    return unitLbl + `<button class="lesson-row" data-train="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(L.n)}</div><div class="pg">${esc(L.pg)} · ${BANK.filter(q=>q.l===l).length} questions</div></span><span class="st">${st}${a!=null?`<div class="mini"><i style="width:${a}%"></i></div>`:''}</span></button>`;
+  }).join('');
+  $app.innerHTML = `
+  <header class="hero">
+    <div class="eyebrow">Grade 4 · English · Midterm</div>
+    <h1>Abdulaziz’s English Quest</h1>
+    <div class="sub">Grammar, vocabulary and reading — everything for the midterm. Aim for 100%!</div>
+    <div class="rank">
+      ${ICON.glove('#F2A22C')}
+      <div class="meta"><div class="t">${esc(r.name)}</div>
+        <div class="bar"><i style="width:${r.pct}%"></i></div>
+        <div style="font-size:13px;opacity:.9;margin-top:4px">${r.next ? 'Next rank: ' + esc(r.next[1]) + ' at ' + r.next[0] + ' points' : 'Top rank reached!'}</div></div>
+      <div class="pts">${AR_NUM(S.points)}<small>points</small></div>
+    </div>
+  </header>
+  ${(() => { const m = BANK.filter(q => S.mastered[q.id]).length, p = Math.round(m / BANK.length * 100), done = m === BANK.length;
+    return `<section class="mastery"><div class="mh"><div><div class="mt">${done ? 'You mastered every question!' : 'Road to 100%'}</div>
+      <div class="ms">${done ? 'Ready for the exam. Take a mock exam to be sure.' : 'Answer every question correctly once. A wrong answer puts it back in the list.'}</div></div>
+      <div class="mp">${p}%</div></div>
+      <div class="mbar"><i style="width:${p}%"></i></div>
+      <div class="mrow"><span>Mastered ${m} of ${BANK.length}</span>${done ? '' : `<button class="big glove" data-go="master">Keep going (12 questions)</button>`}</div></section>`; })()}
+  <div class="section-h"><h2>Choose a mode</h2></div>
+  <div class="modes">
+    <button class="mode m-train" data-go="pick"><span class="ic">${ICON.book}</span><h3>Practice</h3><p>Instant marking and an explanation after every question. Pick one topic or all.</p><span class="tag">12–16 questions</span></button>
+    <button class="mode m-mock" data-go="mock"><span class="ic">${ICON.clip}</span><h3>Mock exam</h3><p>Like the real exam: no hints, score and corrections at the end.</p><span class="tag">28 questions, all ${LIDS.length} topics${S.bestMock!=null?' · best '+S.bestMock+'%':''}</span></button>
+    <button class="mode m-hard" data-go="hard"><span class="ic">${ICON.bolt}</span><h3>Hard challenge</h3><p>Tricky questions that need real understanding and linking ideas. Bonus points!</p><span class="tag">14 hard questions</span></button>
+    <button class="mode m-review" data-go="review" ${mc ? '' : 'disabled'}><span class="ic">${ICON.redo}</span><h3>Mistake review</h3><p>${mc ? 'Re-do the questions you got wrong until you master them.' : 'No saved mistakes yet. Play a round first.'}</p><span class="tag">${mc} saved</span></button>
+  </div>
+  <div class="section-h"><h2>Exam topics</h2><span class="muted" style="font-size:14px">Tap a topic to practise it</span></div>
+  <div class="lessons">${lessonRows}</div>
+  <div class="foot"><span>Source: i-Ready Language Handbook Lessons 1–4, Lesson 7 Problem Solvers, English Midterm Study Guide · ${BANK.length} questions</span>
+    <span><button class="linkbtn" id="snd">${S.sound ? 'Sound off' : 'Sound on'}</button> · <button class="linkbtn" id="prt">تقرير ولي الأمر</button> · <button class="linkbtn" id="rst">Reset progress</button></span></div>
+  <div id="rstConfirm" hidden class="panel"><b>Erase all points and saved mistakes?</b><div class="btnrow"><button class="big" style="background:var(--coral);box-shadow:none" id="rstYes">Yes, erase</button><button class="big ghost" id="rstNo">Cancel</button></div></div>`;
+  $app.querySelectorAll('[data-train]').forEach(b => b.onclick = () => start('train', { lesson: +b.dataset.train }));
+  $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const g = b.dataset.go; if (g === 'pick') renderPick(); else start(g); });
+  document.getElementById('snd').onclick = () => { S.sound = !S.sound; save(); renderHome(); };
+  document.getElementById('prt').onclick = () => LOG.report();
+  document.getElementById('rst').onclick = () => { document.getElementById('rstConfirm').hidden = false; };
+  document.getElementById('rstNo').onclick = () => { document.getElementById('rstConfirm').hidden = true; };
+  document.getElementById('rstYes').onclick = () => { const snd = S.sound; S = blank(); S.sound = snd; save(); renderHome(); };
+  renderActionbar('');
+}
+function renderPick(){
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="back" aria-label="Back">${ICON.close}</button><h2 style="font-size:24px">Practice: what do you want to review?</h2></div>
+  <div class="pick">
+    <button class="lesson-row" data-l="0" style="border:2px solid var(--teal)"><span class="num">★</span><span><div class="nm">All topics</div><div class="pg">A mix from all ${LIDS.length} topics</div></span><span></span></button>
+    ${LIDS.map(l => `<button class="lesson-row" data-l="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(LESSONS[l].n)}</div><div class="pg">${esc(LESSONS[l].pg)}</div></span><span></span></button>`).join('')}
+  </div>`;
+  document.getElementById('back').onclick = renderHome;
+  $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start('train', +b.dataset.l ? { lesson: +b.dataset.l } : {}));
+  renderActionbar('');
+}
+
+/* ───────── Render: question ───────── */
+function renderQuestion(afterCheck){
+  if (!afterCheck) LOG.qStart();
+  const inst = G.qs[G.i], q = inst.q, L = LESSONS[q.l];
+  const n = G.qs.length;
+  const res = afterCheck ? G.results[G.results.length - 1] : null;
+  const locked = !!res;
+  let body = '';
+  const qtxt = q.t === 'tf' ? 'Is this statement true or false?' : q.t === 'fill' ? fillText(inst) : fmt(q.q);
+  body += `<div class="qtype">${TYPE_NAME[q.t]}</div><div class="qtext">${qtxt}<button class="speak" id="spk" aria-label="Read the question aloud">${ICON.speaker}</button></div>`;
+  if (q.img) body += `<div class="qimg">${q.img}</div>`;
+  if (q.t === 'tf') body += `<div class="statement">${fmt(q.s)}</div>`;
+
+  if (q.t === 'mcq' || q.t === 'fill'){
+    body += `<div class="answers">${inst.opts.map((o, k) => {
+      let c = inst.sel === k ? 'sel' : '';
+      if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.sel === k) c = 'wrong'; }
+      return `<button class="opt ${c}" data-o="${k}" ${locked ? 'disabled' : ''}><span class="k">${'ABCD'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'tf'){
+    const cls = v => { let c = inst.tf === v ? 'sel' : ''; if (locked && instant()) { if (q.v === v) c = 'right'; else if (inst.tf === v) c = 'wrong'; } return c; };
+    body += `<div class="tfrow"><button class="tfbtn ${cls(true)}" data-tf="1" ${locked?'disabled':''}>${ICON.check} True</button><button class="tfbtn ${cls(false)}" data-tf="0" ${locked?'disabled':''}>${ICON.x} False</button></div>`;
+    if (inst.tf === false){
+      body += `<div class="step2 pop"><h4>Choose the correct version of the statement:</h4><div class="answers">${inst.fixOpts.map((o, k) => {
+        let c = inst.fixPick === k ? 'sel' : ''; if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.fixPick === k) c = 'wrong'; }
+        return `<button class="opt ${c}" data-fx="${k}" ${locked?'disabled':''}><span class="k">${'ABC'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`; }).join('')}</div></div>`;
+    }
+  }
+  if (q.t === 'order'){
+    body += `<div class="order-built" id="built">${inst.built.map((x, k) => `<button class="tok" data-b="${k}" ${locked?'disabled':''}>${esc(inst.pool[x].w)}</button>`).join('')}</div>
+      <div class="order-pool">${inst.pool.map((p, k) => `<button class="tok ${inst.built.includes(k)?'used':''}" data-p="${k}" ${locked?'disabled':''}>${esc(p.w)}</button>`).join('')}</div>
+      ${locked ? '' : '<div class="hint-sm">Tap an item in the box to send it back.</div>'}`;
+  }
+  if (q.t === 'sort'){
+    body += `<div class="sort-list">${inst.items.map((it, k) => {
+      let c = ''; if (locked && instant()) c = it.pick === it.b ? 'right' : 'wrong';
+      return `<div class="sort-item ${c}"><div class="tx">${esc(it.t)}</div><div class="bins">${q.bins.map((b, bi) => `<button class="binbtn ${it.pick===bi?'sel':''}" data-s="${k}" data-bin="${bi}" ${locked?'disabled':''}>${esc(b)}</button>`).join('')}</div>${c==='wrong'?`<div class="fixnote">Correct: ${esc(q.bins[it.b])}</div>`:''}</div>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'write'){
+    body += `<textarea class="writebox" id="wbox" ${q.num ? 'inputmode="numeric" rows="1"' : ''} placeholder="Type your answer here…" ${locked || inst.checking || inst.selfCheck ?'disabled':''}>${esc(inst.text)}</textarea><div class="hint-sm">${q.num ? 'Type the number. Commas are optional.' : q.exact ? 'Spell the word carefully — spelling counts.' : 'Answer in your own words — it is marked by meaning, not exact wording.'}</div>`;
+    if (inst.checking) body += `<div class="selfcheck pop"><b>Checking the meaning of your answer…</b></div>`;
+    if (inst.selfCheck && !locked) body += `<div class="selfcheck pop"><h4>Compare your answer with the model answer</h4>
+      <div class="ans"><b>Model answer:</b> ${fmt(q.model)}</div>${q.rub ? `<div class="hint-sm"><b>Key ideas needed:</b> ${esc(q.rub)}</div>` : ''}
+      <div class="hint-sm">Does your answer have the same meaning (even in different words)?</div>
+      <div class="btnrow"><button class="big" id="selfYes">Yes, same meaning</button><button class="big ghost" id="selfNo">No, I missed an idea</button></div></div>`;
+  }
+
+  let fb = '';
+  if (locked && instant()){
+    const ok = res.ok;
+    fb = `<div class="feedback ${ok?'ok':'no'} pop" id="fb">
+      <div class="head">${ok ? ICON.check + ' Correct!' : ICON.x + ' Not quite'}${ok && res.pts ? `<span class="plus">+${res.pts}${res.streak % 3 === 0 ? ' (3 in a row!)' : ''}</span>` : ''}</div>
+      ${ok ? '' : `<div class="ans"><b>Correct answer:</b> ${fmt(res.right)}</div>`}
+      ${q.t === 'write' && ok ? `<div class="ans"><b>Model answer:</b> ${fmt(q.model)}</div>` : ''}
+      ${res.fb ? `<div class="ans"><b>Feedback:</b> ${esc(res.fb)}</div>` : ''}
+      <div class="why">${fmt(q.ex)}</div>
+      ${ok ? '' : `<div class="review-box"><h5>Review: ${esc(L.n)}</h5><ul>${L.facts.map(f => `<li>${fmt(f)}</li>`).join('')}</ul></div>`}
+      ${!ok && q.t === 'write' && !q.exact ? `<div class="override"><button class="linkbtn" id="ovr">Answer correct in meaning? Mark it correct (parent)</button></div>` : ''}
+      <div class="src">${ICON.page} Source: ${esc(L.unit)} · ${esc(L.n)} · ${esc(q.p)}</div>
+    </div>`;
+  }
+
+  $app.innerHTML = `
+    <div class="topbar">
+      <button class="iconbtn" id="quit" aria-label="Quit">${ICON.close}</button>
+      <div class="progress"><div class="lbl"><span>${esc(MODE_INFO[G.mode].name)}</span><span>Question ${G.i+1} of ${n}</span></div><div class="track"><i style="width:${(G.i + (locked?1:0)) / n * 100}%"></i></div></div>
+      ${instant() ? `<span class="score-pill" title="Round points">${AR_NUM(G.earned)}</span>` : ''}
+    </div>
+    <div id="quitConfirm" hidden class="panel"><b>Leave this round?</b> <span class="muted">${G.mode==='mock'?'The mock exam will not be scored.':'Points you earned are kept.'}</span><div class="btnrow"><button class="big ghost" id="qNo">Keep playing</button><button class="big" style="background:var(--coral);box-shadow:none" id="qYes">Leave</button></div></div>
+    <article class="qcard pop">
+      <div class="qmeta"><span class="chip">${esc(L.n)}</span><span class="chip lv${q.lv}">${LV_NAME[q.lv]}</span>${G.mode==='mock'?'':`<span class="chip" style="background:var(--paper);color:var(--ink-soft)">${esc(q.p)}</span>`}</div>
+      ${body}
+    </article>
+    ${fb}
+    ${G.mode === 'mock' ? '<div class="mock-note">Mock exam: answers are hidden until the end, where you get your score and corrections.</div>' : ''}`;
+
+  // events
+  document.getElementById('quit').onclick = () => { document.getElementById('quitConfirm').hidden = false; window.scrollTo(0,0); };
+  document.getElementById('qNo').onclick = () => { document.getElementById('quitConfirm').hidden = true; };
+  document.getElementById('qYes').onclick = () => { try{speechSynthesis.cancel()}catch(e){} renderHome(); };
+  document.getElementById('spk').onclick = () => speak(q.t === 'tf' ? 'True or false: ' + q.s : q.q);
+  const ov = document.getElementById('ovr'); if (ov) ov.onclick = overrideLast;
+  if (!locked){
+    $app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { inst.sel = +b.dataset.o; renderQuestion(); });
+    $app.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { inst.tf = b.dataset.tf === '1'; inst.fixPick = null; renderQuestion(); });
+    $app.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { inst.fixPick = +b.dataset.fx; renderQuestion(); });
+    $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = +b.dataset.p; if (!inst.built.includes(k)) { inst.built.push(k); renderQuestion(); } });
+    $app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { inst.built.splice(+b.dataset.b, 1); renderQuestion(); });
+    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { inst.items[+b.dataset.s].pick = +b.dataset.bin; renderQuestion(); });
+    const w = document.getElementById('wbox'); if (w) w.oninput = () => { inst.text = w.value; renderActionbar(checkBtn(inst)); bindAction(); };
+  }
+  if (locked && instant()) renderActionbar(`<button class="big glove" id="next">${G.i + 1 < n ? 'Next question' : 'See results'}</button>`);
+  else renderActionbar(checkBtn(inst));
+  bindAction();
+  if (afterCheck && instant()) { const f = document.getElementById('fb'); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); }
+}
+function checkBtn(inst){
+  const label = G.mode === 'mock' ? (G.i + 1 < G.qs.length ? 'Submit and next' : 'Submit and finish') : 'Check';
+  if (inst.selfCheck) return '';
+  if (inst.checking) return `<button class="big" id="chk" disabled>Checking…</button>`;
+  return `<button class="big" id="chk" ${isComplete(inst) ? '' : 'disabled'}>${label}</button>`;
+}
+function fillText(inst){
+  const val = inst.sel != null ? inst.opts[inst.sel].t : '';
+  const parts = inst.q.q.split('____');
+  return fmt(parts[0]) + `<span class="slot ${val?'filled':''}">${val ? esc(val) : '?'}</span>` + fmt(parts[1] || '');
+}
+function renderActionbar(html){
+  let bar = document.getElementById('abar');
+  if (!html){ if (bar) bar.remove(); return; }
+  if (!bar){ bar = document.createElement('div'); bar.id = 'abar'; bar.className = 'actionbar'; document.body.appendChild(bar); }
+  bar.innerHTML = `<div class="in" dir="ltr">${html}</div>`;
+}
+function bindAction(){
+  const c = document.getElementById('chk');
+  const finish = (inst, res) => {
+    inst.checking = false; inst.selfCheck = false;
+    record(inst, res);
+    const last = G.results[G.results.length - 1]; if (res.fb) last.fb = res.fb;
+    if (instant()){ beep(res.ok); renderQuestion(true); }
+    else { next(); }
+  };
+  if (c) c.onclick = async () => {
+    const inst = G.qs[G.i]; if (!isComplete(inst) || inst.checking) return;
+    let res = grade(inst);
+    if (inst.q.t === 'write' && !inst.q.exact){
+      // Claude marks by meaning when available; otherwise key words, then the student compares with the model answer
+      if (SAMPLE){
+        inst.checking = true; renderQuestion();
+        try { res = await aiMark(inst); return finish(inst, res); }
+        catch (e) { inst.checking = false; }
+      }
+      if (!res.ok){ inst.selfCheck = true; renderQuestion(); return; }
+    }
+    finish(inst, res);
+  };
+  const sy = document.getElementById('selfYes'), sn = document.getElementById('selfNo');
+  if (sy) sy.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: true, given: inst.text.trim(), right: inst.q.model, fb: 'Self-checked against the model answer.' }); };
+  if (sn) sn.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: false, given: inst.text.trim(), right: inst.q.model }); };
+  const nx = document.getElementById('next'); if (nx) nx.onclick = next;
+}
+function next(){
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (G.i + 1 < G.qs.length){ G.i++; renderQuestion(); window.scrollTo(0, 0); }
+  else renderReport();
+}
+
+/* ───────── Render: report ───────── */
+function renderReport(){
+  const R = G.results, total = R.length, right = R.filter(r => r.ok).length, wrong = total - right;
+  const pct = total ? Math.round(right / total * 100) : 0;
+  if (G.mode === 'mock'){ S.bestMock = Math.max(S.bestMock || 0, pct); }
+  S.rounds++; save(); LOG.finish();
+  const per = {};
+  R.forEach(r => { const l = byId[r.id].l; per[l] = per[l] || { c: 0, t: 0 }; per[l].t++; if (r.ok) per[l].c++; });
+  const ls = Object.keys(per).map(Number).sort((a, b) => a - b);
+  const mastered = ls.filter(l => per[l].c / per[l].t >= .8), weak = ls.filter(l => per[l].c / per[l].t < .8);
+  const msg = pct === 100 ? 'Perfect — 100% correct!' : pct >= 85 ? 'Excellent — almost perfect!' : pct >= 70 ? 'Good — a little more revision needed' : pct >= 50 ? 'A solid start — review and try again' : 'Every champion practises again — review and retry';
+  const wrongIds = R.filter(r => !r.ok).map(r => r.id);
+  // توصية الجولة التالية
+  const reco = [];
+  if (weak.length){
+    const w = weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t);
+    reco.push(`Re-read: ${w.map(l => `“${LESSONS[l].n}” (${LESSONS[l].pg})`).join('; ')}.`);
+    reco.push(`Then practise “${LESSONS[w[0]].n}” — your lowest topic this round.`);
+  }
+  if (wrongIds.length) reco.push(`Redo the ${wrongIds.length} question(s) you got wrong until all are correct.`);
+  if (!weak.length && pct >= 85) reco.push(G.mode === 'hard' ? 'You are ready! Take a full mock exam to confirm every topic.' : 'Well prepared. Try the Hard challenge to push further.');
+  if (G.mode === 'train' && !weak.length && pct < 85) reco.push('Take a mock exam to measure your readiness across all topics.');
+  const weakest = weak.length ? weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t)[0] : null;
+  const colors = p => p >= .8 ? 'var(--grass)' : p >= .5 ? 'var(--glove)' : 'var(--coral)';
+
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="home" aria-label="Home">${ICON.close}</button><h2 style="font-size:22px">${esc(MODE_INFO[G.mode].name)} report</h2></div>
+  <section class="scoreboard">
+    <div class="burst" id="burst"></div>
+    <div class="cap">Final score</div>
+    <div class="big-num">${AR_NUM(right)} / ${AR_NUM(total)}</div>
+    <div class="pct">${pct}%</div>
+    <div class="msg">${msg}</div>
+  </section>
+  <div class="stats">
+    <div class="stat g"><b>${AR_NUM(right)}</b><span>correct</span></div>
+    <div class="stat c"><b>${AR_NUM(wrong)}</b><span>wrong</span></div>
+    <div class="stat y"><b>+${AR_NUM(G.earned)}</b><span>points · ${esc(rankOf(S.points).name)}</span></div>
+  </div>
+  <section class="panel"><h3>Performance by topic</h3>
+    ${ls.map(l => { const p = per[l].c / per[l].t; return `<div class="lrow"><span>${AR_NUM(l)}. ${esc(LESSONS[l].n)}</span><span class="bar2"><i style="width:${p*100}%;background:${colors(p)}"></i></span><span class="p">${AR_NUM(per[l].c)}/${AR_NUM(per[l].t)}</span></div>`; }).join('')}
+  </section>
+  <section class="panel"><h3>Mastered</h3><div class="tags">${mastered.length ? mastered.map(l => `<span class="tag-ok">${esc(LESSONS[l].n)}</span>`).join('') : '<span class="muted">No topic at 80% or above this round yet.</span>'}</div>
+    <h3 style="margin-top:14px">Needs review</h3><div class="tags">${weak.length ? weak.map(l => `<span class="tag-no">${esc(LESSONS[l].n)}</span>`).join('') : '<span class="muted">Nothing! Every topic this round was strong.</span>'}</div>
+  </section>
+  <section class="reco"><h3>Recommended next round</h3><ol>${reco.map(x => `<li>${x}</li>`).join('')}</ol></section>
+  ${wrongIds.length ? `<section class="panel"><h3>Questions you got wrong</h3>
+    ${R.filter(r => !r.ok).map(r => { const q = byId[r.id]; return `<div class="wrong-item"><div class="q">${fmt(q.t === 'tf' ? 'True or false: ' + q.s : q.q)}</div><div class="yours">Your answer: ${fmt(r.given || '—')}</div><div class="right">Correct: ${fmt(r.right)}</div><div class="why">${fmt(q.ex)} <span class="muted">(${esc(LESSONS[q.l].n)} · ${esc(q.p)})</span></div></div>`; }).join('')}
+  </section>` : ''}`;
+  document.getElementById('home').onclick = renderHome;
+  const btns = [];
+  if (wrongIds.length) btns.push(`<button class="big glove" id="again">Retry my mistakes</button>`);
+  if (weakest && G.mode !== 'train') btns.push(`<button class="big" id="weak">Practise weakest topic</button>`);
+  btns.push(`<button class="big ${btns.length ? 'ghost' : ''}" id="new">${G.mode === 'mock' ? 'New mock exam' : G.mode === 'master' ? 'Keep going to 100%' : 'New round'}</button>`);
+  renderActionbar(btns.slice(0, 2).join('') + (btns.length > 2 ? '' : ''));
+  if (btns.length > 2){
+    // الزر الثالث في أسفل التقرير
+    const extra = document.createElement('div'); extra.className = 'btnrow'; extra.innerHTML = btns[2]; $app.appendChild(extra);
+  }
+  const ag = document.getElementById('again'); if (ag) ag.onclick = () => start('retry', { ids: wrongIds });
+  const wk = document.getElementById('weak'); if (wk) wk.onclick = () => start('train', { lesson: weakest });
+  const nw = document.getElementById('new'); if (nw) nw.onclick = () => G.mode === 'train' ? start('train', G.opt) : G.mode === 'retry' ? renderHome() : start(G.mode, G.opt);
+  if (pct >= 80){ const b = document.getElementById('burst'); const cs = ['#F2A22C','#3FC2BC','#55C077','#fff']; for (let i = 0; i < 36; i++){ const e = document.createElement('i'); e.style.left = Math.random()*100 + '%'; e.style.top = '-10px'; e.style.background = cs[i % 4]; e.style.animationDelay = Math.random()*.5 + 's'; b.appendChild(e); } beep(true); }
+  window.scrollTo(0, 0);
+}
+
+/* ───────── سجل الأداء وتقرير ولي الأمر ─────────
+   يحفظ كل دخول وكل محاولة وكل إجابة (مع الوقت) محليًا على الجهاز،
+   ويرفعها إلى قاعدة بيانات الصفحة عند توفرها (فتح الصفحة بحساب ولي الأمر). */
+const LOG = (() => {
+  const LKEY = KEY + '-log';
+  const now = () => Date.now();
+  const uid = () => Math.random().toString(36).slice(2, 10) + now().toString(36);
+  const MODE_AR = { train: 'تدريب', mock: 'اختبار', hard: 'تحدٍّ صعب', review: 'مراجعة الأخطاء', master: 'طريق الـ100٪', retry: 'إعادة الأخطاء' };
+  let L = { device: uid(), visits: [], attempts: [] };
+  try { const raw = localStorage.getItem(LKEY); if (raw) L = Object.assign(L, JSON.parse(raw)); } catch (e) {}
+  const persist = () => { try { localStorage.setItem(LKEY, JSON.stringify(L)); } catch (e) {} };
+  let db = null, cur = null, qStartAt = 0, busy = Promise.resolve();
+  const queue = fn => { busy = busy.then(fn).catch(() => {}); return busy; };
+  const pushRemote = a => { if (db) queue(() => db.doc('attempts/' + a.id).set(JSON.parse(JSON.stringify(a)))); };
+
+  L.visits.push(now()); if (L.visits.length > 500) L.visits = L.visits.slice(-500); persist();
+  (async () => {
+    try { if (window.claude && claude.use) db = await claude.use('db'); } catch (e) { db = null; }
+    if (!db) return;
+    queue(() => db.doc('visits/' + L.device).set({ device: L.device, visits: L.visits.slice(-300), last: now() }));
+    L.attempts.filter(a => !a.synced && a.endedAt).forEach(a => { a.synced = true; pushRemote(a); });
+    persist();
+  })();
+
+  function begin(G){
+    cur = { id: uid(), device: L.device, mode: G.mode, lesson: (G.opt && G.opt.lesson) || null, startedAt: now(), endedAt: null,
+            total: G.qs.length, answered: 0, right: 0, wrong: 0, sec: 0, items: [] };
+    L.attempts.push(cur); if (L.attempts.length > 300) L.attempts = L.attempts.slice(-300);
+    persist(); pushRemote(cur);
+  }
+  function qStart(){ qStartAt = now(); }
+  function answer(inst, res){
+    if (!cur) return;
+    const q = inst.q, sec = Math.max(1, Math.round((now() - (qStartAt || now())) / 1000));
+    const prevTimes = L.attempts.reduce((n, a) => n + a.items.filter(x => x.id === q.id).length, 0);
+    cur.items.push({ id: q.id, l: q.l, ok: !!res.ok, given: String(res.given || '').slice(0, 300), right: String(res.right || '').slice(0, 300), sec, n: prevTimes + 1 });
+    cur.answered++; res.ok ? cur.right++ : cur.wrong++; cur.sec += sec;
+    persist();
+  }
+  function finish(){
+    if (!cur) return;
+    cur.endedAt = now(); cur.pct = cur.answered ? Math.round(cur.right / cur.answered * 100) : 0; cur.synced = !!db;
+    persist(); pushRemote(cur); cur = null;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cur && cur.answered) pushRemote(cur); });
+
+  const fmtD = t => new Date(t).toLocaleString('ar-SA-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const fmtS = s => { s = Math.round(s || 0); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} د ${r} ث` : `${r} ث`; };
+  const qText = id => { const q = byId[id]; if (!q) return id; return q.t === 'tf' ? q.s : q.q; };
+
+  async function collect(){
+    let all = L.attempts.slice(), visits = L.visits.slice(), remote = false;
+    if (db){
+      try {
+        const [as, vs] = await Promise.all([db.collection('attempts').limit(1000).get(), db.collection('visits').limit(200).get()]);
+        const seen = new Set(all.map(a => a.id));
+        as.docs.forEach(d => { const a = d.data(); if (a && !seen.has(a.id)) { all.push(a); seen.add(a.id); } });
+        const vset = new Set(visits);
+        vs.docs.forEach(d => { const v = d.data(); if (v && v.device !== L.device) (v.visits || []).forEach(t => { if (!vset.has(t)) { visits.push(t); vset.add(t); } }); });
+        remote = true;
+      } catch (e) {}
+    }
+    all.sort((a, b) => a.startedAt - b.startedAt); visits.sort((a, b) => a - b);
+    return { all, visits, remote };
+  }
+
+  async function report(){
+    $app.innerHTML = `<div dir="rtl" style="text-align:right"><div class="topbar"><button class="iconbtn" id="back" aria-label="رجوع">${ICON.close}</button><h2 style="font-size:24px">تقرير ولي الأمر</h2></div><section class="panel"><p class="muted">جارٍ تجهيز التقرير…</p></section></div>`;
+    document.getElementById('back').onclick = renderHome; renderActionbar('');
+    const { all, visits, remote } = await collect();
+    const done = all.filter(a => a.answered > 0);
+    const totalSec = done.reduce((s, a) => s + (a.sec || 0), 0);
+    const items = done.flatMap(a => a.items.map(x => Object.assign({ at: a.startedAt, mode: a.mode }, x)));
+    const perQ = {};
+    items.forEach(x => { const p = perQ[x.id] = perQ[x.id] || { n: 0, wrong: 0, sec: 0 }; p.n++; if (!x.ok) p.wrong++; p.sec += x.sec; });
+    const repeated = Object.keys(perQ).filter(id => perQ[id].n > 1).length;
+    const hard = Object.keys(perQ).filter(id => perQ[id].wrong > 0).sort((a, b) => perQ[b].wrong - perQ[a].wrong || perQ[b].n - perQ[a].n).slice(0, 15);
+    const last = done[done.length - 1];
+    const perL = {};
+    items.forEach(x => { const p = perL[x.l] = perL[x.l] || { c: 0, t: 0 }; p.t++; if (x.ok) p.c++; });
+    const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)"><span>${k}</span><b style="text-align:left">${v}</b></div>`;
+    $app.innerHTML = `<div dir="rtl" style="text-align:right">
+    <div class="topbar"><button class="iconbtn" id="back" aria-label="رجوع">${ICON.close}</button><h2 style="font-size:24px">تقرير ولي الأمر</h2></div>
+    <section class="panel"><h3>ملخص</h3>
+      ${row('عدد مرات الدخول', visits.length)}
+      ${row('أول دخول', visits.length ? fmtD(visits[0]) : '—')}
+      ${row('آخر دخول', visits.length ? fmtD(visits[visits.length - 1]) : '—')}
+      ${row('عدد المحاولات (جولات بدأها)', all.length + ' (أكمل منها ' + all.filter(a => a.endedAt).length + ')')}
+      ${row('مجموع الأسئلة المُجابة', items.length)}
+      ${row('الإجابات الصحيحة / الخاطئة', items.filter(x => x.ok).length + ' / ' + items.filter(x => !x.ok).length)}
+      ${row('مجموع وقت الحل', fmtS(totalSec))}
+      ${row('متوسط الوقت لكل سؤال', items.length ? fmtS(totalSec / items.length) : '—')}
+      ${row('أسئلة أعاد حلّها أكثر من مرة', repeated)}
+      <p class="muted" style="font-size:13px;margin-top:8px">${remote ? 'يشمل التقرير كل الأجهزة التي فُتحت فيها الصفحة بحسابك.' : 'هذا التقرير من هذا الجهاز فقط. لجمع سجل كل الأجهزة افتح الصفحة وأنت مسجّل الدخول بحسابك في Claude.'}</p>
+    </section>
+    <section class="panel"><h3>الأداء حسب الدرس</h3>
+      ${Object.keys(perL).map(Number).sort((a, b) => a - b).map(l => { const p = perL[l], pc = Math.round(p.c / p.t * 100); return `<div class="lrow"><span>${esc(LESSONS[l] ? LESSONS[l].n : l)}</span><span class="bar2"><i style="width:${pc}%;background:${pc >= 80 ? 'var(--grass)' : pc >= 50 ? 'var(--glove)' : 'var(--coral)'}"></i></span><span class="p">${pc}٪ (${p.c}/${p.t})</span></div>`; }).join('') || '<p class="muted">لا توجد إجابات بعد.</p>'}
+    </section>
+    <section class="panel"><h3>سجل المحاولات</h3>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">
+      <tr style="text-align:right"><th>الوقت</th><th>النوع</th><th>المدة</th><th>صح</th><th>خطأ</th><th>النتيجة</th></tr>
+      ${all.slice().reverse().map(a => `<tr style="border-top:1px solid var(--line)"><td>${fmtD(a.startedAt)}</td><td>${MODE_AR[a.mode] || a.mode}${a.lesson ? ' · درس ' + a.lesson : ''}</td><td>${fmtS(a.sec)}</td><td>${a.right}</td><td>${a.wrong}</td><td>${a.endedAt ? (a.pct + '٪') : `لم يُكمل (${a.answered}/${a.total})`}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">لا توجد محاولات بعد.</td></tr>'}
+      </table></div>
+    </section>
+    <section class="panel"><h3>الأسئلة الأكثر خطأً</h3>
+      ${hard.map(id => `<div class="wrong-item"><div class="q">${esc(qText(id))}</div><div class="yours">أُجيب ${perQ[id].n} مرة · أخطأ ${perQ[id].wrong} مرة · متوسط الوقت ${fmtS(perQ[id].sec / perQ[id].n)}</div></div>`).join('') || '<p class="muted">لا توجد أخطاء.</p>'}
+    </section>
+    ${last ? `<section class="panel"><h3>تفاصيل آخر محاولة (${fmtD(last.startedAt)} · ${MODE_AR[last.mode] || last.mode})</h3>
+      ${last.items.map((x, k) => `<div class="wrong-item"><div class="q">${k + 1}. ${esc(qText(x.id))}</div><div class="${x.ok ? 'right' : 'yours'}">${x.ok ? '✓ صحيحة' : '✗ إجابته: ' + esc(x.given || '—')}</div>${x.ok ? '' : `<div class="right">الصحيح: ${esc(x.right)}</div>`}<div class="muted" style="font-size:13px">الوقت: ${fmtS(x.sec)}${x.n > 1 ? ' · هذه المرة رقم ' + x.n + ' لهذا السؤال' : ''}</div></div>`).join('')}
+    </section>` : ''}</div>`;
+    document.getElementById('back').onclick = renderHome;
+    window.scrollTo(0, 0);
+  }
+  return { begin, qStart, answer, finish, report, get data(){ return L; } };
+})();
+
+window.__game = { LOG,  get SAMPLE(){ return SAMPLE; }, start, renderHome, prep, buildRound, get G(){ return G; }, get S(){ return S; }, BANK, grade, norm };
+renderHome();
+})();
+</script>
+
+</body></html>

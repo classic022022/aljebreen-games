@@ -1,0 +1,387 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>برا السالفة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column, one game phase per screen, pass-the-phone flow. Single committed "majlis night" look. */
+:root{
+  --bg:#1d1630; --surface:#2a2142; --surface2:#352a52; --line:#4a3d6b;
+  --fg:#f4ece0; --muted:#b3a6c9; --saffron:#f2b544; --sadu:#d9534a; --mint:#5fc9a0;
+  --display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;padding-inline:16px;padding-block:20px 40px;
+  background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(242,181,68,.035) 22px 24px)}
+.wrap{max-width:520px;margin-inline:auto;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:2.1rem}
+h2{font-size:1.5rem}
+p{margin:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand h1 span{color:var(--saffron)}
+.tag{font-size:.8rem;color:var(--muted);letter-spacing:.02em}
+.sadu{height:10px;border-radius:2px;background:
+  repeating-linear-gradient(90deg,var(--sadu) 0 10px,var(--saffron) 10px 14px,var(--sadu) 14px 24px,var(--fg) 24px 26px)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:.82rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;font:inherit}
+input[type=text]:focus-visible,button:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;color:var(--fg)}
+.btn{background:var(--saffron);color:#24182f;font-family:var(--display);font-weight:700;font-size:1.1rem;padding:14px 18px;width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500;font-size:1rem}
+.btn.red{background:var(--sadu);color:var(--fg)}
+.chip{background:var(--surface2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:.92rem}
+.chip[aria-pressed=true]{background:var(--saffron);color:#24182f;border-color:var(--saffron);font-weight:600}
+.players{display:flex;flex-direction:column;gap:6px}
+.player{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:10px;padding:8px 12px}
+.player .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.x{background:transparent;color:var(--muted);font-size:1.3rem;line-height:1;padding:2px 8px}
+.hint{font-size:.85rem;color:var(--muted)}
+.center{text-align:center;align-items:center}
+.big-name{font-family:var(--display);font-size:2.4rem;color:var(--saffron);overflow-wrap:anywhere}
+.card{min-height:260px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;
+  background:var(--surface);border:2px dashed var(--line);transition:transform .25s}
+.card.word{border:2px solid var(--saffron);background:var(--surface2)}
+.card.out{border:2px solid var(--sadu);background:color-mix(in srgb,var(--sadu) 22%,var(--surface))}
+.card .w{font-family:var(--display);font-size:2.3rem;font-weight:700;overflow-wrap:anywhere}
+.card.out .w{color:var(--sadu)}
+.timer{width:150px;height:150px;position:relative;margin-inline:auto}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .t{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:2.6rem;font-variant-numeric:tabular-nums}
+.timer.low .t{color:var(--sadu)}
+.progress{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.progress i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.progress i.done{background:var(--saffron)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{background:var(--surface2);border:2px solid var(--line);padding:14px 10px;border-radius:12px;font-weight:600;overflow-wrap:anywhere}
+.pick[aria-pressed=true]{border-color:var(--sadu);background:color-mix(in srgb,var(--sadu) 25%,var(--surface2))}
+.score{display:flex;flex-direction:column;gap:6px}
+.score div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--surface2);border-radius:10px}
+.score b{font-variant-numeric:tabular-nums;color:var(--saffron)}
+.delta{color:var(--mint);font-size:.85rem;margin-inline-start:6px}
+.verdict{font-family:var(--display);font-size:1.4rem}
+.ok{color:var(--mint)} .bad{color:var(--sadu)}
+[hidden]{display:none!important}
+.open-round{border-color:var(--mint)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(0,7rem) 1fr 2rem;gap:10px;align-items:center}
+.bn{overflow-wrap:anywhere}
+.bt{height:14px;background:var(--surface2);border-radius:7px;overflow:hidden}
+.bt i{display:block;height:100%;background:var(--muted);border-radius:7px;transition:width .6s}
+.bar-row.top .bt i{background:var(--sadu)}
+.bar-row b{font-variant-numeric:tabular-nums;text-align:center}
+.who{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.who div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;background:var(--surface2);border-radius:8px}
+.pen-text{font-size:1.1rem;font-weight:600}
+.pen-text.flip{animation:flip .35s}
+@keyframes flip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ask-arrow{font-size:1.8rem;color:var(--saffron);line-height:1}
+.penalty{border-inline-start:4px solid var(--saffron);padding:10px 12px;background:var(--surface2);border-radius:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar" id="app"></div>
+
+<script>
+const BANK={
+ "مأكولات":["كبسة","مندي","جريش","مرقوق","قرصان","مطازيز","سليق","حنيني","ورق عنب","شاورما","فلافل","مطبق","سمبوسة","لقيمات","كنافة","بيتزا","برجر","معصوب","شكشوكة","تميس","فول","مضغوط","مظبي","حميس","كليجا","عريكة","هريس","مكرونة","سوشي","شوربة عدس","كبدة","مشويات","فطاير","بسبوسة","أم علي","تبولة","حمص","متبل","كباب","بروستد","فتوش","رز بخاري","مقلوبة","منسف","محشي"],
+ "مشروبات":["قهوة عربية","شاي كرك","شاي بالحليب","سوبيا","لبن","عصير برتقال","ليمون بالنعناع","كابتشينو","زنجبيل","حليب بالزعفران","تمر هندي","قمر الدين","كركديه","سحلب","آيس كوفي","عصير قصب","شاي أخضر","شاي بالنعناع","قهوة تركية","إسبريسو","لاتيه","موكا","هوت شوكليت","ميلك شيك","عصير مانجو","عصير رمان","عصير جزر","كوكتيل فواكه","مياه غازية","سموذي","شاي مثلج","شاي عدني","حليب بالتمر"],
+ "أماكن":["العلا","الدرعية","بوليفارد الرياض","كورنيش جدة","أبها","الطائف","مكة المكرمة","المدينة المنورة","المطار","المستشفى","المدرسة","الاستراحة","البر","المول","الحديقة","الشاطئ","محطة البنزين","البنك","السينما","البقالة","برج خليفة","تبوك","نيوم","الأحساء","الدمام","الخبر","القصيم","حائل","جازان","نجران","الباحة","حافة العالم","المتحف","الملعب","الجامعة","المطعم","الفندق","المكتبة","الصيدلية","النادي الرياضي","صالون الحلاقة","حديقة الحيوان","الملاهي","السوق الشعبي","المزرعة"],
+ "تقنية وأجهزة":["آيفون","بلايستيشن","شاشة ذكية","سماعة بلوتوث","ميكروويف","لابتوب","ساعة ذكية","طابعة","راوتر","كاميرا","شاحن","درون","مكيف","ثلاجة","غسالة","مكنسة روبوت","نظارة واقع افتراضي","باور بانك","تابلت","كيبورد","ماوس","سماعة رأس","سبيكر ذكي","كاميرا مراقبة","جرس باب ذكي","قلم ذكي","فلاشة","هارديسك","بروجكتر","غلاية كهربائية","قلاية هوائية","خلاط","ماكينة قهوة","مجفف شعر","ماكينة حلاقة","جهاز ألعاب محمول"],
+ "مهن":["طبيب أسنان","حلاق","ميكانيكي سيارات","معلم","طيار","شرطي","رجل إطفاء","طباخ","مهندس","محامي","ممرض","نجار","سباك","كهربائي","صيدلي","مصور","مذيع","خياط","سائق تاكسي","مضيف طيران","مبرمج","محاسب","قاضي","جندي","صياد","مزارع","رسام","ممثل","لاعب كرة","مدرب رياضي","حارس أمن","ساعي بريد","طبيب بيطري","جراح","مترجم","صحفي","مصمم أزياء","رائد فضاء","حكم مباراة","موظف بنك","بائع خضار","قبطان سفينة"],
+ "حيوانات":["جمل","صقر","حصان","قطة","أسد","فيل","زرافة","تمساح","بطريق","دلفين","ثعلب","ضب","غزال","نسر","قرد","سلحفاة","أخطبوط","قنفذ","نمر","فهد","ذئب","دب","أرنب","خروف","ماعز","بقرة","دجاجة","بطة","حمامة","ببغاء","بومة","طاووس","ثعبان","عقرب","نحلة","فراشة","قرش","حوت","كنغر","باندا","وحيد القرن"],
+ "ألعاب وأدوات رياضية":["كرة قدم","مضرب تنس","ورق بلوت","لوح كيرم","رقعة شطرنج","نرد","دومينو","ورق أونو","مونوبولي","دراجة","خوذة","صافرة","كأس","ميدالية","مرمى","قفاز ملاكمة","قفاز حارس","حبل نط","دمبل","سلة","شبكة","زلاجة","لوح تزلج","نظارة سباحة","سنارة","خيمة","مضرب بادل","كرة بولينج","سهم دارتس","عصا جولف","طاولة بلياردو","حزام كاراتيه","مظلة هبوط","مجداف","قارب","سيارة سباق","جهاز مشي","ساعة توقيت","بوصلة","طائرة ورقية"],
+ "أغراض البيت":["مخدة","مروحة","مبخرة","دلة","ترمس","سجادة","ستارة","مرآة","مكواة","فرشة أسنان","ريموت","كنبة","مزهرية","شمعة","مفتاح","ساعة حائط","قدر ضغط","بطانية","لحاف","صحن","ملعقة","فنجال","إبريق شاي","سكين","طاولة","كرسي","سرير","دولاب","شماعة","سلة غسيل","مكنسة","ممسحة","مظلة","شنطة","نظارة","محفظة","مقص","سلة مهملات"]
+};
+const PENALTIES=["قلّد صوت حيوان يختاره الفائزون", "ألقِ نكتة، ولازم يضحك واحد على الأقل", "تكلّم بالفصحى حتى نهاية الجولة الجاية", "امدح كل لاعب بجملة وحدة", "غنِّ مقطع من شيلة أو أنشودة", "صبّ القهوة والشاي للجميع", "قل اسم كل لاعب بالعكس", "سوّ عرض أزياء قصير بالمجلس", "قلّد شخصية مشهورة واللاعبين يخمّنونها", "تكلّم مثل مذيع نشرة أخبار لمدة دقيقة", "قل قصيدة أو بيتين من الشعر بصوت حماسي", "وقّف على رجل وحدة عشر ثواني", "سوّ تعابير وجه زعلان ثم فرحان ثم مستغرب", "احكِ قصة قصيرة تبدأ بكلمة يختارها الفائزون", "اعلن عن منتج وهمي كأنك في دعاية تلفزيونية", "قلّد طريقة ضحكة لاعب يختارونه لك", "امشِ مثل البطريق من طرف المجلس للطرف الثاني", "قل حروف الهجاء بالعكس من الياء", "ما تتكلم إلا بالإشارة حتى نهاية الجولة الجاية", "خلّ الفائزين يكتبون لك جملة تقولها بصوت عالي", "سوّ عشر تمارين ضغط أو قرفصاء", "قل 5 أسماء فواكه في 10 ثواني", "قلّد معلّق مباراة وهو يوصف هدف", "ترجم جملة يختارونها إلى إنجليزي بلهجة سعودية", "ارسم شي بعيون مغمضة والباقي يخمّنون", "كن خادم المجلس جولة كاملة: ماي وقهوة وتمر", "قل مثل شعبي وفسّر معناه", "تكلّم بصوت هامس حتى نهاية الجولة الجاية", "اعزم الكل على مشروب أو حلى في الجلسة الجاية", "قلّد صوت شخص يرد على اتصال مهم", "ابتسم بدون توقف لمدة 30 ثانية", "سوّ رقصة دبكة أو عرضة لعشر ثواني"];
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('bara')||'{}')}catch(e){}
+const S={
+  players:(saved.players||["سعد","نورة","فهد","ريم"]).map(n=>({name:n,score:0})),
+  cats:new Set((saved.cats||[]).filter(c=>BANK[c]).length?saved.cats.filter(c=>BANK[c]):Object.keys(BANK)),
+  outsiders:1,timer:15,hintRounds:1,
+  openLast:saved.openLast!==false,secretVote:saved.secretVote!==false,
+  used:new Set(),R:null,tick:null,penDeck:[]
+};
+function persist(){try{localStorage.setItem('bara',JSON.stringify({players:S.players.map(p=>p.name),cats:[...S.cats],openLast:S.openLast,secretVote:S.secretVote}))}catch(e){}}
+function nextPenalty(not){
+  if(!S.penDeck.length)S.penDeck=shuffle(PENALTIES);
+  let p=S.penDeck.pop();
+  if(p===not&&PENALTIES.length>1){if(!S.penDeck.length)S.penDeck=shuffle(PENALTIES);p=S.penDeck.pop()}
+  return p;
+}
+function stopTimer(){if(S.tick){clearInterval(S.tick);S.tick=null}}
+
+/* ---------- Setup ---------- */
+function setup(){
+  stopTimer();
+  const n=S.players.length, canTwo=n>=6;
+  if(!canTwo)S.outsiders=1;
+  app.innerHTML=`
+  <div class="brand"><h1>برا <span>السالفة</span></h1><span class="tag">جوال واحد يدور على الكل</span></div>
+  <div class="sadu"></div>
+  <section class="panel">
+    <span class="label">اللاعبين (${n})</span>
+    <form class="row" id="addForm"><input type="text" id="newName" placeholder="اسم اللاعب" maxlength="18" autocomplete="off"><button class="chip" type="submit">إضافة</button></form>
+    <div class="players">${S.players.map((p,i)=>`<div class="player"><span class="n">${esc(p.name)}</span>${p.score?`<b>${p.score}</b>`:''}<button class="x" data-del="${i}" aria-label="حذف ${esc(p.name)}">×</button></div>`).join('')}</div>
+    ${n<3?'<p class="hint">تحتاجون 3 لاعبين على الأقل.</p>':''}
+  </section>
+  <section class="panel">
+    <span class="label">المواضيع</span>
+    <div class="row">${Object.keys(BANK).map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${S.cats.has(c)}">${c}</button>`).join('')}</div>
+  </section>
+  <section class="panel">
+    <span class="label">عدد اللي برا السالفة</span>
+    <div class="seg"><button class="chip" data-out="1" aria-pressed="${S.outsiders==1}">واحد</button><button class="chip" data-out="2" aria-pressed="${S.outsiders==2}" ${canTwo?'':'disabled'}>اثنين (جاسوس مزدوج)</button></div>
+    ${canTwo?'':'<p class="hint">وضع الجاسوس المزدوج يفتح من 6 لاعبين.</p>'}
+    <span class="label">وقت كل سؤال وجواب</span>
+    <div class="seg">${[[10,'10 ثوانٍ'],[15,'15 ثانية'],[30,'30 ثانية'],[0,'بدون وقت']].map(([v,t])=>`<button class="chip" data-tm="${v}" aria-pressed="${S.timer==v}">${t}</button>`).join('')}</div>
+    <span class="label">دورات الأسئلة (كل لاعب يسأل مرة في كل دورة)</span>
+    <div class="seg">${[1,2,3].map(v=>`<button class="chip" data-hr="${v}" aria-pressed="${S.hintRounds==v}">${v}</button>`).join('')}</div>
+    <span class="label">دورة أسئلة مفتوحة في الأخير (السائل يختار مين يسأل)</span>
+    <div class="seg"><button class="chip" data-open="1" aria-pressed="${S.openLast}">نعم</button><button class="chip" data-open="0" aria-pressed="${!S.openLast}">لا</button></div>
+    <span class="label">طريقة التصويت</span>
+    <div class="seg"><button class="chip" data-sv="1" aria-pressed="${S.secretVote}">سري: كل لاعب يصوّت بالجوال</button><button class="chip" data-sv="0" aria-pressed="${!S.secretVote}">جماعي</button></div>
+  </section>
+  <button class="btn" id="go" ${n<3||!S.cats.size?'disabled':''}>ابدأ الجولة</button>
+  ${S.players.some(p=>p.score)?'<button class="btn ghost" id="reset">تصفير النقاط</button>':''}`;
+  app.querySelector('#addForm').onsubmit=e=>{e.preventDefault();const v=app.querySelector('#newName').value.trim();
+    if(v&&!S.players.some(p=>p.name===v)&&S.players.length<16){S.players.push({name:v,score:0});persist();setup();app.querySelector('#newName').focus()}};
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.del,1);persist();setup()});
+  app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const c=b.dataset.cat;S.cats.has(c)?S.cats.delete(c):S.cats.add(c);persist();setup()});
+  app.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{S.outsiders=+b.dataset.out;setup()});
+  app.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.timer=+b.dataset.tm;setup()});
+  app.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{S.hintRounds=+b.dataset.hr;setup()});
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{S.openLast=b.dataset.open==='1';persist();setup()});
+  app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{S.secretVote=b.dataset.sv==='1';persist();setup()});
+  app.querySelector('#go').onclick=startRound;
+  const r=app.querySelector('#reset');if(r)r.onclick=()=>{S.players.forEach(p=>p.score=0);setup()};
+}
+
+/* ---------- Round ---------- */
+function startRound(){
+  const cats=[...S.cats];const cat=cats[rnd(cats.length)];
+  let pool=BANK[cat].filter(w=>!S.used.has(cat+w));
+  if(!pool.length){BANK[cat].forEach(w=>S.used.delete(cat+w));pool=BANK[cat]}
+  const word=pool[rnd(pool.length)];S.used.add(cat+word);
+  const idx=S.players.map((_,i)=>i);
+  const out=shuffle(idx).slice(0,S.outsiders);
+  const order=shuffle(idx);
+  S.R={cat,word,out,order,pairs:makePairs(),reveal:0,shown:false,hint:0,accused:[],guessQueue:[],results:{},votes:[],voter:0,voteOpen:false,pick:[]};
+  reveal();
+}
+
+/* كل لاعب يسأل مرة في كل دورة، والمسؤول يُختار عشوائياً مع توزيع عادل وتجنّب تكرار نفس الثنائي */
+function makePairs(){
+  const n=S.players.length,idx=S.players.map((_,i)=>i),asked=idx.map(()=>0),pairs=[],seen=new Set();
+  let last=null;
+  for(let lap=0;lap<S.hintRounds;lap++){
+    let askers=shuffle(idx);
+    if(last&&askers[0]===last.a&&n>1)askers.push(askers.shift());
+    for(const a of askers){
+      let cands=idx.filter(t=>t!==a&&!(last&&(t===last.t||t===last.a&&a===last.t)));
+      if(!cands.length)cands=idx.filter(t=>t!==a);
+      const fresh=cands.filter(t=>!seen.has(a+'>'+t));if(fresh.length)cands=fresh;
+      const min=Math.min(...cands.map(t=>asked[t]));
+      const pool=cands.filter(t=>asked[t]===min);
+      const t=pool[rnd(pool.length)];
+      asked[t]++;seen.add(a+'>'+t);last={a,t};pairs.push(last);
+    }
+  }
+  if(S.openLast){
+    let askers=shuffle(idx);
+    if(last&&askers[0]===last.a&&n>1)askers.push(askers.shift());
+    askers.forEach(a=>pairs.push({a,t:null,open:true}));
+  }
+  return pairs;
+}
+
+function reveal(){
+  const R=S.R,i=R.reveal,p=S.players[i],isOut=R.out.includes(i);
+  app.innerHTML=`
+  <div class="progress">${S.players.map((_,k)=>`<i class="${k<i?'done':''}"></i>`).join('')}</div>
+  <div class="panel center"><span class="label">سلّم الجوال لـ</span><div class="big-name">${esc(p.name)}</div><p class="hint">الموضوع: ${R.cat}</p></div>
+  ${R.shown?`
+    <div class="card ${isOut?'out':'word'}">
+      ${isOut?`<span class="label">انتبه!</span><div class="w">أنت برا السالفة</div>`
+             :`<span class="label">الكلمة السرية</span><div class="w">${esc(R.word)}</div>`}
+    </div>
+    <button class="btn" id="hide">حفظتها، أخفِ وسلّم الجوال</button>`
+  :`<button class="card" id="show" style="cursor:pointer;color:var(--fg)"><div class="w" style="font-size:1.5rem">اضغط لكشف دورك</div></button>`}`;
+  const s=app.querySelector('#show');if(s)s.onclick=()=>{R.shown=true;reveal()};
+  const h=app.querySelector('#hide');if(h)h.onclick=()=>{R.shown=false;R.reveal++;R.reveal<S.players.length?reveal():hints()};
+}
+
+function hints(){
+  stopTimer();
+  const R=S.R,total=R.pairs.length;
+  if(R.hint>=total)return discuss();
+  const pr=R.pairs[R.hint],asker=S.players[pr.a],target=S.players[pr.t];
+  const lap=Math.floor(R.hint/S.players.length)+1,laps=S.hintRounds+(S.openLast?1:0);
+  const C=2*Math.PI*64;
+  app.innerHTML=`
+  <div class="row" style="justify-content:space-between"><span class="label">${pr.open?'الدورة المفتوحة':'جولة الأسئلة'} ${laps>1?`(${lap}/${laps})`:''}</span></div>
+  <div class="panel center${pr.open?' open-round':''}">
+    <span class="label">يسأل</span><div class="big-name">${esc(asker.name)}</div>
+    <div class="ask-arrow" aria-hidden="true">↓</div>
+    ${pr.open?`<span class="label">يجاوب</span><div class="big-name" style="color:var(--fg)">اختر من تبي</div>`
+             :`<span class="label">يجاوب</span><div class="big-name" style="color:var(--fg)">${esc(target.name)}</div>`}
+  </div>
+  ${S.timer?`<div class="timer" id="tm"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="var(--saffron)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="t" id="tt">${S.timer}</div></div>`:''}
+  <div class="progress">${Array.from({length:total},(_,k)=>`<i class="${k<R.hint?'done':''}"></i>`).join('')}</div>
+  <button class="btn" id="next">${R.hint+1<total?'السؤال التالي':'خلصت الأسئلة'}</button>
+  <button class="btn ghost" id="skip">تخطَّ إلى النقاش والتصويت</button>`;
+  app.querySelector('#next').onclick=()=>{R.hint++;hints()};
+  app.querySelector('#skip').onclick=()=>{R.hint=total;hints()};
+  if(S.timer){
+    let left=S.timer;const tt=app.querySelector('#tt'),arc=app.querySelector('#arc'),tm=app.querySelector('#tm');
+    S.tick=setInterval(()=>{left--;tt.textContent=Math.max(left,0);arc.setAttribute('stroke-dashoffset',C*(1-left/S.timer));
+      if(left<=3){tm.classList.add('low');arc.setAttribute('stroke','var(--sadu)')}
+      if(left<=0){stopTimer();tt.textContent='انتهى';tt.style.fontSize='1.6rem';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000);
+  }
+}
+
+function discuss(){
+  app.innerHTML=`
+  <div class="panel center"><h2>وقت النقاش</h2></div>
+  <button class="btn" id="v">ابدأ التصويت</button>`;
+  app.querySelector('#v').onclick=vote;
+}
+
+function vote(){
+  if(S.secretVote){S.R.votes=[];S.R.voter=0;S.R.voteOpen=false;S.R.pick=[];return secretVote()}
+  groupVote(S.players.map((_,i)=>i));
+}
+
+/* تصويت جماعي: يختارون المتهم مباشرة. lockIn = لاعبين متهمين مسبقاً، pool = المتاح للاختيار */
+function groupVote(pool,lockIn=[],title='التصويت'){
+  const R=S.R,need=S.outsiders-lockIn.length;
+  R.accused=R.accused.filter(i=>pool.includes(i)&&!lockIn.includes(i));
+  app.innerHTML=`
+  <div class="panel center"><h2>${title}</h2>${lockIn.length?`<p class="hint">متهم: ${lockIn.map(i=>esc(S.players[i].name)).join(' و ')}</p>`:''}</div>
+  <div class="grid">${pool.map(i=>`<button class="pick" data-p="${i}" aria-pressed="${R.accused.includes(i)}">${esc(S.players[i].name)}</button>`).join('')}</div>
+  <button class="btn red" id="ok" ${R.accused.length!==need?'disabled':''}>اكشف الحقيقة</button>`;
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p,k=R.accused.indexOf(i);
+    if(k>=0)R.accused.splice(k,1);else{if(R.accused.length>=need)R.accused.shift();R.accused.push(i)}groupVote(pool,lockIn,title)});
+  app.querySelector('#ok').onclick=()=>finishVote([...lockIn,...R.accused]);
+}
+
+function finishVote(accused){
+  const R=S.R;R.accused=accused;
+  R.out.forEach(o=>{R.results[o]=accused.includes(o)?'caught':'escaped'});
+  R.guessQueue=R.out.filter(o=>R.results[o]==='caught');
+  nextGuess();
+}
+
+/* تصويت سري: الجوال يدور، كل لاعب يختار بدون ما أحد يشوف */
+function secretVote(){
+  const R=S.R,need=S.outsiders;
+  if(R.voter>=S.players.length)return tally();
+  const me=R.voter,p=S.players[me];
+  app.innerHTML=`
+  <div class="progress">${S.players.map((_,k)=>`<i class="${k<me?'done':''}"></i>`).join('')}</div>
+  <div class="panel center"><span class="label">التصويت السري، سلّم الجوال لـ</span><div class="big-name">${esc(p.name)}</div></div>
+  ${R.voteOpen?`
+    <div class="grid">${S.players.map((q,i)=>i===me?'':`<button class="pick" data-p="${i}" aria-pressed="${R.pick.includes(i)}">${esc(q.name)}</button>`).join('')}</div>
+    <button class="btn red" id="cast" ${R.pick.length!==need?'disabled':''}>ثبّت صوتي</button>`
+  :`<button class="card" id="openv" style="cursor:pointer;color:var(--fg)"><div class="w" style="font-size:1.5rem">اضغط للتصويت</div></button>`}`;
+  const o=app.querySelector('#openv');if(o)o.onclick=()=>{R.voteOpen=true;R.pick=[];secretVote()};
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p,k=R.pick.indexOf(i);
+    if(k>=0)R.pick.splice(k,1);else{if(R.pick.length>=need)R.pick.shift();R.pick.push(i)}secretVote()});
+  const c=app.querySelector('#cast');if(c)c.onclick=()=>{R.votes.push({from:me,to:R.pick.slice()});R.voter++;R.voteOpen=false;R.pick=[];secretVote()};
+}
+
+function tally(stage=0){
+  const R=S.R,need=S.outsiders,cnt=S.players.map(()=>0);
+  R.votes.forEach(v=>v.to.forEach(t=>cnt[t]++));
+  const order=S.players.map((_,i)=>i).sort((a,b)=>cnt[b]-cnt[a]);
+  const max=Math.max(1,...cnt);
+  if(!stage){
+    app.innerHTML=`<div class="panel center"><h2>خلص التصويت</h2><p class="hint">${R.votes.length} أصوات</p></div>
+    <button class="btn" id="show">اكشف النتيجة</button>`;
+    app.querySelector('#show').onclick=()=>tally(1);return;
+  }
+  const cut=cnt[order[need-1]];
+  const sure=order.filter(i=>cnt[i]>cut),tied=order.filter(i=>cnt[i]===cut);
+  const clear=sure.length+tied.length===need;
+  app.innerHTML=`
+  <div class="panel center"><h2>نتيجة التصويت</h2></div>
+  <div class="panel"><div class="bars">${order.map(i=>`<div class="bar-row${cnt[i]&&(sure.includes(i)||(clear&&tied.includes(i)))?' top':''}">
+    <span class="bn">${esc(S.players[i].name)}</span><span class="bt"><i style="width:${cnt[i]/max*100}%"></i></span><b>${cnt[i]}</b></div>`).join('')}</div>
+    <button class="btn ghost" id="who" style="margin-top:4px">مين صوّت لمين؟</button>
+    <div id="whoList" class="who" hidden>${R.votes.map(v=>`<div><span>${esc(S.players[v.from].name)}</span><span>${v.to.map(t=>esc(S.players[t].name)).join(' و ')}</span></div>`).join('')}</div>
+  </div>
+  ${clear?`<button class="btn red" id="ok">اكشف الحقيقة</button>`:`<div class="penalty"><span class="label">تعادل</span><p>اختاروا بينهم جماعياً</p></div><button class="btn" id="tie">حسم التعادل</button>`}`;
+  app.querySelector('#who').onclick=()=>{const w=app.querySelector('#whoList');w.hidden=!w.hidden};
+  const ok=app.querySelector('#ok');if(ok)ok.onclick=()=>finishVote([...sure,...tied]);
+  const t=app.querySelector('#tie');if(t)t.onclick=()=>{R.accused=[];groupVote(tied,sure,'حسم التعادل')};
+}
+
+function nextGuess(){
+  const R=S.R;
+  if(!R.guessQueue.length)return result();
+  const o=R.guessQueue[0],p=S.players[o];
+  const opts=shuffle([R.word,...shuffle(BANK[R.cat].filter(w=>w!==R.word)).slice(0,7)]);
+  app.innerHTML=`
+  <div class="panel center"><span class="label">انكشفت!</span><div class="big-name" style="color:var(--sadu)">${esc(p.name)}</div>
+  <p class="hint">خمّن الكلمة السرية</p></div>
+  <div class="grid">${opts.map(w=>`<button class="pick" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+    R.results[o]=b.dataset.w===R.word?'guessed':'lost';R.guessQueue.shift();nextGuess()});
+}
+
+function result(){
+  const R=S.R,delta=S.players.map(()=>0);
+  const lines=[];let losers=[];
+  R.out.forEach(o=>{
+    const n=esc(S.players[o].name),r=R.results[o];
+    if(r==='escaped'){delta[o]+=2;lines.push(`<p class="bad">${n} نجا ولا أحد كشفه (+2)</p>`);losers.push(...R.accused.filter(a=>!R.out.includes(a)))}
+    else if(r==='guessed'){delta[o]+=1;lines.push(`<p class="bad">${n} انكشف لكنه خمّن الكلمة صح وقلب الطاولة (+1)</p>`)}
+    else{S.players.forEach((_,i)=>{if(!R.out.includes(i))delta[i]+=1});lines.push(`<p class="ok">${n} انكشف وخمّن غلط. نقطة لكل اللي داخل السالفة</p>`);losers.push(o)}
+  });
+  S.players.forEach((p,i)=>p.score+=delta[i]);
+  losers=[...new Set(losers)];
+  let pen=nextPenalty();
+  const sorted=S.players.map((p,i)=>({...p,d:delta[i]})).sort((a,b)=>b.score-a.score);
+  app.innerHTML=`
+  <div class="panel center"><span class="label">الكلمة السرية كانت</span><div class="big-name">${esc(R.word)}</div>
+  <p class="hint">اللي برا السالفة: ${R.out.map(o=>esc(S.players[o].name)).join(' و ')}</p></div>
+  <div class="panel">${lines.join('')}</div>
+  ${losers.length?`<div class="penalty"><span class="label">العقوبة على ${losers.map(i=>esc(S.players[i].name)).join(' و ')}</span><p id="penText" class="pen-text">${esc(pen)}</p>
+    <div class="row"><button class="chip" id="penNext">غيّر العقوبة</button><button class="chip" id="penOwn">عقوبة من عندكم</button></div>
+    <form class="row" id="penForm" hidden><input type="text" id="penInput" placeholder="اكتبوا العقوبة" maxlength="80" autocomplete="off"><button class="chip" type="submit">اعتمد</button></form>
+  </div>`:''}
+  <div class="panel"><span class="label">النقاط</span><div class="score">${sorted.map(p=>`<div><span>${esc(p.name)}${p.d?`<span class="delta">+${p.d}</span>`:''}</span><b>${p.score}</b></div>`).join('')}</div></div>
+  <button class="btn" id="again">استمرار اللعب</button>
+  <button class="btn red" id="restart">إعادة اللعبة من البداية</button>
+  <button class="btn ghost" id="set">الإعدادات واللاعبين</button>`;
+  app.querySelector('#again').onclick=startRound;
+  const rs=app.querySelector('#restart');
+  rs.onclick=()=>{
+    if(!rs.dataset.sure){rs.dataset.sure='1';rs.textContent='متأكد؟ النقاط بتتصفّر. اضغط مرة ثانية';return}
+    S.players.forEach(p=>p.score=0);S.used.clear();startRound();
+  };
+  app.querySelector('#set').onclick=setup;
+  const pt=app.querySelector('#penText');
+  if(pt){
+    app.querySelector('#penNext').onclick=()=>{pen=nextPenalty(pen);pt.textContent=pen;pt.classList.remove('flip');void pt.offsetWidth;pt.classList.add('flip')};
+    const f=app.querySelector('#penForm');
+    app.querySelector('#penOwn').onclick=()=>{f.hidden=!f.hidden;if(!f.hidden)app.querySelector('#penInput').focus()};
+    f.onsubmit=e=>{e.preventDefault();const v=app.querySelector('#penInput').value.trim();if(v){pen=v;pt.textContent=v;f.hidden=true}};
+  }
+}
+
+setup();
+</script>
+
+</body></html>

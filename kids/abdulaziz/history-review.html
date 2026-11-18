@@ -1,0 +1,805 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>تحليق عبدالعزيز في التاريخ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Layout: one centered play column, like a goalmouth — scoreboard on top, question on the "pitch", big action buttons at the bottom. */
+:root{
+  --ink:#13263D; --ink-soft:#4C6079;
+  --teal:#2477C9; --teal-deep:#1A4F8B; --teal-wash:#E3EEFA;
+  --grass:#2F8F4E; --grass-wash:#E3F4E8;
+  --glove:#F2A22C; --glove-deep:#C97A0B; --glove-wash:#FFF2DC;
+  --coral:#D9503B; --coral-wash:#FCE7E3;
+  --paper:#F2F6FB; --card:#FFFFFF; --line:#D3DFEC;
+  --f-display:"Baloo Bhaijaan 2","Noto Naskh Arabic",system-ui,sans-serif;
+  --f-body:"Noto Naskh Arabic","Geeza Pro","Arial",serif;
+  --f-ayah:"Amiri","Noto Naskh Arabic",serif;
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#E7EEF8; --ink-soft:#A8B8CC; --teal:#5AA8F0; --teal-deep:#9CCBF7; --teal-wash:#14294A;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0D1726; --card:#15233A; --line:#253A57; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#E7EEF8; --ink-soft:#A8B8CC; --teal:#5AA8F0; --teal-deep:#9CCBF7; --teal-wash:#14294A;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0D1726; --card:#15233A; --line:#253A57; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+#app{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 120px}
+h1,h2,h3,.disp{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--glove);outline-offset:2px}
+.ayah{font-family:var(--f-ayah);color:var(--grass);font-size:1.12em;line-height:1.9}
+.muted{color:var(--ink-soft)}
+
+/* ── Home ── */
+.hero{background:var(--teal-deep);color:#fff;border-radius:26px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;border:3px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.05)}
+.hero .eyebrow{font-family:var(--f-display);font-size:15px;opacity:.85;letter-spacing:.02em}
+.hero h1{font-size:clamp(30px,6vw,42px);margin-top:2px}
+.hero .sub{opacity:.9;font-size:16px;margin-top:4px}
+.rank{display:flex;align-items:center;gap:14px;margin-top:16px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;position:relative;z-index:1}
+.rank svg{flex:none}
+.rank .meta{flex:1;min-width:0}
+.rank .t{font-family:var(--f-display);font-size:20px;font-weight:800}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--glove);border-radius:99px;transition:width .6s}
+.rank .pts{font-family:var(--f-display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.rank .pts small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 10px}
+.section-h h2{font-size:22px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:right;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .12s,border-color .12s}
+.mode:active{transform:scale(.98)}
+.mode:hover{border-color:var(--teal)}
+.mode .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.mode h3{font-size:21px}
+.mode p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.mode .tag{margin-top:auto;font-family:var(--f-display);font-size:14px;font-weight:700}
+.m-train .ic{background:var(--teal-wash);color:var(--teal-deep)} .m-train .tag{color:var(--teal-deep)}
+.m-mock .ic{background:var(--glove-wash);color:var(--glove-deep)} .m-mock .tag{color:var(--glove-deep)}
+.m-hard .ic{background:var(--coral-wash);color:var(--coral)} .m-hard .tag{color:var(--coral)}
+.m-review .ic{background:var(--grass-wash);color:var(--grass)} .m-review .tag{color:var(--grass)}
+.mode[disabled]{opacity:.55;cursor:default}
+.lessons{display:flex;flex-direction:column;gap:8px}
+.lesson-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:right;width:100%}
+.lesson-row .num{width:34px;height:34px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-family:var(--f-display);font-weight:800;display:grid;place-items:center}
+.lesson-row .nm{font-weight:700;font-size:17px;line-height:1.4}
+.lesson-row .pg{font-size:13px;color:var(--ink-soft)}
+.lesson-row .mini{width:70px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.lesson-row .mini i{display:block;height:100%;background:var(--grass)}
+.lesson-row .st{font-family:var(--f-display);font-size:14px;font-weight:700;text-align:center;min-width:70px}
+.mastery{background:var(--card);border:2px solid var(--glove);border-radius:22px;padding:16px 18px;margin-top:16px}
+.mastery .mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mastery .mt{font-family:var(--f-display);font-size:22px;font-weight:800}
+.mastery .ms{font-size:15px;color:var(--ink-soft)}
+.mastery .mp{font-family:var(--f-display);font-size:34px;font-weight:800;color:var(--glove-deep);line-height:1}
+.mastery .mbar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.mastery .mbar i{display:block;height:100%;background:var(--glove);border-radius:99px}
+.mastery .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-family:var(--f-display);font-weight:700}
+.mastery .mrow .big{flex:0 1 auto;min-height:52px;font-size:19px;padding:10px 18px}
+.qimg{margin-top:14px;display:flex;justify-content:center}
+.selfcheck{margin-top:14px;border:2px dashed var(--teal);border-radius:18px;padding:14px 16px;background:var(--teal-wash)}
+.selfcheck h4{font-family:var(--f-display);margin:0 0 6px;font-size:18px}
+.unit-label{font-family:var(--f-display);font-size:14px;color:var(--ink-soft);margin:10px 4px 0}
+.foot{margin-top:24px;font-size:13px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.linkbtn{color:var(--teal-deep);text-decoration:underline;font-size:13px}
+
+/* ── Quiz ── */
+.topbar{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);padding-block:8px;z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.iconbtn{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.progress{flex:1;min-width:0}
+.progress .lbl{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:15px;font-weight:700}
+.progress .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.progress .track i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+.score-pill{font-family:var(--f-display);font-weight:800;background:var(--glove-wash);color:var(--glove-deep);border-radius:99px;padding:6px 12px;font-variant-numeric:tabular-nums;flex:none;font-size:17px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:10px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-family:var(--f-display);font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--teal-wash);color:var(--teal-deep)}
+.chip.lv1{background:var(--grass-wash);color:var(--grass)} .chip.lv2{background:var(--glove-wash);color:var(--glove-deep)} .chip.lv3{background:var(--coral-wash);color:var(--coral)}
+.qtext{font-size:clamp(21px,3.6vw,26px);font-weight:700;line-height:1.75}
+.qtype{font-family:var(--f-display);font-size:15px;color:var(--ink-soft);margin-bottom:2px}
+.slot{display:inline-block;min-width:90px;border-bottom:3px dashed var(--teal);padding:0 8px;color:var(--teal-deep);text-align:center}
+.slot.filled{border-bottom-style:solid;background:var(--teal-wash);border-radius:8px 8px 0 0}
+.speak{margin-inline-start:6px;vertical-align:middle;width:38px;height:38px;border-radius:12px;background:var(--teal-wash);color:var(--teal-deep);display:inline-grid;place-items:center}
+.answers{display:grid;gap:10px;margin-top:16px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:right;font-size:20px;line-height:1.6;display:flex;gap:12px;align-items:center;min-height:62px;transition:border-color .12s,background .12s}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-size:15px;font-weight:700;color:var(--ink-soft)}
+.opt .tx{min-width:0}
+.opt.sel{border-color:var(--teal);background:var(--teal-wash)}
+.opt.sel .k{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.right{border-color:var(--grass);background:var(--grass-wash)}
+.opt.right .k{background:var(--grass);border-color:var(--grass);color:#fff}
+.opt.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.opt.wrong .k{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt[disabled]{cursor:default}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tfbtn{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:16px;font-family:var(--f-display);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px}
+.tfbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.tfbtn.right{border-color:var(--grass);background:var(--grass-wash);color:var(--grass)}
+.tfbtn.wrong{border-color:var(--coral);background:var(--coral-wash);color:var(--coral)}
+.step2{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.step2 h4{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+.statement{background:var(--paper);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:22px;font-weight:700}
+.order-built{min-height:70px;border:2px dashed var(--teal);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;background:var(--teal-wash)}
+.order-built:empty::before{content:"اضغط الكلمات بالترتيب الصحيح";color:var(--ink-soft);font-size:16px}
+.order-pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tok{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:21px;font-weight:700;min-height:54px}
+.tok.used{visibility:hidden}
+.order-built .tok{border-color:var(--teal)}
+.sort-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sort-item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr;gap:8px}
+.sort-item .tx{font-size:19px;font-weight:700}
+.sort-item .bins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.binbtn{border:2px solid var(--line);border-radius:12px;padding:8px;font-family:var(--f-display);font-size:16px;font-weight:700;min-height:48px}
+.binbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.sort-item.right{border-color:var(--grass)} .sort-item.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.sort-item .fixnote{font-size:15px;color:var(--coral);font-weight:700}
+.writebox{width:100%;margin-top:16px;font:inherit;font-size:22px;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);color:var(--ink);min-height:110px;resize:vertical;direction:rtl}
+.hint-sm{font-size:14px;color:var(--ink-soft);margin-top:6px}
+.actionbar{position:fixed;inset:auto 0 0 0;background:linear-gradient(to top,var(--paper) 70%,transparent);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6}
+.actionbar .in{max-width:780px;margin:0 auto;display:flex;gap:10px}
+.big{flex:1;border-radius:18px;padding:14px 20px;font-family:var(--f-display);font-size:23px;font-weight:800;min-height:64px;background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-deep);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--teal-deep)}
+.big[disabled]{background:var(--line);color:var(--ink-soft);box-shadow:none;cursor:default}
+.big.glove{background:var(--glove);color:#3B2600;box-shadow:0 5px 0 var(--glove-deep)}
+.big.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.feedback{margin-top:14px;border-radius:20px;padding:16px 18px;border:2px solid}
+.feedback.ok{background:var(--grass-wash);border-color:var(--grass)}
+.feedback.no{background:var(--coral-wash);border-color:var(--coral)}
+.feedback .head{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:24px;font-weight:800}
+.feedback.ok .head{color:var(--grass)} .feedback.no .head{color:var(--coral)}
+.feedback .plus{margin-inline-start:auto;font-size:18px;color:var(--glove-deep)}
+.feedback .ans{margin-top:8px;font-size:19px}
+.feedback .ans b{font-weight:700}
+.feedback .why{margin-top:6px;font-size:18px}
+.feedback .src{margin-top:10px;font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.review-box{margin-top:10px;background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px}
+.review-box h5{font-family:var(--f-display);font-size:15px;margin:0 0 4px;color:var(--teal-deep)}
+.review-box ul{margin:0;padding-inline-start:20px}
+.override{margin-top:8px}
+.mock-note{margin-top:12px;font-family:var(--f-display);font-size:15px;color:var(--ink-soft);text-align:center}
+
+/* ── Report ── */
+.scoreboard{background:var(--ink);color:var(--paper);border-radius:26px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.scoreboard .big-num{font-family:var(--f-display);font-size:clamp(56px,13vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.scoreboard .pct{font-family:var(--f-display);font-size:22px;color:var(--glove)}
+.scoreboard .cap{font-family:var(--f-display);font-size:18px;opacity:.85}
+.scoreboard .msg{font-family:var(--f-display);font-size:22px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-soft)}
+.stat.g b{color:var(--grass)} .stat.c b{color:var(--coral)} .stat.y b{color:var(--glove-deep)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.lrow:last-child{border-bottom:0}
+.lrow .bar2{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.lrow .bar2 i{display:block;height:100%;border-radius:99px}
+.lrow .p{font-family:var(--f-display);font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag-ok{background:var(--grass-wash);color:var(--grass);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.tag-no{background:var(--coral-wash);color:var(--coral);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.wrong-item{border-top:1px solid var(--line);padding:12px 0}
+.wrong-item:first-of-type{border-top:0}
+.wrong-item .q{font-weight:700;font-size:17px}
+.wrong-item .yours{color:var(--coral);font-size:16px}
+.wrong-item .right{color:var(--grass);font-size:16px;font-weight:700}
+.wrong-item .why{font-size:15px;color:var(--ink-soft)}
+.reco{background:var(--glove-wash);border:2px solid var(--glove);border-radius:20px;padding:16px;margin-top:14px}
+.reco h3{font-size:20px;color:var(--glove-deep)}
+.reco ol{margin:6px 0 0;padding-inline-start:22px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btnrow .big{min-width:200px}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pick .lesson-row{cursor:pointer}
+.empty{text-align:center;padding:30px 10px}
+.empty h2{font-size:24px;margin:10px 0}
+.burst{position:absolute;inset:0;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall 1.6s ease-out forwards}
+@keyframes fall{from{transform:translateY(-20px) rotate(0);opacity:1}to{transform:translateY(240px) rotate(540deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:0}
+  .lrow{grid-template-columns:minmax(0,1fr) 70px 46px}
+  .opt{font-size:18px}
+  .stats{gap:6px}
+}
+</style>
+
+<div id="app" dir="rtl" lang="ar"></div>
+
+<script>
+// بنك أسئلة عبدالعزيز — الدراسات الاجتماعية، الصف الرابع (الوحدة الثانية) — ص 40 إلى ص 46 فقط.
+// كل سؤال وإجابته من نص الكتاب أو أنشطته في هذه الصفحات. الخيار الصحيح أولاً (يُخلط عند العرض).
+const LESSONS = {
+  1: { n: 'مفهوم التاريخ', bl: 'الدرس الخامس', unit: 'الوحدة الثانية', pg: '40–42',
+       facts: ['التاريخ: هو دراسة أحداث الماضي وتفسيرها لتوضيح أثرها في الحاضر والمستقبل.', 'دراسة التاريخ تشمل: معرفة الأحداث، والمشاركين فيها، وزمن حدوثها، وأسباب تلك الأحداث ونتائجها.', 'تفيدني دراسة التاريخ في: معرفة تاريخ وطني وفهم تطوره وفق الزمن، ومعرفة تاريخ العالم.', 'أسئلة التاريخ: ماذا حدث؟ متى حدث؟ من شارك في الحدث؟ كيف حدث؟ ما نتائج الحدث؟ لماذا حدث؟', 'المؤرخ: هو الشخص الذي يدرس الماضي ويكتب عنه. يدرس الأحداث مستعيناً بالأدلة التي في المصادر، ويبحث عن الأدلة لإثبات أن شيئاً قد حدث. ويشبه عمله في بحثه عن الدليل التاريخي عمل رجل الأمن.', 'نشاط 1: نجح الملك عبدالعزيز في استرداد الرياض ومعه رجاله عام 1319هـ الموافق 1902م؛ ليبدأ تأسيس المملكة العربية السعودية.'] },
+  2: { n: 'المصادر', bl: 'الدرس السادس', unit: 'الوحدة الثانية', pg: '43–46',
+       facts: ['المصادر: هي المواد التي يستعين بها المؤرخ للحصول على الأدلة، وهي نوعان: أولية وثانوية.', 'المصادر الأولية: الآثار (وتشمل الشواهد والمعالم القديمة)، والقصص التي يرويها ويكتبها الناس الذين رأوا الحدث أو وقع لهم، والكتب التي أُلّفت وقت الحدث أو قريباً منه، والصور الفوتوغرافية والرسائل والوثائق.', 'المصادر الثانوية: القصص التي يرويها أو يكتبها الناس الذين لم يكونوا موجودين وقت الحدث، والكتب التي أُلّفت في الوقت الحاضر عن أحداث قديمة.', 'الكتابة التاريخية قديماً: كان الناس يكتبون ويرسمون أحداثهم على الجلد والخشب والحجر والورق، وتعد هذه الكتابات والنقوش شواهد حضارية مهمة تدل على عراقة التاريخ، وكثير منها اليوم في المملكة، وينبغي أن نحافظ عليها.', 'الإشاعة: هي نقل الكلام دون التثبت من صحته، وهي ضارة على المجتمع. الإشاعة = الخبر المزوّر، المرسل = مصدر الإشاعة ومروّجها، المتلقي = متلقي الخبر. موقفي: أتجاهلها وأتجنب نشرها، وأستفسر عن صحتها ممن أثق بهم كوالدي ووالدتي.'] }
+};
+
+const BANK = [
+  // ═════════ الدرس الخامس: مفهوم التاريخ (ص 40–42) ═════════
+  { id: 'H-01', l: 1, p: '40', lv: 1, t: 'mcq', q: 'ما التاريخ؟', o: ['دراسة أحداث الماضي وتفسيرها لتوضيح أثرها في الحاضر والمستقبل', 'دراسة أحداث المستقبل وتوقّعها لتوضيح أثرها في الحاضر والماضي', 'حفظ أسماء الملوك والقادة وأماكن المعارك في الماضي البعيد', 'المواد التي يستعين بها المؤرخ للحصول على الأدلة والوثائق'], ex: 'ص 40: التاريخ «هو دراسة أحداث الماضي وتفسيرها لتوضيح أثرها في الحاضر والمستقبل».' },
+  { id: 'H-02', l: 1, p: '40', lv: 1, t: 'fill', q: 'التاريخ هو دراسة أحداث ____ وتفسيرها لتوضيح أثرها في الحاضر والمستقبل.', o: ['الماضي', 'الحاضر', 'المستقبل', 'العالم'], ex: 'ص 40.' },
+  { id: 'H-03', l: 1, p: '40', lv: 2, t: 'fill', q: 'التاريخ هو دراسة أحداث الماضي وتفسيرها لتوضيح أثرها في ____.', o: ['الحاضر والمستقبل', 'الماضي فقط', 'المستقبل فقط', 'الماضي والحاضر فقط'], ex: 'ص 40: «لتوضيح أثرها في الحاضر والمستقبل».' },
+  { id: 'H-04', l: 1, p: '40', lv: 2, t: 'sort', q: 'صنّف: هل ذكر الكتاب هذا ضمن ما تشمله دراسة التاريخ؟', bins: ['ذكره الكتاب', 'لم يذكره الكتاب'],
+    items: [['معرفة الأحداث', 0], ['المشاركون في الأحداث', 0], ['زمن حدوث الأحداث', 0], ['أسباب الأحداث ونتائجها', 0], ['حفظ الأحداث دون فهمها', 1], ['توقع أحداث المستقبل', 1]], ex: 'ص 40: «فدراسة التاريخ تشمل معرفة الأحداث، والمشاركين فيها، وزمن حدوثها، وأسباب تلك الأحداث ونتائجها».' },
+  { id: 'H-05', l: 1, p: '40', lv: 2, t: 'mcq', q: 'بماذا تفيدني دراسة التاريخ كما ذكر الكتاب؟', o: ['معرفة تاريخ وطني وفهم تطوره، ومعرفة تاريخ العالم', 'حفظ أسماء المدن والقرى في وطني دون غيرها', 'معرفة أحداث المستقبل قبل أن تقع في وطني', 'معرفة تاريخ العالم فقط دون معرفة تاريخ وطني وتطوره'], ex: 'ص 40: «وتفيدني دراسة التاريخ في معرفة تاريخ وطني وفهم تطوره وفق الزمن، ومعرفة تاريخ العالم».' },
+  { id: 'H-06', l: 1, p: '40', lv: 1, t: 'sort', q: 'صنّف: هل هذا من «أسئلة التاريخ» التي ذكرها الكتاب؟', bins: ['من أسئلة التاريخ', 'ليس منها في الكتاب'],
+    items: [['ماذا حدث؟', 0], ['متى حدث؟', 0], ['من شارك في الحدث؟', 0], ['كيف حدث؟', 0], ['لماذا حدث؟', 0], ['ما نتائج الحدث؟', 0], ['ماذا سيحدث غداً؟', 1], ['كم سعر الحدث؟', 1]], ex: 'ص 40: أسئلة التاريخ هي: ماذا حدث؟ متى حدث؟ من شارك في الحدث؟ كيف حدث؟ ما نتائج الحدث؟ لماذا حدث؟' },
+  { id: 'H-07', l: 1, p: '40', lv: 2, t: 'mcq', q: 'كم عدد أسئلة التاريخ التي ذكرها الكتاب؟', o: ['ستة', 'أربعة', 'خمسة', 'ثلاثة'], ex: 'ص 40: ماذا، متى، من شارك، كيف، ما نتائج، لماذا = ستة أسئلة.' },
+  { id: 'H-08', l: 1, p: '41', lv: 1, t: 'mcq', q: 'في نشاط ص 41: «ماذا حدث؟»', o: ['استرداد الرياض', 'توحيد البلاد', 'تأسيس مدينة جديدة', 'بناء المدرسة'], ex: 'ص 41: «أ- ماذا حدث؟ استرداد الرياض».' },
+  { id: 'H-09', l: 1, p: '41', lv: 2, t: 'mcq', q: 'متى استرد الملك عبدالعزيز الرياض كما في النشاط؟', o: ['عام 1319هـ، الموافق 1902م', 'عام 1410هـ، الموافق 1902م', 'عام 1319هـ، الموافق 1990م', 'عام 1441هـ، الموافق 2019م'], ex: 'ص 41: «نجح الملك عبدالعزيز في استرداد الرياض ومعه رجاله عام 1319هـ، الموافق 1902م».' },
+  { id: 'H-10', l: 1, p: '41', lv: 2, t: 'mcq', q: 'من شارك في حدث استرداد الرياض كما في النشاط؟', o: ['الملك عبدالعزيز ومعه رجاله', 'الملك عبدالعزيز وحده دون رجاله', 'رجال الأمن ومدير المدرسة', 'المؤرخون وكُتّاب التاريخ'], ex: 'ص 41: «نجح الملك عبدالعزيز في استرداد الرياض ومعه رجاله».' },
+  { id: 'H-11', l: 1, p: '41', lv: 3, t: 'mcq', q: 'ماذا بدأ بعد نجاح الملك عبدالعزيز في استرداد الرياض كما ذكر النشاط؟', o: ['تأسيس المملكة العربية السعودية', 'كتابة النقوش على الحجر', 'بناء أول مدرسة في مدينة الرياض', 'رحلة إلى منطقة حائل'], ex: 'ص 41: «...عام 1319هـ، الموافق 1902م؛ ليبدأ تأسيس المملكة العربية السعودية».' },
+  { id: 'H-12', l: 1, p: '41', lv: 3, t: 'sort', q: 'طابق كل سؤال تاريخي بإجابته من نشاط استرداد الرياض:', bins: ['متى حدث؟', 'من شارك في الحدث؟'],
+    items: [['عام 1319هـ', 0], ['1902م', 0], ['الملك عبدالعزيز', 1], ['رجال الملك عبدالعزيز', 1]], ex: 'ص 41: نجح الملك عبدالعزيز في استرداد الرياض ومعه رجاله عام 1319هـ، الموافق 1902م.' },
+  { id: 'H-13', l: 1, p: '41', lv: 1, t: 'mcq', q: 'من المؤرخ؟', o: ['الشخص الذي يدرس الماضي ويكتب عنه', 'الشخص الذي يحرس الأماكن ويحميها', 'الشخص الذي ينقل الكلام دون التثبت', 'الشخص الذي يرسم على الجلد والخشب'], ex: 'ص 41: المؤرخ «هو الشخص الذي يدرس الماضي، ويكتب عنه».' },
+  { id: 'H-14', l: 1, p: '41', lv: 2, t: 'mcq', q: 'بماذا يستعين المؤرخ عندما يدرس الأحداث؟', o: ['بالأدلة التي في المصادر', 'بخياله وتوقعاته الشخصية', 'بالإشاعات التي يسمعها', 'بآراء أصدقائه فقط'], ex: 'ص 41: «يدرس المؤرخ الأحداث مستعيناً بالأدلة التي في المصادر».' },
+  { id: 'H-15', l: 1, p: '41, 42', lv: 2, t: 'mcq', q: 'لماذا يحتاج المؤرخ إلى أدلة؟', o: ['لإثبات أن شيئاً قد حدث', 'لكي ينشر الأخبار بسرعة', 'لكي يتوقع أحداث المستقبل', 'لكي يرسم على الحجر'], ex: 'ص 41: «الأدلة يبحث عنها المؤرخ؛ لإثبات أن شيئاً قد حدث» (نشاط 2 ص 42).' },
+  { id: 'H-16', l: 1, p: '42', lv: 1, t: 'mcq', q: 'يشبه عمل المؤرخ في بحثه عن الدليل التاريخي عمل:', o: ['رجل الأمن', 'المهندس المعماري', 'الطبيب', 'التاجر'], ex: 'ص 42: «يشبه عملُ المؤرخ في بحثه عن الدليل التاريخي عملَ رجل الأمن».' },
+  { id: 'H-17', l: 1, p: '42', lv: 2, t: 'sort', q: 'من صورة ص 42: ماذا يفحص كل واحد منهما؟', bins: ['المؤرخ', 'رجل الأمن'],
+    items: [['آثار نقوش صخرية', 0], ['آثار الحدث', 1]], ex: 'ص 42: في الصورة يفحص المؤرخ «آثار نقوش صخرية»، ويفحص رجل الأمن «آثار الحدث».' },
+  { id: 'H-18', l: 1, p: '42', lv: 3, t: 'mcq', q: 'ما وجه الشبه بين عمل المؤرخ وعمل رجل الأمن كما في الكتاب؟', o: ['كلاهما يبحث عن الدليل', 'كلاهما يكتب عن الماضي', 'كلاهما يرسم على الحجر', 'كلاهما ينشر الأخبار'], ex: 'ص 42: «يشبه عمل المؤرخ في بحثه عن الدليل التاريخي عمل رجل الأمن».' },
+  { id: 'H-19', l: 1, p: '40', lv: 2, t: 'tf', s: 'التاريخ هو دراسة أحداث الحاضر فقط.', v: false,
+    fix: ['التاريخ دراسة أحداث الماضي وتفسيرها.', 'التاريخ هو دراسة أحداث المستقبل وتوقعها فقط.', 'التاريخ هو حفظ الأحداث دون تفسيرها.'], ex: 'ص 40.' },
+  { id: 'H-20', l: 1, p: '41', lv: 2, t: 'tf', s: 'المؤرخ يبحث عن الأدلة لإثبات أن شيئاً قد حدث.', v: true,
+    fix: ['المؤرخ لا يحتاج إلى أدلة في عمله.', 'المؤرخ يبحث عن الأدلة لنشر الإشاعات.', 'المؤرخ يبحث عن الأدلة لتوقع المستقبل.'], ex: 'ص 41.' },
+  { id: 'H-21', l: 1, p: '40', lv: 2, t: 'write', q: 'عرّف التاريخ.', model: 'دراسة أحداث الماضي وتفسيرها لتوضيح أثرها في الحاضر والمستقبل.', rub: 'يذكر أنه دراسة أحداث الماضي (وتفسيرها)، ويُستحسن ذكر أثرها في الحاضر والمستقبل.', keys: [['الماضي'], ['دراس', 'يدرس', 'ندرس']], ex: 'ص 40.' },
+  { id: 'H-22', l: 1, p: '41', lv: 2, t: 'write', q: 'من المؤرخ؟', model: 'هو الشخص الذي يدرس الماضي ويكتب عنه.', rub: 'يذكر أنه الشخص الذي يدرس الماضي ويكتب عنه.', keys: [['الماضي'], ['يدرس', 'دراس', 'يكتب']], ex: 'ص 41.' },
+  { id: 'H-23', l: 1, p: '40', lv: 3, t: 'write', q: 'اذكر ثلاثة من أسئلة التاريخ.', model: 'ماذا حدث؟ متى حدث؟ من شارك في الحدث؟ كيف حدث؟ ما نتائج الحدث؟ لماذا حدث؟ (أي ثلاثة)', rub: 'يذكر ثلاثة من الأسئلة الستة.', any: [['ماذا'], ['متى'], ['من شارك', 'شارك'], ['كيف'], ['نتائج', 'نتيجه'], ['لماذا']], need: 3, ex: 'ص 40.' },
+
+  // ═════════ الدرس السادس: المصادر (ص 43–46) ═════════
+  { id: 'S-01', l: 2, p: '43', lv: 1, t: 'mcq', q: 'ما المصادر؟', o: ['المواد التي يستعين بها المؤرخ للحصول على الأدلة', 'الأشخاص الذين ينقلون الكلام دون التثبت منه', 'دراسة أحداث الماضي وتفسيرها وتوضيح أثرها', 'الأسئلة التي يطرحها المؤرخ عن الأحداث القديمة ونتائجها'], ex: 'ص 43: المصادر «هي المواد التي يستعين بها المؤرخ للحصول على الأدلة».' },
+  { id: 'S-02', l: 2, p: '43', lv: 1, t: 'mcq', q: 'كم نوعاً للمصادر كما في الكتاب؟', o: ['نوعان: أولية وثانوية', 'ثلاثة: أولية وثانوية وثالثة', 'نوع واحد فقط', 'أربعة أنواع'], ex: 'ص 43: «وهي نوعان»: مصادر أولية (ص 43) ومصادر ثانوية (ص 44).' },
+  { id: 'S-03', l: 2, p: '43–44', lv: 2, t: 'sort', q: 'صنّف المصادر كما وردت في الكتاب:', bins: ['مصدر أولي', 'مصدر ثانوي'],
+    items: [['الآثار', 0], ['الكتب التي أُلّفت وقت الحدث أو قريباً منه', 0], ['الصور الفوتوغرافية والرسائل والوثائق', 0], ['قصص الناس الذين رأوا الحدث أو وقع لهم', 0], ['قصص الناس الذين لم يكونوا موجودين وقت الحدث', 1], ['الكتب التي أُلّفت في الوقت الحاضر عن أحداث قديمة', 1]], ex: 'ص 43: المصادر الأولية. ص 44: المصادر الثانوية.' },
+  { id: 'S-04', l: 2, p: '43', lv: 2, t: 'mcq', q: 'الآثار من المصادر الأولية، وتشمل:', o: ['الشواهد والمعالم القديمة', 'الكتب المؤلفة حديثاً عن الماضي', 'القصص المنقولة عن الغير', 'الإشاعات والأخبار'], ex: 'ص 43: «الآثار، وتشمل الشواهد والمعالم القديمة».' },
+  { id: 'S-05', l: 2, p: '43', lv: 2, t: 'mcq', q: 'القصص التي يرويها ويكتبها الناس الذين رأوا الحدث أو وقع لهم تُعدّ مصدراً:', o: ['أولياً', 'ثانوياً', 'غير مقبول', 'إشاعة'], ex: 'ص 43: من المصادر الأولية «القصص التي يرويها ويكتبها الناس الذين رأوا الحدث أو وقع لهم».' },
+  { id: 'S-06', l: 2, p: '44', lv: 2, t: 'mcq', q: 'القصص التي يرويها أو يكتبها الناس الذين لم يكونوا موجودين وقت الحدث تُعدّ مصدراً:', o: ['ثانوياً', 'أولياً', 'أثرياً', 'وثائقياً'], ex: 'ص 44: من المصادر الثانوية «القصص التي يرويها أو يكتبها الناس الذين لم يكونوا موجودين وقت الحدث».' },
+  { id: 'S-07', l: 2, p: '43–44', lv: 3, t: 'mcq', q: 'ما الفرق بين الكتب التي تُعدّ مصدراً أولياً والكتب التي تُعدّ مصدراً ثانوياً؟', o: ['الأولية أُلّفت وقت الحدث أو قريباً منه، والثانوية أُلّفت في الوقت الحاضر عن أحداث قديمة', 'الأولية أُلّفت في الوقت الحاضر عن أحداث قديمة، والثانوية أُلّفت وقت الحدث أو قريباً منه', 'الأولية كتبها الملوك، والثانوية كتبها الطلاب في المدارس عن أحداث المدرسة', 'لا فرق بينهما، فكل الكتب مصادر أولية مهما كان وقت تأليفها'], ex: 'ص 43: «الكتب التي أُلّفت وقت الحدث أو قريباً منه» (أولية). ص 44: «الكتب التي أُلّفت في الوقت الحاضر عن أحداث قديمة» (ثانوية).' },
+  { id: 'S-08', l: 2, p: '43–44', lv: 3, t: 'mcq', q: 'ما الذي يفرّق بين القصة التي تُعدّ مصدراً أولياً والقصة التي تُعدّ مصدراً ثانوياً؟', o: ['هل رأى راويها الحدث أو وقع له، أم لم يكن موجوداً وقته', 'هل كُتبت القصة على الورق، أم نُقشت على الحجر في الزمن القديم', 'هل القصة طويلة أم قصيرة', 'هل القصة حزينة أم مضحكة'], ex: 'ص 43: الأولية: قصص الناس الذين رأوا الحدث أو وقع لهم. ص 44: الثانوية: قصص الناس الذين لم يكونوا موجودين وقت الحدث.' },
+  { id: 'S-09', l: 2, p: '43', lv: 1, t: 'tf', s: 'كلها من المصادر الأولية.', v: true,
+    fix: ['كلها من المصادر الثانوية.', 'الصور الفوتوغرافية ليست من المصادر أبداً.', 'الرسائل والوثائق من الإشاعات.'], ex: 'ص 43.' },
+  { id: 'S-10', l: 2, p: '44', lv: 2, t: 'tf', s: 'الكتب التي أُلّفت في الوقت الحاضر عن أحداث قديمة من المصادر الأولية.', v: false,
+    fix: ['هذه الكتب من المصادر الثانوية.', 'هذه الكتب ليست من المصادر أبداً.', 'هذه الكتب من الآثار والمعالم القديمة.'], ex: 'ص 44: من المصادر الثانوية.' },
+  { id: 'S-11', l: 2, p: '45', lv: 2, t: 'mcq', q: 'في نشاط ص 45، رواية أحمد عن تأخره عن المدرسة وصفها الكتاب بأنها:', o: ['رواية من مصدر أولي', 'رواية من مصدر ثانوي', 'إشاعة يجب تجاهلها', 'نقش قديم على الحجر'], ex: 'ص 45: «قال أحمد... رواية من مصدر أولي».' },
+  { id: 'S-12', l: 2, p: '45', lv: 2, t: 'mcq', q: 'في نشاط ص 45، رواية نورة عن قصة أخيها أحمد وصفها الكتاب بأنها:', o: ['رواية من مصدر ثانوي', 'رواية من مصدر أولي', 'وثيقة رسمية للمدرسة', 'أثر من الآثار القديمة'], ex: 'ص 45: «قالت نورة... رواية من مصدر ثانوي».' },
+  { id: 'S-13', l: 2, p: '45', lv: 3, t: 'mcq', q: 'لماذا كانت رواية أحمد من مصدر أولي؟', o: ['لأن الحدث وقع له هو نفسه', 'لأنها كُتبت بعد ثلاثين سنة', 'لأن أخته روتها حسب ما تتذكر', 'لأنها نُقشت على الحجر'], ex: 'رواية أحمد عن نفسه في يوم الحدث (ص 45)، والمصادر الأولية تشمل «القصص التي يرويها ويكتبها الناس الذين رأوا الحدث أو وقع لهم» (ص 43).' },
+  { id: 'S-14', l: 2, p: '45', lv: 3, t: 'mcq', q: 'متى روت نورة قصة أخيها أحمد بحسب النشاط؟', o: ['منذ أكثر من ثلاثين سنة من حدوثها، حسب ما تتذكرها', 'في اليوم نفسه الذي حدثت فيه القصة لأخيها أحمد في المدرسة', 'في اليوم التالي لحدوث القصة مباشرة', 'بعد أسبوع واحد من حدوث القصة'], ex: 'ص 45: «تروي قصة أخيها أحمد التي حدثت منذ أكثر من ثلاثين سنة حسب ما تتذكرها».' },
+  { id: 'S-15', l: 2, p: '45', lv: 3, t: 'sort', q: 'من نشاط ص 45: صنّف كل تفصيل حسب الرواية التي ورد فيها:', bins: ['رواية أحمد (مصدر أولي)', 'رواية نورة (مصدر ثانوي)'],
+    items: [['ذهب إلى المدرسة في الساعة التاسعة صباحاً', 0], ['تأخر بسبب سهره مع والده في المستشفى', 0], ['اقتنع المدير ولم يحسم من درجاته', 0], ['لم يذهب للمدرسة وبقي يذاكر في البيت', 1], ['حُسمت منه خمس درجات من المواظبة', 1]], ex: 'ص 45: نص رواية أحمد ونص رواية نورة.' },
+  { id: 'S-16', l: 2, p: '45', lv: 3, t: 'mcq', q: 'ما سبب تأخر أحمد كما رواه هو بنفسه؟', o: ['سهره ليلة أمس لكونه مع والده في المستشفى', 'بقاؤه في البيت يذاكر دروسه طوال الليل وحده', 'نومه المتأخر بسبب اللعب', 'انتظاره حافلة المدرسة'], ex: 'ص 45: «إنني كنت نائماً بسبب سهري ليلة أمس؛ لكوني مع والدي في المستشفى».' },
+  { id: 'S-17', l: 2, p: '45', lv: 1, t: 'mcq', q: 'على أيّ شيء كان الناس قديماً يكتبون ويرسمون أحداثهم التاريخية؟', o: ['الجلد والخشب والحجر والورق', 'الحديد والزجاج والبلاستيك الملوّن', 'الرمل والماء والملح', 'الشاشات والأجهزة'], ex: 'ص 45: «يكتبون ويرسمون أحداثهم التاريخية على الجلد، والخشب، والحجر، والورق».' },
+  { id: 'S-18', l: 2, p: '45', lv: 2, t: 'mcq', q: 'بماذا وصف الكتاب الكتابات والنقوش القديمة؟', o: ['شواهد حضارية مهمة تدل على عراقة التاريخ', 'رسوم للزينة فقط لا تفيد في معرفة التاريخ', 'إشاعات قديمة لا يمكن التثبت منها', 'كتب أُلّفت في الوقت الحاضر عن الماضي'], ex: 'ص 45: «وتعد هذه الكتابات والنقوش شواهد حضارية مهمة تدل على عراقة التاريخ».' },
+  { id: 'S-19', l: 2, p: '45', lv: 2, t: 'mcq', q: 'ما واجبنا تجاه الكتابات والنقوش القديمة الموجودة في المملكة؟', o: ['أن نحافظ عليها', 'أن نكتب عليها أسماءنا', 'أن نزيلها', 'أن نتجاهلها'], ex: 'ص 45: «وكثيرٌ منها اليوم في وطني المملكة العربية السعودية، وينبغي أن نحافظ عليها».' },
+  { id: 'S-20', l: 2, p: '45', lv: 3, t: 'sort', q: 'طابق النقوش القديمة بمواقعها كما في صور ص 45:', bins: ['جُبّة بمنطقة حائل', 'الحِجر بمحافظة العلا'],
+    items: [['نقوش قديمة في جبة', 0], ['نقوش قديمة في الحجر', 1]], ex: 'ص 45: «نقوش قديمة في جبة بمنطقة حائل»، و«نقوش قديمة في الحجر بمحافظة العلا».' },
+  { id: 'S-21', l: 2, p: '44', lv: 2, t: 'mcq', q: 'في قصة ص 44، لماذا ابتسم الملك عبدالعزيز عندما نظر إلى أصحابه ورجاله؟', o: ['لأنه وجد بينهم من كان بينه وبين أهله خصومة، وصاروا اليوم مثل الأسرة الواحدة', 'لأنه تذكر قصة طريفة حدثت له في رحلة إلى مكة', 'لأنهم أخبروه بخبر سار عن انتصار كبير حققوه في إحدى المعارك أثناء توحيد البلاد', 'لأنهم أحضروا له كتاباً قديماً عن تاريخ البلاد'], ex: 'ص 44: «إن سبب ابتسامتي هو أنني نظرت إليكم فوجدت بينكم من كان بيني وبين أهله خصومة في أثناء توحيد البلاد، واليوم أراكم بمنزلة الأبناء والأشقاء مثل الأسرة الواحدة».' },
+  { id: 'S-22', l: 2, p: '44', lv: 3, t: 'mcq', q: 'في قصة ص 44: متى كانت الخصومة التي ذكرها الملك عبدالعزيز؟', o: ['في أثناء توحيد البلاد', 'بعد استرداد الرياض بسنة', 'في أثناء رحلة الحج', 'قبل ولادته بسنوات'], ex: 'ص 44: «من كان بيني وبين أهله خصومة في أثناء توحيد البلاد».' },
+  { id: 'S-23', l: 2, p: '46', lv: 1, t: 'mcq', q: 'ما الإشاعة؟', o: ['نقل الكلام دون التثبت من صحته', 'نقل الكلام بعد التثبت من صحته', 'دراسة أحداث الماضي وتفسيرها', 'المواد التي يستعين بها المؤرخ'], ex: 'ص 46: الإشاعة «هي نقل الكلام دون التثبت من صحته، وهي ضارة على المجتمع».' },
+  { id: 'S-24', l: 2, p: '46', lv: 1, t: 'fill', q: 'الإشاعة هي نقل الكلام دون التثبت من صحته، وهي ____ على المجتمع.', o: ['ضارة', 'نافعة', 'مفيدة', 'مسلية'], ex: 'ص 46.' },
+  { id: 'S-25', l: 2, p: '46', lv: 2, t: 'sort', q: 'من الشكل في ص 46: طابق كل وصف بما يناسبه.', bins: ['المرسِل', 'المتلقّي'],
+    items: [['مصدر الإشاعة', 0], ['مروّج الإشاعة', 0], ['متلقّي الخبر', 1]], ex: 'ص 46: الإشاعة = الخبر المزوّر، المرسل = مصدر الإشاعة ومروّجها، المتلقي = متلقي الخبر.' },
+  { id: 'S-26', l: 2, p: '46', lv: 2, t: 'mcq', q: 'في الشكل ص 46، الإشاعة هي:', o: ['الخبر المزوّر', 'الخبر الصحيح المؤكد', 'مصدر الخبر', 'متلقي الخبر'], ex: 'ص 46: «الإشاعة: الخبر المزوّر».' },
+  { id: 'S-27', l: 2, p: '46', lv: 2, t: 'order', q: 'رتّب عناصر الإشاعة كما في شكل ص 46 (من البداية إلى النهاية):', words: ['الإشاعة', 'المرسِل', 'المتلقّي'], ex: 'ص 46: الإشاعة ← المرسل ← المتلقي.' },
+  { id: 'S-28', l: 2, p: '46', lv: 2, t: 'sort', q: 'كيف يكون موقفي من الإشاعة كما في الكتاب؟ صنّف:', bins: ['موقف صحيح ذكره الكتاب', 'موقف خاطئ'],
+    items: [['أتجاهلها', 0], ['أتجنب نشرها', 0], ['أستفسر عن صحتها ممن أثق بهم كوالدي ووالدتي', 0], ['أنشرها لأصدقائي بسرعة', 1], ['أصدّقها دون أن أسأل', 1]], ex: 'ص 46: «أتجاهلها وأتجنب نشرها. أستفسر عن صحتها ممن أثق بهم كوالدي ووالدتي».' },
+  { id: 'S-29', l: 2, p: '46', lv: 3, t: 'mcq', q: 'وصلتك رسالة فيها خبر لا تعرف هل هو صحيح. بحسب الكتاب، ماذا تفعل؟', o: ['أتجنب نشرها وأستفسر عن صحتها من والدي', 'أرسلها لأصدقائي حتى يعرفوا الخبر قبل غيرهم', 'أصدّقها لأنها وصلت من شخص أعرفه', 'أضيف عليها كلاماً ثم أنشرها'], ex: 'ص 46: موقفي من الإشاعة: أتجاهلها وأتجنب نشرها، وأستفسر عن صحتها ممن أثق بهم كوالدي ووالدتي.' },
+  { id: 'S-30', l: 2, p: '46', lv: 2, t: 'mcq', q: 'الآية التي ذكرها الكتاب في درس الإشاعة من سورة:', o: ['الحجرات', 'آل عمران', 'الكهف', 'لقمان'], ex: 'ص 46: الآية من سورة الحجرات، الآية 6.' },
+  { id: 'S-31', l: 2, p: '46', lv: 3, t: 'fill', q: 'أكمل الآية: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ ____﴾', o: ['فَتَبَيَّنُوا', 'فَاكْتُبُوهُ كُلَّهُ', 'فَانْشُرُوهُ', 'فَاحْفَظُوهُ'], ex: 'ص 46: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِن جَاءَكُمْ فَاسِقٌ بِنَبَإٍ فَتَبَيَّنُوا أَن تُصِيبُوا قَوْمًا بِجَهَالَةٍ فَتُصْبِحُوا عَلَىٰ مَا فَعَلْتُمْ نَادِمِينَ﴾ [الحجرات: 6].' },
+  { id: 'S-32', l: 2, p: '46', lv: 3, t: 'fill', q: 'أكمل الآية: ﴿...أَن تُصِيبُوا قَوْمًا بِجَهَالَةٍ فَتُصْبِحُوا عَلَىٰ مَا فَعَلْتُمْ ____﴾', o: ['نَادِمِينَ', 'فَرِحِينَ', 'صَادِقِينَ', 'غَافِلِينَ'], ex: 'ص 46: [الحجرات: 6].' },
+  { id: 'S-33', l: 2, p: '46', lv: 2, t: 'tf', s: 'الإشاعة نافعة للمجتمع لأنها تنقل الأخبار بسرعة.', v: false,
+    fix: ['الإشاعة ضارة على المجتمع.', 'الإشاعة نافعة للمجتمع إذا نقلها عدد كبير من الناس.', 'الإشاعة هي الخبر الصحيح المؤكد.'], ex: 'ص 46.' },
+  { id: 'S-34', l: 2, p: '43', lv: 2, t: 'write', q: 'ما المصادر؟ وما نوعاها؟', model: 'هي المواد التي يستعين بها المؤرخ للحصول على الأدلة، وهي نوعان: أولية وثانوية.', rub: 'يذكر أنها مواد يستعين بها المؤرخ للحصول على الأدلة، ويذكر النوعين أولية وثانوية.', keys: [['اولي', 'أولي'], ['ثانوي']], ex: 'ص 43.' },
+  { id: 'S-35', l: 2, p: '43', lv: 3, t: 'write', q: 'اذكر مثالين من المصادر الأولية.', model: 'الآثار (الشواهد والمعالم القديمة)، قصص من رأوا الحدث أو وقع لهم، الكتب التي أُلّفت وقت الحدث أو قريباً منه، الصور الفوتوغرافية والرسائل والوثائق.', rub: 'يذكر مثالين من: الآثار/الشواهد/المعالم القديمة، قصص من رأوا الحدث، كتب أُلّفت وقت الحدث، الصور الفوتوغرافية، الرسائل، الوثائق.', any: [['اثار', 'آثار', 'شواهد', 'معالم'], ['راوا', 'رأوا', 'وقع لهم'], ['وقت الحدث', 'قريبا منه'], ['صور'], ['رسائل'], ['وثائق']], need: 2, ex: 'ص 43.' },
+  { id: 'S-36', l: 2, p: '46', lv: 2, t: 'write', q: 'ما الإشاعة؟', model: 'نقل الكلام دون التثبت من صحته، وهي ضارة على المجتمع.', rub: 'يذكر أنها نقل الكلام (الخبر) دون التثبت من صحته.', keys: [['نقل', 'ينقل'], ['تثبت', 'صحته', 'التاكد']], ex: 'ص 46.' },
+  { id: 'S-37', l: 2, p: '46', lv: 3, t: 'write', q: 'كيف يكون موقفك من الإشاعة؟', model: 'أتجاهلها وأتجنب نشرها، وأستفسر عن صحتها ممن أثق بهم كوالدي ووالدتي.', rub: 'يذكر تجاهلها أو تجنب نشرها، أو الاستفسار عن صحتها ممن يثق بهم كالوالدين.', any: [['اتجاهل', 'أتجاهل', 'تجاهل'], ['نشر', 'انشر'], ['استفسر', 'أسأل', 'اسال', 'والد']], need: 1, ex: 'ص 46.' }
+];
+
+if (typeof module !== 'undefined') module.exports = { LESSONS, BANK };
+
+</script>
+<script>
+(function(){
+document.documentElement.setAttribute('lang','ar');
+document.documentElement.setAttribute('dir','rtl');
+const $app = document.getElementById('app');
+
+/* ───────── Storage ───────── */
+const KEY = 'abdulaziz-social-g4-unit2-v1';
+const blank = () => ({ mastered: {}, points: 0, rounds: 0, mistakes: {}, seen: {}, lstat: {}, bestMock: null, sound: true });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ───────── Helpers ───────── */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/﴿[^﴾]*﴾/g, m => '<span class="ayah">' + m + '</span>');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function norm(s){
+  return String(s).replace(/[ً-ٰٟـۖ-ۭ]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[﴿﴾«»".,،؛:!?؟()\-]/g,' ').replace(/\s+/g,' ').trim();
+}
+const LV_NAME = {1:'متوسط', 2:'صعب', 3:'تحدٍّ'};
+const TYPE_NAME = {mcq:'اختر الإجابة الصحيحة', fill:'أكمل الفراغ', tf:'صح أم خطأ؟', order:'رتّب', sort:'صنّف', write:'أجب كتابةً'};
+const PTS = {1:10, 2:15, 3:20};
+const RANKS = [
+  [0,'طيّارٌ متدرّب'],[100,'مساعدُ طيّار'],[250,'قائدُ طائرة'],[450,'قائدُ سرب'],[700,'نسرُ السماء'],[1000,'الجناحُ الذهبي']
+];
+function rankOf(p){ let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); const next = RANKS[i+1]; return { i, name: RANKS[i][1], next, pct: next ? Math.round((p - RANKS[i][0]) / (next[0] - RANKS[i][0]) * 100) : 100 }; }
+
+const ICON = {
+  plane: c => `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30L58 8 44 56 30 38z" fill="${c}" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 8L30 38l-4 16 9-12" fill="#fff" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  compass: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fff" stroke="#2A1C00" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="none" stroke="#2A1C00" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M32 9l7 23-7 23-7-23z" fill="${c}" stroke="#2A1C00" stroke-width="2" stroke-linejoin="round"/><path d="M39 32l-7 23-7-23z" fill="#fff" stroke="#2A1C00" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="3" fill="#2A1C00"/></svg>`,
+  peak: c => `<svg width="58" height="54" viewBox="0 0 64 60" aria-hidden="true"><path d="M2 56L24 16l10 16 8-10 20 34z" fill="${c}" stroke="#1F1400" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16l-6 11 6-3 4 4 4-4z" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/><path d="M24 16V3l9 4-9 4" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  plane: c => `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30L58 8 44 56 30 38z" fill="${c}" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 8L30 38l-4 16 9-12" fill="#fff" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  glove: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 56h26a4 4 0 0 0 4-4V40l6-14a4 4 0 0 0-7-3l-5 9V12a4 4 0 0 0-8 0v16V8a4 4 0 0 0-8 0v20V11a4 4 0 0 0-8 0v19-13a4 4 0 0 0-8 0v23c0 9 3 14 8 16z" fill="${c}" stroke="#3B2600" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="50" width="34" height="8" rx="3" fill="#fff" stroke="#3B2600" stroke-width="2.5"/></svg>`,
+  book: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>',
+  clip: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l2 2 4-4M9 16h6"/></svg>',
+  bolt: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  redo: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speaker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  x: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  page: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
+};
+
+/* ───────── Sound (after a tap only) ───────── */
+let actx = null;
+function beep(ok){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [523, 659, 784] : [330, 247];
+    notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, actx.currentTime + i*.11); g.gain.exponentialRampToValueAtTime(.18, actx.currentTime + i*.11 + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + i*.11 + .2); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*.11); o.stop(actx.currentTime + i*.11 + .22); });
+  } catch (e) {}
+}
+function speak(text){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const t = String(text).replace(/﴿[^﴾]*﴾/g, ' الآية ').replace(/____/g, ' فراغ ');
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = .85;
+    const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ───────── Round building ───────── */
+const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+const seenN = id => S.seen[id] || 0;
+function pickFresh(pool, n){
+  // أقل الأسئلة ظهورًا أولًا، مع عشوائية بين المتساوية
+  return shuffle(pool).sort((a, b) => seenN(a.id) - seenN(b.id)).slice(0, n);
+}
+function balanced(pool, n){
+  const groups = {}; pool.forEach(q => (groups[q.l] = groups[q.l] || []).push(q));
+  Object.keys(groups).forEach(k => groups[k] = pickFresh(groups[k], groups[k].length));
+  const out = []; let keys = shuffle(Object.keys(groups));
+  while (out.length < n && keys.length){ keys = keys.filter(k => groups[k].length); keys.forEach(k => { if (out.length < n && groups[k].length) out.push(groups[k].shift()); }); }
+  return out;
+}
+const byLevel = arr => arr.slice().sort((a, b) => a.lv - b.lv);
+function buildRound(mode, opt){
+  opt = opt || {};
+  let qs = [];
+  if (mode === 'train'){
+    const pool = opt.lesson ? BANK.filter(q => q.l === opt.lesson) : BANK;
+    qs = opt.lesson ? pickFresh(pool, 12) : balanced(pool, 14);
+  } else if (mode === 'mock'){
+    // ١٠ أسئلة من كل درس (٢٠ سؤالًا)
+    for (let l = 1; l <= 2; l++){
+      const L = BANK.filter(q => q.l === l), used = new Set();
+      const take = f => { const c = pickFresh(L.filter(q => f(q) && !used.has(q.id)), 1)[0] || pickFresh(L.filter(q => !used.has(q.id)), 1)[0]; used.add(c.id); return c; };
+      qs.push(take(q => q.lv === 1), take(q => q.lv <= 2), take(q => q.lv === 2), take(q => q.lv === 2), take(q => q.lv === 2), take(q => q.lv === 3), take(q => q.lv === 3), take(q => q.lv === 3), take(q => true), take(q => true));
+    }
+  } else if (mode === 'hard'){
+    const pool3 = BANK.filter(q => q.lv === 3), pool2 = BANK.filter(q => q.lv === 2);
+    qs = balanced(pool3, 10); qs = qs.concat(balanced(pool2.filter(q => !qs.includes(q)), 4));
+  } else if (mode === 'review'){
+    qs = Object.keys(S.mistakes).map(id => byId[id]).filter(Boolean);
+    qs = pickFresh(qs, 15);
+  } else if (mode === 'master'){
+    qs = pickFresh(BANK.filter(q => !S.mastered[q.id]), 12);
+  } else if (mode === 'retry'){
+    qs = opt.ids.map(id => byId[id]).filter(Boolean);
+  }
+  return byLevel(qs).map(prep);
+}
+function prep(q){
+  const inst = { q, ans: null };
+  if (q.o) inst.opts = shuffle(q.o.map((t, i) => ({ t, ok: i === 0 })));
+  if (q.t === 'tf') inst.fixOpts = shuffle(q.fix.map((t, i) => ({ t, ok: !q.v && i === 0 })));
+  if (q.t === 'order'){ let s; do { s = shuffle(q.words.map((w, i) => ({ w, i }))); } while (s.every((x, k) => x.i === k)); inst.pool = s; inst.built = []; }
+  if (q.t === 'sort') { inst.items = shuffle(q.items.map(([t, b]) => ({ t, b, pick: null }))); }
+  if (q.t === 'tf') { inst.tf = null; inst.fixPick = null; }
+  if (q.t === 'write') inst.text = '';
+  return inst;
+}
+
+/* ───────── Game state ───────── */
+let G = null;
+let SAMPLE = null;
+(async () => { try { SAMPLE = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { SAMPLE = null; } })();
+async function aiMark(inst){
+  const q = inst.q, L = LESSONS[q.l];
+  const prompt = 'أنت تصحح إجابة قصيرة مكتوبة لطالب في الصف الرابع الابتدائي (مادة الدراسات الاجتماعية) في لعبة مراجعة.\n'
+    + 'صحّح حسب المعنى لا حسب النص الحرفي: اقبل المرادفات وإعادة الصياغة والعامية والأخطاء الإملائية إذا كانت المعلومة صحيحة. '
+    + 'اعتبرها خاطئة فقط إذا نقصت فكرة مطلوبة أو ذُكرت معلومة خاطئة. اعتمد فقط على الكتاب الموضح أدناه.\n\n'
+    + 'السؤال: ' + q.q + '\nالإجابة النموذجية: ' + q.model + '\nالمطلوب للقبول: ' + (q.rub || q.model)
+    + '\nملخص الدرس من الكتاب:\n- ' + L.facts.join('\n- ')
+    + '\n\nإجابة الطالب (بين العلامتين):\n<<<\n' + inst.text.slice(0, 800) + '\n>>>\n\n'
+    + 'أجب بـ JSON فقط: {"correct": true أو false, "feedback": "جملة قصيرة مشجعة بالعربية للطالب توضح ما أصاب فيه أو الفكرة الناقصة"}';
+  const r = await SAMPLE.json(prompt, { modelTier: 'quick' });
+  if (!r || typeof r.correct !== 'boolean') throw { code: 'invalid_json' };
+  return { ok: r.correct, given: inst.text.trim(), right: q.model, fb: String(r.feedback || '').slice(0, 300) };
+}
+const MODE_INFO = {
+  train: { name: 'التدريب', icon: 'book', cls: 'm-train' },
+  mock: { name: 'الاختبار التجريبي', icon: 'clip', cls: 'm-mock' },
+  hard: { name: 'التحدّي الصعب', icon: 'bolt', cls: 'm-hard' },
+  review: { name: 'مراجعة الأخطاء', icon: 'redo', cls: 'm-review' },
+  master: { name: 'طريق الـ١٠٠٪', icon: 'bolt', cls: 'm-mock' },
+  retry: { name: 'إعادة أخطاء الجولة', icon: 'redo', cls: 'm-review' }
+};
+function start(mode, opt){
+  const qs = buildRound(mode, opt);
+  if (!qs.length) { renderHome(); return; }
+  G = { mode, opt: opt || {}, qs, i: 0, results: [], streak: 0, earned: 0, checked: false };
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+const instant = () => G.mode !== 'mock';
+
+/* ───────── Answer checking ───────── */
+function isComplete(inst){
+  const q = inst.q;
+  if (q.t === 'mcq' || q.t === 'fill') return inst.sel != null;
+  if (q.t === 'tf') return inst.tf === true || (inst.tf === false && inst.fixPick != null);
+  if (q.t === 'order') return inst.built.length === q.words.length;
+  if (q.t === 'sort') return inst.items.every(it => it.pick != null);
+  if (q.t === 'write') return norm(inst.text).length > 0;
+}
+function grade(inst){
+  const q = inst.q;
+  let ok = false, given = '', right = '';
+  if (q.t === 'mcq' || q.t === 'fill'){ ok = inst.opts[inst.sel].ok; given = inst.opts[inst.sel].t; right = q.o[0]; }
+  else if (q.t === 'tf'){
+    right = q.v ? 'صح (العبارة صحيحة كما هي)' : 'خطأ، والتصحيح: ' + q.fix[0];
+    given = inst.tf ? 'صح' : 'خطأ، والتصحيح: ' + inst.fixOpts[inst.fixPick].t;
+    ok = q.v ? inst.tf === true : (inst.tf === false && inst.fixOpts[inst.fixPick].ok);
+  }
+  else if (q.t === 'order'){ ok = inst.built.every((x, k) => inst.pool[x].i === k); given = inst.built.map(x => inst.pool[x].w).join(' ← '); right = q.words.join(' ← '); }
+  else if (q.t === 'sort'){ ok = inst.items.every(it => it.pick === it.b); given = inst.items.filter(it => it.pick !== it.b).map(it => it.t + ': ' + q.bins[it.pick]).join('، ') || '—'; right = q.bins.map((b, k) => b + ': ' + q.items.filter(x => x[1] === k).map(x => x[0]).join('، ')).join(' | '); }
+  else if (q.t === 'write'){
+    const n = norm(inst.text); given = inst.text.trim(); right = q.model;
+    if (q.keys) ok = q.keys.every(g => g.some(k => n.includes(norm(k))));
+    else ok = q.any.filter(g => g.some(k => n.includes(norm(k)))).length >= q.need;
+  }
+  return { ok, given, right };
+}
+function record(inst, res){
+  const q = inst.q;
+  S.seen[q.id] = seenN(q.id) + 1;
+  const ls = S.lstat[q.l] = S.lstat[q.l] || { c: 0, t: 0 };
+  ls.t++; if (res.ok) ls.c++;
+  let pts = 0;
+  if (res.ok){
+    G.streak++;
+    pts = PTS[q.lv] + (G.mode === 'hard' ? 5 : 0) + (G.streak % 3 === 0 ? 10 : 0);
+    delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  } else {
+    G.streak = 0; delete S.mastered[q.id];
+    S.mistakes[q.id] = (S.mistakes[q.id] || 0) + 1;
+  }
+  G.earned += pts; S.points += pts;
+  G.results.push({ id: q.id, ok: res.ok, given: res.given, right: res.right, pts, streak: G.streak });
+  save();
+  return pts;
+}
+function overrideLast(){
+  // لولي الأمر: احتساب إجابة مكتوبة صحيحة بنفس المعنى
+  const r = G.results[G.results.length - 1]; if (!r || r.ok) return;
+  const q = byId[r.id]; r.ok = true; r.pts = PTS[q.lv]; G.earned += r.pts; S.points += r.pts;
+  delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  const ls = S.lstat[q.l]; if (ls) ls.c++;
+  save(); renderQuestion(true);
+}
+
+/* ───────── Render: home ───────── */
+function lessonAcc(l){ const s = S.lstat[l]; return s && s.t ? Math.round(s.c / s.t * 100) : null; }
+function renderHome(){
+  G = null;
+  const r = rankOf(S.points), mc = Object.keys(S.mistakes).length;
+  const lessonRows = [1,2].map(l => {
+    const L = LESSONS[l], a = lessonAcc(l);
+    const st = a == null ? '<span class="muted">لم يبدأ</span>' : (a >= 80 ? `<span style="color:var(--grass)">متقن ${AR_NUM(a)}٪</span>` : `<span style="color:var(--glove-deep)">${AR_NUM(a)}٪</span>`);
+    const unitLbl = l === 1 ? `<div class="unit-label">${esc(L.unit)}</div>` : '';
+    return unitLbl + `<button class="lesson-row" data-train="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(L.n)}</div><div class="pg">ص ${AR_NUM(L.pg)} · ${AR_NUM(BANK.filter(q=>q.l===l).length)} سؤالًا</div></span><span class="st">${st}${a!=null?`<div class="mini"><i style="width:${a}%"></i></div>`:''}</span></button>`;
+  }).join('');
+  $app.innerHTML = `
+  <header class="hero">
+    <div class="eyebrow">الدراسات الاجتماعية · الصف الرابع · الاختبار القصير (الوحدة الثانية)</div>
+    <h1>تحليق عبدالعزيز</h1>
+    <div class="sub">الهدف: إتقان كل أسئلة التحديد ١٠٠٪ قبل الاختبار.</div>
+    <div class="rank">
+      ${ICON.plane('#F2A22C')}
+      <div class="meta"><div class="t">${esc(r.name)}</div>
+        <div class="bar"><i style="width:${r.pct}%"></i></div>
+        <div style="font-size:13px;opacity:.9;margin-top:4px">${r.next ? 'الرتبة التالية: ' + esc(r.next[1]) + ' عند ' + AR_NUM(r.next[0]) + ' نقطة' : 'وصلتَ لأعلى رتبة!'}</div></div>
+      <div class="pts">${AR_NUM(S.points)}<small>نقطة</small></div>
+    </div>
+  </header>
+  ${(() => { const m = BANK.filter(q => S.mastered[q.id]).length, p = Math.round(m / BANK.length * 100), done = m === BANK.length;
+    return `<section class="mastery"><div class="mh"><div><div class="mt">${done ? 'أتقنتَ كل أسئلة التحديد!' : 'طريق الـ١٠٠٪'}</div>
+      <div class="ms">${done ? 'جاهز للاختبار. أعد الاختبار التجريبي للتأكد.' : 'أجب عن كل سؤال في البنك إجابة صحيحة. الخطأ يعيد السؤال إلى القائمة.'}</div></div>
+      <div class="mp">${AR_NUM(p)}٪</div></div>
+      <div class="mbar"><i style="width:${p}%"></i></div>
+      <div class="mrow"><span>أتقنتَ ${AR_NUM(m)} من ${AR_NUM(BANK.length)} سؤالًا</span>${done ? '' : `<button class="big glove" data-go="master">تابع الطريق (١٢ سؤالًا)</button>`}</div></section>`; })()}
+  <div class="section-h"><h2>اختر طريقة اللعب</h2></div>
+  <div class="modes">
+    <button class="mode m-train" data-go="pick"><span class="ic">${ICON.book}</span><h3>التدريب</h3><p>تصحيح فوري وشرح بعد كل سؤال. اختر درسًا أو كل الدروس.</p><span class="tag">١٢–١٤ سؤالًا</span></button>
+    <button class="mode m-mock" data-go="mock"><span class="ic">${ICON.clip}</span><h3>الاختبار التجريبي</h3><p>مثل الاختبار الحقيقي: بلا تلميحات، والنتيجة والتصحيح في النهاية.</p><span class="tag">٢٠ سؤالًا من الدرسين${S.bestMock!=null?' · أفضل نتيجة '+AR_NUM(S.bestMock)+'٪':''}</span></button>
+    <button class="mode m-hard" data-go="hard"><span class="ic">${ICON.bolt}</span><h3>التحدّي الصعب</h3><p>أسئلة دقيقة تحتاج فهمًا وربطًا بين المعلومات. نقاط إضافية!</p><span class="tag">١٤ سؤالًا صعبًا</span></button>
+    <button class="mode m-review" data-go="review" ${mc ? '' : 'disabled'}><span class="ic">${ICON.redo}</span><h3>مراجعة الأخطاء</h3><p>${mc ? 'نعيد الأسئلة التي أخطأتَ فيها حتى تتقنها.' : 'لا توجد أخطاء محفوظة بعد. العب جولة أولًا.'}</p><span class="tag">${AR_NUM(mc)} سؤالًا محفوظًا</span></button>
+  </div>
+  <div class="section-h"><h2>الدروس المقرّرة</h2><span class="muted" style="font-size:14px">اضغط درسًا للتدرّب عليه</span></div>
+  <div class="lessons">${lessonRows}</div>
+  <div class="foot"><span>المصدر: كتاب الطالب، الدراسات الاجتماعية، الصف الرابع، ص ٤٠–٤٦ فقط · ${AR_NUM(BANK.length)} سؤالًا</span>
+    <span><button class="linkbtn" id="snd">${S.sound ? 'إيقاف الأصوات' : 'تشغيل الأصوات'}</button> · <button class="linkbtn" id="rst">تصفير التقدّم</button></span></div>
+  <div id="rstConfirm" hidden class="panel"><b>هل تريد مسح النقاط والأخطاء المحفوظة؟</b><div class="btnrow"><button class="big" style="background:var(--coral);box-shadow:none" id="rstYes">نعم، امسح</button><button class="big ghost" id="rstNo">إلغاء</button></div></div>`;
+  $app.querySelectorAll('[data-train]').forEach(b => b.onclick = () => start('train', { lesson: +b.dataset.train }));
+  $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const g = b.dataset.go; if (g === 'pick') renderPick(); else start(g); });
+  document.getElementById('snd').onclick = () => { S.sound = !S.sound; save(); renderHome(); };
+  document.getElementById('rst').onclick = () => { document.getElementById('rstConfirm').hidden = false; };
+  document.getElementById('rstNo').onclick = () => { document.getElementById('rstConfirm').hidden = true; };
+  document.getElementById('rstYes').onclick = () => { const snd = S.sound; S = blank(); S.sound = snd; save(); renderHome(); };
+  renderActionbar('');
+}
+function renderPick(){
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="back" aria-label="رجوع">${ICON.close}</button><h2 style="font-size:24px">التدريب: ماذا تريد أن تراجع؟</h2></div>
+  <div class="pick">
+    <button class="lesson-row" data-l="0" style="border:2px solid var(--teal)"><span class="num">★</span><span><div class="nm">كل الدروس</div><div class="pg">أسئلة متنوّعة من الدرسين</div></span><span></span></button>
+    ${[1,2].map(l => `<button class="lesson-row" data-l="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(LESSONS[l].n)}</div><div class="pg">ص ${AR_NUM(LESSONS[l].pg)}</div></span><span></span></button>`).join('')}
+  </div>`;
+  document.getElementById('back').onclick = renderHome;
+  $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start('train', +b.dataset.l ? { lesson: +b.dataset.l } : {}));
+  renderActionbar('');
+}
+
+/* ───────── Render: question ───────── */
+function renderQuestion(afterCheck){
+  const inst = G.qs[G.i], q = inst.q, L = LESSONS[q.l];
+  const n = G.qs.length;
+  const res = afterCheck ? G.results[G.results.length - 1] : null;
+  const locked = !!res;
+  let body = '';
+  const qtxt = q.t === 'tf' ? 'هل العبارة التالية صحيحة؟' : q.t === 'fill' ? fillText(inst) : fmt(q.q);
+  body += `<div class="qtype">${TYPE_NAME[q.t]}</div><div class="qtext">${qtxt}<button class="speak" id="spk" aria-label="اقرأ السؤال">${ICON.speaker}</button></div>`;
+  if (q.img) body += `<div class="qimg">${q.img}</div>`;
+  if (q.t === 'tf') body += `<div class="statement">${fmt(q.s)}</div>`;
+
+  if (q.t === 'mcq' || q.t === 'fill'){
+    body += `<div class="answers">${inst.opts.map((o, k) => {
+      let c = inst.sel === k ? 'sel' : '';
+      if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.sel === k) c = 'wrong'; }
+      return `<button class="opt ${c}" data-o="${k}" ${locked ? 'disabled' : ''}><span class="k">${'أبجد'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'tf'){
+    const cls = v => { let c = inst.tf === v ? 'sel' : ''; if (locked && instant()) { if (q.v === v) c = 'right'; else if (inst.tf === v) c = 'wrong'; } return c; };
+    body += `<div class="tfrow"><button class="tfbtn ${cls(true)}" data-tf="1" ${locked?'disabled':''}>${ICON.check} صح</button><button class="tfbtn ${cls(false)}" data-tf="0" ${locked?'disabled':''}>${ICON.x} خطأ</button></div>`;
+    if (inst.tf === false){
+      body += `<div class="step2 pop"><h4>اختر التصحيح المناسب للعبارة:</h4><div class="answers">${inst.fixOpts.map((o, k) => {
+        let c = inst.fixPick === k ? 'sel' : ''; if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.fixPick === k) c = 'wrong'; }
+        return `<button class="opt ${c}" data-fx="${k}" ${locked?'disabled':''}><span class="k">${'أبج'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`; }).join('')}</div></div>`;
+    }
+  }
+  if (q.t === 'order'){
+    body += `<div class="order-built" id="built">${inst.built.map((x, k) => `<button class="tok" data-b="${k}" ${locked?'disabled':''}>${esc(inst.pool[x].w)}</button>`).join('')}</div>
+      <div class="order-pool">${inst.pool.map((p, k) => `<button class="tok ${inst.built.includes(k)?'used':''}" data-p="${k}" ${locked?'disabled':''}>${esc(p.w)}</button>`).join('')}</div>
+      ${locked ? '' : '<div class="hint-sm">لإرجاع كلمة اضغط عليها في المربّع.</div>'}`;
+  }
+  if (q.t === 'sort'){
+    body += `<div class="sort-list">${inst.items.map((it, k) => {
+      let c = ''; if (locked && instant()) c = it.pick === it.b ? 'right' : 'wrong';
+      return `<div class="sort-item ${c}"><div class="tx">${esc(it.t)}</div><div class="bins">${q.bins.map((b, bi) => `<button class="binbtn ${it.pick===bi?'sel':''}" data-s="${k}" data-bin="${bi}" ${locked?'disabled':''}>${esc(b)}</button>`).join('')}</div>${c==='wrong'?`<div class="fixnote">الصواب: ${esc(q.bins[it.b])}</div>`:''}</div>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'write'){
+    body += `<textarea class="writebox" id="wbox" placeholder="اكتب إجابتك هنا…" ${locked || inst.checking || inst.selfCheck ?'disabled':''}>${esc(inst.text)}</textarea><div class="hint-sm">اكتب بأسلوبك؛ تُصحَّح الإجابة حسب المعنى لا حسب النص الحرفي.</div>`;
+    if (inst.checking) body += `<div class="selfcheck pop"><b>جارٍ تصحيح إجابتك حسب المعنى…</b></div>`;
+    if (inst.selfCheck && !locked) body += `<div class="selfcheck pop"><h4>قارن إجابتك بالإجابة النموذجية</h4>
+      <div class="ans"><b>الإجابة النموذجية:</b> ${fmt(q.model)}</div>${q.rub ? `<div class="hint-sm"><b>المطلوب:</b> ${esc(q.rub)}</div>` : ''}
+      <div class="hint-sm">هل إجابتك بنفس المعنى (ولو بكلمات مختلفة)؟</div>
+      <div class="btnrow"><button class="big" id="selfYes">نعم، نفس المعنى</button><button class="big ghost" id="selfNo">لا، نقصتني فكرة</button></div></div>`;
+  }
+
+  let fb = '';
+  if (locked && instant()){
+    const ok = res.ok;
+    fb = `<div class="feedback ${ok?'ok':'no'} pop" id="fb">
+      <div class="head">${ok ? ICON.check + ' أحسنت! إجابة صحيحة' : ICON.x + ' ليست صحيحة هذه المرة'}${ok && res.pts ? `<span class="plus">+${AR_NUM(res.pts)}${res.streak % 3 === 0 ? ' (٣ إجابات متتالية!)' : ''}</span>` : ''}</div>
+      ${ok ? '' : `<div class="ans"><b>الإجابة الصحيحة:</b> ${fmt(res.right)}</div>`}
+      ${q.t === 'write' && ok ? `<div class="ans"><b>الإجابة النموذجية:</b> ${fmt(q.model)}</div>` : ''}
+      ${res.fb ? `<div class="ans"><b>ملاحظة:</b> ${esc(res.fb)}</div>` : ''}
+      <div class="why">${fmt(q.ex)}</div>
+      ${ok ? '' : `<div class="review-box"><h5>راجع المعلومة: درس «${esc(L.n)}»</h5><ul>${L.facts.map(f => `<li>${fmt(f)}</li>`).join('')}</ul></div>`}
+      ${!ok && q.t === 'write' ? `<div class="override"><button class="linkbtn" id="ovr">إجابته صحيحة بالمعنى؟ احسبها صحيحة (لولي الأمر)</button></div>` : ''}
+      <div class="src">${ICON.page} المصدر: ${esc(L.unit)} · ${esc(L.bl)}: ${esc(L.n)} · صفحة ${AR_NUM(q.p)}</div>
+    </div>`;
+  }
+
+  $app.innerHTML = `
+    <div class="topbar">
+      <button class="iconbtn" id="quit" aria-label="خروج">${ICON.close}</button>
+      <div class="progress"><div class="lbl"><span>${esc(MODE_INFO[G.mode].name)}</span><span>سؤال ${AR_NUM(G.i+1)} من ${AR_NUM(n)}</span></div><div class="track"><i style="width:${(G.i + (locked?1:0)) / n * 100}%"></i></div></div>
+      ${instant() ? `<span class="score-pill" title="نقاط الجولة">${AR_NUM(G.earned)}</span>` : ''}
+    </div>
+    <div id="quitConfirm" hidden class="panel"><b>هل تريد الخروج من الجولة؟</b> <span class="muted">${G.mode==='mock'?'لن تُحسب نتيجة الاختبار.':'تبقى نقاطك المكتسبة محفوظة.'}</span><div class="btnrow"><button class="big ghost" id="qNo">أكمل اللعب</button><button class="big" style="background:var(--coral);box-shadow:none" id="qYes">خروج</button></div></div>
+    <article class="qcard pop">
+      <div class="qmeta"><span class="chip">${esc(L.n)}</span><span class="chip lv${q.lv}">${LV_NAME[q.lv]}</span>${G.mode==='mock'?'':`<span class="chip" style="background:var(--paper);color:var(--ink-soft)">ص ${AR_NUM(q.p)}</span>`}</div>
+      ${body}
+    </article>
+    ${fb}
+    ${G.mode === 'mock' ? '<div class="mock-note">الاختبار التجريبي: لا تظهر الإجابات الآن. ستجد النتيجة والتصحيح في النهاية.</div>' : ''}`;
+
+  // events
+  document.getElementById('quit').onclick = () => { document.getElementById('quitConfirm').hidden = false; window.scrollTo(0,0); };
+  document.getElementById('qNo').onclick = () => { document.getElementById('quitConfirm').hidden = true; };
+  document.getElementById('qYes').onclick = () => { try{speechSynthesis.cancel()}catch(e){} renderHome(); };
+  document.getElementById('spk').onclick = () => speak(q.t === 'tf' ? 'صح أم خطأ: ' + q.s : q.q);
+  const ov = document.getElementById('ovr'); if (ov) ov.onclick = overrideLast;
+  if (!locked){
+    $app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { inst.sel = +b.dataset.o; renderQuestion(); });
+    $app.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { inst.tf = b.dataset.tf === '1'; inst.fixPick = null; renderQuestion(); });
+    $app.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { inst.fixPick = +b.dataset.fx; renderQuestion(); });
+    $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = +b.dataset.p; if (!inst.built.includes(k)) { inst.built.push(k); renderQuestion(); } });
+    $app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { inst.built.splice(+b.dataset.b, 1); renderQuestion(); });
+    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { inst.items[+b.dataset.s].pick = +b.dataset.bin; renderQuestion(); });
+    const w = document.getElementById('wbox'); if (w) w.oninput = () => { inst.text = w.value; renderActionbar(checkBtn(inst)); bindAction(); };
+  }
+  if (locked && instant()) renderActionbar(`<button class="big glove" id="next">${G.i + 1 < n ? 'السؤال التالي' : 'عرض النتيجة'}</button>`);
+  else renderActionbar(checkBtn(inst));
+  bindAction();
+  if (afterCheck && instant()) { const f = document.getElementById('fb'); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); }
+}
+function checkBtn(inst){
+  const label = G.mode === 'mock' ? (G.i + 1 < G.qs.length ? 'اعتمد الإجابة والتالي' : 'اعتمد وأنهِ الاختبار') : 'تحقّق';
+  if (inst.selfCheck) return '';
+  if (inst.checking) return `<button class="big" id="chk" disabled>جارٍ التصحيح…</button>`;
+  return `<button class="big" id="chk" ${isComplete(inst) ? '' : 'disabled'}>${label}</button>`;
+}
+function fillText(inst){
+  const val = inst.sel != null ? inst.opts[inst.sel].t : '';
+  const parts = inst.q.q.split('____');
+  return fmt(parts[0]) + `<span class="slot ${val?'filled':''}">${val ? esc(val) : '؟'}</span>` + fmt(parts[1] || '');
+}
+function renderActionbar(html){
+  let bar = document.getElementById('abar');
+  if (!html){ if (bar) bar.remove(); return; }
+  if (!bar){ bar = document.createElement('div'); bar.id = 'abar'; bar.className = 'actionbar'; document.body.appendChild(bar); }
+  bar.innerHTML = `<div class="in" dir="rtl">${html}</div>`;
+}
+function bindAction(){
+  const c = document.getElementById('chk');
+  const finish = (inst, res) => {
+    inst.checking = false; inst.selfCheck = false;
+    record(inst, res);
+    const last = G.results[G.results.length - 1]; if (res.fb) last.fb = res.fb;
+    if (instant()){ beep(res.ok); renderQuestion(true); }
+    else { next(); }
+  };
+  if (c) c.onclick = async () => {
+    const inst = G.qs[G.i]; if (!isComplete(inst) || inst.checking) return;
+    let res = grade(inst);
+    if (inst.q.t === 'write'){
+      if (SAMPLE){
+        inst.checking = true; renderQuestion();
+        try { res = await aiMark(inst); return finish(inst, res); }
+        catch (e) { inst.checking = false; }
+      }
+      if (!res.ok){ inst.selfCheck = true; renderQuestion(); return; }
+    }
+    finish(inst, res);
+  };
+  const sy = document.getElementById('selfYes'), sn = document.getElementById('selfNo');
+  if (sy) sy.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: true, given: inst.text.trim(), right: inst.q.model, fb: 'صُحّحت ذاتياً بالمقارنة مع الإجابة النموذجية.' }); };
+  if (sn) sn.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: false, given: inst.text.trim(), right: inst.q.model }); };
+  const nx = document.getElementById('next'); if (nx) nx.onclick = next;
+}
+function next(){
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (G.i + 1 < G.qs.length){ G.i++; renderQuestion(); window.scrollTo(0, 0); }
+  else renderReport();
+}
+
+/* ───────── Render: report ───────── */
+function renderReport(){
+  const R = G.results, total = R.length, right = R.filter(r => r.ok).length, wrong = total - right;
+  const pct = total ? Math.round(right / total * 100) : 0;
+  if (G.mode === 'mock'){ S.bestMock = Math.max(S.bestMock || 0, pct); }
+  S.rounds++; save();
+  const per = {};
+  R.forEach(r => { const l = byId[r.id].l; per[l] = per[l] || { c: 0, t: 0 }; per[l].t++; if (r.ok) per[l].c++; });
+  const ls = Object.keys(per).map(Number).sort((a, b) => a - b);
+  const mastered = ls.filter(l => per[l].c / per[l].t >= .8), weak = ls.filter(l => per[l].c / per[l].t < .8);
+  const msg = pct === 100 ? '١٠٠٪! كل الإجابات صحيحة' : pct >= 85 ? 'ممتاز! أنت قريب من الإتقان الكامل' : pct >= 70 ? 'أداءٌ جيد، وتحتاج مراجعة قليلة' : pct >= 50 ? 'بداية جيدة، لنراجع ونعيد المحاولة' : 'لا بأس، المراجعة طريق الدرجة الكاملة';
+  const wrongIds = R.filter(r => !r.ok).map(r => r.id);
+  // توصية الجولة التالية
+  const reco = [];
+  if (weak.length){
+    const w = weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t);
+    reco.push(`راجع في الكتاب: ${w.map(l => `درس «${LESSONS[l].n}» (ص ${AR_NUM(LESSONS[l].pg)})`).join('، ')}.`);
+    reco.push(`ثم ابدأ تدريبًا على درس «${LESSONS[w[0]].n}» لأنه الأقل نتيجة في هذه الجولة.`);
+  }
+  { const m = BANK.filter(q => S.mastered[q.id]).length; if (m < BANK.length) reco.push(`تقدّمك في طريق الـ١٠٠٪: ${AR_NUM(m)} من ${AR_NUM(BANK.length)}. تابع حتى تتقن الباقي (${AR_NUM(BANK.length - m)}).`); }
+  if (wrongIds.length) reco.push(`أعد الأسئلة التي أخطأت فيها (${AR_NUM(wrongIds.length)}) حتى تجيبها كلها صحيحة.`);
+  if (!weak.length && pct >= 85) reco.push(G.mode === 'hard' ? 'أنت جاهز! جرّب الاختبار التجريبي كاملًا لتتأكد من كل الدروس.' : 'أنت مستعد جيدًا. جرّب «التحدّي الصعب» لترفع مستواك أكثر.');
+  if (G.mode === 'train' && !weak.length && pct < 85) reco.push('جرّب الاختبار التجريبي لقياس استعدادك في كل الدروس.');
+  const weakest = weak.length ? weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t)[0] : null;
+  const colors = p => p >= .8 ? 'var(--grass)' : p >= .5 ? 'var(--glove)' : 'var(--coral)';
+
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="home" aria-label="الرئيسية">${ICON.close}</button><h2 style="font-size:22px">تقرير ${esc(MODE_INFO[G.mode].name)}</h2></div>
+  <section class="scoreboard">
+    <div class="burst" id="burst"></div>
+    <div class="cap">الدرجة النهائية</div>
+    <div class="big-num">${AR_NUM(right)} / ${AR_NUM(total)}</div>
+    <div class="pct">${AR_NUM(pct)}٪</div>
+    <div class="msg">${msg}</div>
+  </section>
+  <div class="stats">
+    <div class="stat g"><b>${AR_NUM(right)}</b><span>إجابة صحيحة</span></div>
+    <div class="stat c"><b>${AR_NUM(wrong)}</b><span>إجابة خاطئة</span></div>
+    <div class="stat y"><b>+${AR_NUM(G.earned)}</b><span>نقطة · ${esc(rankOf(S.points).name)}</span></div>
+  </div>
+  <section class="panel"><h3>الأداء في كل درس</h3>
+    ${ls.map(l => { const p = per[l].c / per[l].t; return `<div class="lrow"><span>${AR_NUM(l)}. ${esc(LESSONS[l].n)}</span><span class="bar2"><i style="width:${p*100}%;background:${colors(p)}"></i></span><span class="p">${AR_NUM(per[l].c)}/${AR_NUM(per[l].t)}</span></div>`; }).join('')}
+  </section>
+  <section class="panel"><h3>أتقنتَ</h3><div class="tags">${mastered.length ? mastered.map(l => `<span class="tag-ok">${esc(LESSONS[l].n)}</span>`).join('') : '<span class="muted">لا يوجد درس بنسبة ٨٠٪ أو أكثر في هذه الجولة بعد.</span>'}</div>
+    <h3 style="margin-top:14px">يحتاج إلى مراجعة</h3><div class="tags">${weak.length ? weak.map(l => `<span class="tag-no">${esc(LESSONS[l].n)} · ص ${AR_NUM(LESSONS[l].pg)}</span>`).join('') : '<span class="muted">لا شيء! كل الدروس في هذه الجولة ممتازة.</span>'}</div>
+  </section>
+  <section class="reco"><h3>توصية الجولة التالية</h3><ol>${reco.map(x => `<li>${x}</li>`).join('')}</ol></section>
+  ${wrongIds.length ? `<section class="panel"><h3>الأسئلة التي أخطأتَ فيها</h3>
+    ${R.filter(r => !r.ok).map(r => { const q = byId[r.id]; return `<div class="wrong-item"><div class="q">${fmt(q.t === 'tf' ? 'صح أم خطأ: ' + q.s : q.q)}</div><div class="yours">إجابتك: ${fmt(r.given || '—')}</div><div class="right">الصحيح: ${fmt(r.right)}</div><div class="why">${fmt(q.ex)} <span class="muted">(${esc(LESSONS[q.l].n)}، ص ${AR_NUM(q.p)})</span></div></div>`; }).join('')}
+  </section>` : ''}`;
+  document.getElementById('home').onclick = renderHome;
+  const btns = [];
+  if (wrongIds.length) btns.push(`<button class="big glove" id="again">أعد أخطاء الجولة</button>`);
+  if (weakest && G.mode !== 'train') btns.push(`<button class="big" id="weak">تدرّب على الأضعف</button>`);
+  btns.push(`<button class="big ${btns.length ? 'ghost' : ''}" id="new">${G.mode === 'mock' ? 'اختبار جديد' : G.mode === 'master' ? 'تابع طريق الـ١٠٠٪' : 'جولة جديدة'}</button>`);
+  renderActionbar(btns.slice(0, 2).join('') + (btns.length > 2 ? '' : ''));
+  if (btns.length > 2){
+    // الزر الثالث في أسفل التقرير
+    const extra = document.createElement('div'); extra.className = 'btnrow'; extra.innerHTML = btns[2]; $app.appendChild(extra);
+  }
+  const ag = document.getElementById('again'); if (ag) ag.onclick = () => start('retry', { ids: wrongIds });
+  const wk = document.getElementById('weak'); if (wk) wk.onclick = () => start('train', { lesson: weakest });
+  const nw = document.getElementById('new'); if (nw) nw.onclick = () => G.mode === 'train' ? start('train', G.opt) : G.mode === 'retry' ? renderHome() : (G.mode === 'master' && BANK.every(q => S.mastered[q.id])) ? renderHome() : start(G.mode, G.opt);
+  if (pct >= 80){ const b = document.getElementById('burst'); const cs = ['#F2A22C','#3FC2BC','#55C077','#fff']; for (let i = 0; i < 36; i++){ const e = document.createElement('i'); e.style.left = Math.random()*100 + '%'; e.style.top = '-10px'; e.style.background = cs[i % 4]; e.style.animationDelay = Math.random()*.5 + 's'; b.appendChild(e); } beep(true); }
+  window.scrollTo(0, 0);
+}
+
+window.__game = { get SAMPLE(){ return SAMPLE; }, start, renderHome, prep, buildRound, get G(){ return G; }, get S(){ return S; }, BANK, grade, norm };
+renderHome();
+})();
+</script>
+
+</body></html>

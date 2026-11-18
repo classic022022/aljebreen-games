@@ -1,0 +1,862 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>اختبار لغتي الخالدة: الوحدة الأولى</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Layout: one centered play column, like a goalmouth — scoreboard on top, question on the "pitch", big action buttons at the bottom. */
+:root{
+  --ink:#13263D; --ink-soft:#4C6079;
+  --teal:#2477C9; --teal-deep:#1A4F8B; --teal-wash:#E3EEFA;
+  --grass:#2F8F4E; --grass-wash:#E3F4E8;
+  --glove:#F2A22C; --glove-deep:#C97A0B; --glove-wash:#FFF2DC;
+  --coral:#D9503B; --coral-wash:#FCE7E3;
+  --paper:#F2F6FB; --card:#FFFFFF; --line:#D3DFEC;
+  --f-display:"Baloo Bhaijaan 2","Noto Naskh Arabic",system-ui,sans-serif;
+  --f-body:"Noto Naskh Arabic","Geeza Pro","Arial",serif;
+  --f-ayah:"Amiri","Noto Naskh Arabic",serif;
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#E7EEF8; --ink-soft:#A8B8CC; --teal:#5AA8F0; --teal-deep:#9CCBF7; --teal-wash:#14294A;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0D1726; --card:#15233A; --line:#253A57; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#E7EEF8; --ink-soft:#A8B8CC; --teal:#5AA8F0; --teal-deep:#9CCBF7; --teal-wash:#14294A;
+  --grass:#55C077; --grass-wash:#163724; --glove:#F6B44A; --glove-deep:#F6C46E; --glove-wash:#3A2D14;
+  --coral:#F07862; --coral-wash:#3D1F1A; --paper:#0D1726; --card:#15233A; --line:#253A57; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+#app{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 120px}
+h1,h2,h3,.disp{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--glove);outline-offset:2px}
+.ayah{font-family:var(--f-ayah);color:var(--grass);font-size:1.12em;line-height:1.9}
+.muted{color:var(--ink-soft)}
+
+/* ── Home ── */
+.hero{background:var(--teal-deep);color:#fff;border-radius:26px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:220px;height:220px;border-radius:50%;border:3px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.05)}
+.hero .eyebrow{font-family:var(--f-display);font-size:15px;opacity:.85;letter-spacing:.02em}
+.hero h1{font-size:clamp(30px,6vw,42px);margin-top:2px}
+.hero .sub{opacity:.9;font-size:16px;margin-top:4px}
+.rank{display:flex;align-items:center;gap:14px;margin-top:16px;background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;position:relative;z-index:1}
+.rank svg{flex:none}
+.rank .meta{flex:1;min-width:0}
+.rank .t{font-family:var(--f-display);font-size:20px;font-weight:800}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--glove);border-radius:99px;transition:width .6s}
+.rank .pts{font-family:var(--f-display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.rank .pts small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 2px 10px}
+.section-h h2{font-size:22px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;text-align:right;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:transform .12s,border-color .12s}
+.mode:active{transform:scale(.98)}
+.mode:hover{border-color:var(--teal)}
+.mode .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.mode h3{font-size:21px}
+.mode p{margin:0;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.mode .tag{margin-top:auto;font-family:var(--f-display);font-size:14px;font-weight:700}
+.m-train .ic{background:var(--teal-wash);color:var(--teal-deep)} .m-train .tag{color:var(--teal-deep)}
+.m-mock .ic{background:var(--glove-wash);color:var(--glove-deep)} .m-mock .tag{color:var(--glove-deep)}
+.m-hard .ic{background:var(--coral-wash);color:var(--coral)} .m-hard .tag{color:var(--coral)}
+.m-review .ic{background:var(--grass-wash);color:var(--grass)} .m-review .tag{color:var(--grass)}
+.mode[disabled]{opacity:.55;cursor:default}
+.lessons{display:flex;flex-direction:column;gap:8px}
+.lesson-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:right;width:100%}
+.lesson-row .num{width:34px;height:34px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-family:var(--f-display);font-weight:800;display:grid;place-items:center}
+.lesson-row .nm{font-weight:700;font-size:17px;line-height:1.4}
+.lesson-row .pg{font-size:13px;color:var(--ink-soft)}
+.lesson-row .mini{width:70px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.lesson-row .mini i{display:block;height:100%;background:var(--grass)}
+.lesson-row .st{font-family:var(--f-display);font-size:14px;font-weight:700;text-align:center;min-width:70px}
+.mastery{background:var(--card);border:2px solid var(--glove);border-radius:22px;padding:16px 18px;margin-top:16px}
+.mastery .mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mastery .mt{font-family:var(--f-display);font-size:22px;font-weight:800}
+.mastery .ms{font-size:15px;color:var(--ink-soft)}
+.mastery .mp{font-family:var(--f-display);font-size:34px;font-weight:800;color:var(--glove-deep);line-height:1}
+.mastery .mbar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.mastery .mbar i{display:block;height:100%;background:var(--glove);border-radius:99px}
+.mastery .mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-family:var(--f-display);font-weight:700}
+.mastery .mrow .big{flex:0 1 auto;min-height:52px;font-size:19px;padding:10px 18px}
+.qimg{margin-top:14px;display:flex;justify-content:center}
+.selfcheck{margin-top:14px;border:2px dashed var(--teal);border-radius:18px;padding:14px 16px;background:var(--teal-wash)}
+.selfcheck h4{font-family:var(--f-display);margin:0 0 6px;font-size:18px}
+.unit-label{font-family:var(--f-display);font-size:14px;color:var(--ink-soft);margin:10px 4px 0}
+.foot{margin-top:24px;font-size:13px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.linkbtn{color:var(--teal-deep);text-decoration:underline;font-size:13px}
+
+/* ── Quiz ── */
+.topbar{display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--paper);padding-block:8px;z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.iconbtn{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.progress{flex:1;min-width:0}
+.progress .lbl{display:flex;justify-content:space-between;font-family:var(--f-display);font-size:15px;font-weight:700}
+.progress .track{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.progress .track i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+.score-pill{font-family:var(--f-display);font-weight:800;background:var(--glove-wash);color:var(--glove-deep);border-radius:99px;padding:6px 12px;font-variant-numeric:tabular-nums;flex:none;font-size:17px}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:10px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{font-family:var(--f-display);font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--teal-wash);color:var(--teal-deep)}
+.chip.lv1{background:var(--grass-wash);color:var(--grass)} .chip.lv2{background:var(--glove-wash);color:var(--glove-deep)} .chip.lv3{background:var(--coral-wash);color:var(--coral)}
+.qtext{font-size:clamp(21px,3.6vw,26px);font-weight:700;line-height:1.75}
+.qtype{font-family:var(--f-display);font-size:15px;color:var(--ink-soft);margin-bottom:2px}
+.slot{display:inline-block;min-width:90px;border-bottom:3px dashed var(--teal);padding:0 8px;color:var(--teal-deep);text-align:center}
+.slot.filled{border-bottom-style:solid;background:var(--teal-wash);border-radius:8px 8px 0 0}
+.speak{margin-inline-start:6px;vertical-align:middle;width:38px;height:38px;border-radius:12px;background:var(--teal-wash);color:var(--teal-deep);display:inline-grid;place-items:center}
+.answers{display:grid;gap:10px;margin-top:16px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:right;font-size:20px;line-height:1.6;display:flex;gap:12px;align-items:center;min-height:62px;transition:border-color .12s,background .12s}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-size:15px;font-weight:700;color:var(--ink-soft)}
+.opt .tx{min-width:0}
+.opt.sel{border-color:var(--teal);background:var(--teal-wash)}
+.opt.sel .k{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.right{border-color:var(--grass);background:var(--grass-wash)}
+.opt.right .k{background:var(--grass);border-color:var(--grass);color:#fff}
+.opt.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.opt.wrong .k{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt[disabled]{cursor:default}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tfbtn{border:2px solid var(--line);background:var(--card);border-radius:18px;padding:16px;font-family:var(--f-display);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px}
+.tfbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.tfbtn.right{border-color:var(--grass);background:var(--grass-wash);color:var(--grass)}
+.tfbtn.wrong{border-color:var(--coral);background:var(--coral-wash);color:var(--coral)}
+.step2{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.step2 h4{font-family:var(--f-display);font-size:18px;margin:0 0 4px}
+.statement{background:var(--paper);border-radius:14px;padding:12px 14px;margin-top:8px;font-size:22px;font-weight:700}
+.order-built{min-height:70px;border:2px dashed var(--teal);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;background:var(--teal-wash)}
+.order-built:empty::before{content:"اضغط الكلمات بالترتيب الصحيح";color:var(--ink-soft);font-size:16px}
+.order-pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tok{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:21px;font-weight:700;min-height:54px}
+.tok.used{visibility:hidden}
+.order-built .tok{border-color:var(--teal)}
+.sort-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sort-item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:1fr;gap:8px}
+.sort-item .tx{font-size:19px;font-weight:700}
+.sort-item .bins{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.binbtn{border:2px solid var(--line);border-radius:12px;padding:8px;font-family:var(--f-display);font-size:16px;font-weight:700;min-height:48px}
+.binbtn.sel{border-color:var(--teal);background:var(--teal-wash);color:var(--teal-deep)}
+.sort-item.right{border-color:var(--grass)} .sort-item.wrong{border-color:var(--coral);background:var(--coral-wash)}
+.sort-item .fixnote{font-size:15px;color:var(--coral);font-weight:700}
+.writebox{width:100%;margin-top:16px;font:inherit;font-size:22px;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card);color:var(--ink);min-height:110px;resize:vertical;direction:rtl}
+.hint-sm{font-size:14px;color:var(--ink-soft);margin-top:6px}
+.actionbar{position:fixed;inset:auto 0 0 0;background:linear-gradient(to top,var(--paper) 70%,transparent);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6}
+.actionbar .in{max-width:780px;margin:0 auto;display:flex;gap:10px}
+.big{flex:1;border-radius:18px;padding:14px 20px;font-family:var(--f-display);font-size:23px;font-weight:800;min-height:64px;background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal-deep);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--teal-deep)}
+.big[disabled]{background:var(--line);color:var(--ink-soft);box-shadow:none;cursor:default}
+.big.glove{background:var(--glove);color:#3B2600;box-shadow:0 5px 0 var(--glove-deep)}
+.big.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.feedback{margin-top:14px;border-radius:20px;padding:16px 18px;border:2px solid}
+.feedback.ok{background:var(--grass-wash);border-color:var(--grass)}
+.feedback.no{background:var(--coral-wash);border-color:var(--coral)}
+.feedback .head{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:24px;font-weight:800}
+.feedback.ok .head{color:var(--grass)} .feedback.no .head{color:var(--coral)}
+.feedback .plus{margin-inline-start:auto;font-size:18px;color:var(--glove-deep)}
+.feedback .ans{margin-top:8px;font-size:19px}
+.feedback .ans b{font-weight:700}
+.feedback .why{margin-top:6px;font-size:18px}
+.feedback .src{margin-top:10px;font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.review-box{margin-top:10px;background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px}
+.review-box h5{font-family:var(--f-display);font-size:15px;margin:0 0 4px;color:var(--teal-deep)}
+.review-box ul{margin:0;padding-inline-start:20px}
+.override{margin-top:8px}
+.mock-note{margin-top:12px;font-family:var(--f-display);font-size:15px;color:var(--ink-soft);text-align:center}
+
+/* ── Report ── */
+.scoreboard{background:var(--ink);color:var(--paper);border-radius:26px;padding:22px;text-align:center;position:relative;overflow:hidden}
+.scoreboard .big-num{font-family:var(--f-display);font-size:clamp(56px,13vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.scoreboard .pct{font-family:var(--f-display);font-size:22px;color:var(--glove)}
+.scoreboard .cap{font-family:var(--f-display);font-size:18px;opacity:.85}
+.scoreboard .msg{font-family:var(--f-display);font-size:22px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-soft)}
+.stat.g b{color:var(--grass)} .stat.c b{color:var(--coral)} .stat.y b{color:var(--glove-deep)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 120px 52px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:16px}
+.lrow:last-child{border-bottom:0}
+.lrow .bar2{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.lrow .bar2 i{display:block;height:100%;border-radius:99px}
+.lrow .p{font-family:var(--f-display);font-weight:700;text-align:left;font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag-ok{background:var(--grass-wash);color:var(--grass);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.tag-no{background:var(--coral-wash);color:var(--coral);border-radius:99px;padding:4px 12px;font-family:var(--f-display);font-weight:700;font-size:15px}
+.wrong-item{border-top:1px solid var(--line);padding:12px 0}
+.wrong-item:first-of-type{border-top:0}
+.wrong-item .q{font-weight:700;font-size:17px}
+.wrong-item .yours{color:var(--coral);font-size:16px}
+.wrong-item .right{color:var(--grass);font-size:16px;font-weight:700}
+.wrong-item .why{font-size:15px;color:var(--ink-soft)}
+.reco{background:var(--glove-wash);border:2px solid var(--glove);border-radius:20px;padding:16px;margin-top:14px}
+.reco h3{font-size:20px;color:var(--glove-deep)}
+.reco ol{margin:6px 0 0;padding-inline-start:22px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btnrow .big{min-width:200px}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pick .lesson-row{cursor:pointer}
+.empty{text-align:center;padding:30px 10px}
+.empty h2{font-size:24px;margin:10px 0}
+.burst{position:absolute;inset:0;pointer-events:none}
+.burst i{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall 1.6s ease-out forwards}
+@keyframes fall{from{transform:translateY(-20px) rotate(0);opacity:1}to{transform:translateY(240px) rotate(540deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.9);opacity:.3}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .25s ease-out}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  .modes{grid-template-columns:1fr}
+  .mode{min-height:0}
+  .lrow{grid-template-columns:minmax(0,1fr) 70px 46px}
+  .opt{font-size:18px}
+  .stats{gap:6px}
+}
+</style>
+
+<div id="app" dir="rtl" lang="ar"></div>
+
+<script>
+// بنك أسئلة عبدالرحمن — لغتي الخالدة، الثالث المتوسط — الوحدة الأولى.
+// المصادر: كتاب الطالب ص 53–58 (الألف اللينة)، 62–67 (اسم الفاعل)، 68–71 (القسم)، 72–78 (الحال)
+// + أوراق العمل المرفقة (ونماذج إجاباتها) + نص الفهم القرائي «العربية… لغةٌ تحمل هويّة». الخيار الصحيح أولًا (يُخلط عند العرض).
+const LESSONS = {
+  1: { n: 'الفهم القرائي: العربية… لغةٌ تحمل هويّة', bl: 'الفهم القرائي', unit: 'نص خارجي', pg: 'ورقة النص',
+       facts: ['أُقرّت العربية لغةً رسمية في الأمم المتحدة عام 1973م، ويحتفي العالم بها في 18 ديسمبر.', 'بقيت مفهومة أكثر من 14 قرنًا لأن الله حفظها بحفظ القرآن، وهو أمر نادر بين لغات العالم.', 'خاصية الاشتقاق وثراء المفردات تجعلها قادرة على استيعاب المصطلحات الحديثة.', 'تحدياتها: الكتابة بحروف لاتينية، ومزج الكلام بكلمات أجنبية دون حاجة، وقلة القراءة بالفصحى، وقلة المحتوى العربي على الشبكة.', 'ليس المقصود رفض تعلم اللغات الأخرى؛ الفرق بين من يتعلم لغة ليضيفها إلى رصيده، ومن يتخلى عن لغته ظنًّا أن غيرها أرفع منها.'] },
+  2: { n: 'الألف اللينة في الأفعال الثلاثية', bl: 'الرسم الإملائي', unit: 'الوحدة الأولى', pg: '53–58',
+       facts: ['الألف اللينة: ألف ساكنة مفتوح ما قبلها، لا تأتي في أول الكلمة، وإنما في وسطها أو آخرها.', 'إذا كان الفعل الثلاثي مختومًا بألف لينة: إن كان أصلها واوًا كُتبت ألفًا قائمة (دعا – يدعو)، وإن كان أصلها ياءً كُتبت على صورة الياء (بنى – يبني).', 'نعرف الأصل بصياغة المضارع، أو بالمصدر، أو بإسناد الفعل إلى تاء الفاعل: رمى ← يرمي، رميت، رميًا.'] },
+  3: { n: 'اسم الفاعل', bl: 'الصنف اللغوي', unit: 'الوحدة الأولى', pg: '62–67',
+       facts: ['اسم الفاعل: اسم مشتق من الفعل المبني للمعلوم، يدل على من وقع منه الفعل أو اتصف به.', 'يُصاغ من الثلاثي على وزن (فاعِل): كفل ← كافل.', 'ومن غير الثلاثي على صورة مضارعه مع إبدال حرف المضارعة ميمًا مضمومة، وكسر ما قبل الآخر: يتكاتف ← مُتكاتِف.', 'إذا كان وسط الثلاثي ألفًا قُلبت همزة: قال ← قائل، صام ← صائم.'] },
+  4: { n: 'أسلوب القسم', bl: 'الأسلوب اللغوي', unit: 'الوحدة الأولى', pg: '68–71',
+       facts: ['القسم: الحلف واليمين، وهو تأكيد الشيء بذكر مُعظَّم بصيغة مخصوصة. وهو من الأساليب غير الطلبية.', 'مكوناته: أداة القسم، والمقسم به، وجواب القسم.', 'يكون بحروف: الواو، والباء، والتاء. وبأفعال: أقسم، أحلف. وبصيغ أخرى: يمين الله، ايم الله، ايمن الله.', 'لا يُقسم إلا بالله أو بصفة من صفاته، ولا يكون القسم إلا على شيء يمكن الوفاء به.'] },
+  5: { n: 'الحال', bl: 'الوظيفة النحوية', unit: 'الوحدة الأولى', pg: '72–78',
+       facts: ['الحال: اسم نكرة منصوب يبين هيئة صاحبه وقت حدوث الفعل.', 'صاحب الحال: اسم معرفة، قد يكون فاعلًا أو مفعولًا به أو نائب فاعل.', 'تطابق الحال صاحبها في التذكير والتأنيث، وفي العدد (الإفراد أو التثنية أو الجمع).', 'أنواعها: مفردة، جملة اسمية، جملة فعلية. والحال الجملة تُعرب في محل نصب حال.', 'لا بد للحال الجملة من رابط: الواو، أو الضمير، أو الواو والضمير معًا.'] }
+};
+
+const BANK = [
+  // ═════════ 1) الفهم القرائي ═════════
+  { id: 'R-01', l: 1, p: 'نص الفهم القرائي س1', lv: 1, t: 'mcq', q: 'في أيّ عام أُقرّت العربية لغةً رسمية في الأمم المتحدة؟', o: ['1973م', '1948م', '1990م', '2012م'], ex: 'النص: «وهو اليوم الذي أُقرّت فيه العربية لغةً رسمية في الأمم المتحدة عام 1973م».' },
+  { id: 'R-02', l: 1, p: 'نص الفهم القرائي', lv: 1, t: 'mcq', q: 'في أي يوم يحتفي العالم باليوم العالمي للغة العربية؟', o: ['الثامن عشر من ديسمبر', 'الثامن عشر من نوفمبر', 'الأول من يناير', 'الثالث والعشرين من سبتمبر'], ex: 'النص: «في الثامن عشر من ديسمبر من كل عام، يحتفي العالم باليوم العالمي للغة العربية».' },
+  { id: 'R-03', l: 1, p: 'نص الفهم القرائي', lv: 2, t: 'mcq', q: 'العربية واحدة من كم لغة رسمية في الأمم المتحدة؟', o: ['ست لغات', 'أربع لغات', 'عشر لغات', 'ثلاث لغات'], ex: 'النص: «لتصبح واحدة من ست لغات رسمية في هذه المنظمة الدولية».' },
+  { id: 'R-04', l: 1, p: 'نص الفهم القرائي', lv: 2, t: 'mcq', q: 'بماذا تُقاس قيمة العربية بحسب الكاتب؟', o: ['بما تحمله من تاريخ وهوية وحضارة', 'بالاعترافات الرسمية من المنظمات الدولية', 'بعدد الدول التي تتحدث بها اليوم', 'بعدد الكلمات الأجنبية التي دخلتها'], ex: 'النص: «غير أن قيمة العربية لا تُقاس بالاعترافات الرسمية، بل بما تحمله من تاريخ وهوية وحضارة».' },
+  { id: 'R-05', l: 1, p: 'نص الفهم القرائي س4', lv: 2, t: 'mcq', q: 'لماذا عدّ الكاتب بقاء العربية مفهومةً قرونًا طويلة أمرًا نادرًا؟', o: ['لأن لغات العالم تتغير حتى يصعب على أهلها فهم نصوصها القديمة', 'لأن العربية لم يكتب بها أحد من العلماء في الطب والفلك', 'لأن العربية لم تدخل أي لغة أخرى من لغات العالم المعروفة اليوم', 'لأن عدد المتحدثين بالعربية قليل جدًّا في العالم'], ex: 'النص: «فبقيت مفهومة لأبنائها رغم مرور أكثر من أربعة عشر قرنًا، وهو أمر نادر بين لغات العالم التي تتغير حتى يصعب على أهلها فهم نصوصها القديمة».' },
+  { id: 'R-06', l: 1, p: 'نص الفهم القرائي', lv: 1, t: 'mcq', q: 'ما سبب حفظ العربية بحسب النص؟', o: ['أن الله حفظها بحفظ كتابه', 'أن الأوروبيين ترجموا كتبها', 'أن الأمم المتحدة اعترفت بها', 'أنها تُكتب بحروف لاتينية'], ex: 'النص: «فالعربية لغة القرآن الكريم، وقد حفظها الله بحفظ كتابه».' },
+  { id: 'R-07', l: 1, p: 'نص الفهم القرائي س3', lv: 1, t: 'mcq', q: 'ما الخاصية التي تجعل العربية قادرة على استيعاب المصطلحات الحديثة؟', o: ['قدرتها على الاشتقاق وثراء مفرداتها', 'قلة مفرداتها وسهولة حفظها', 'كثرة حروفها الهجائية', 'كتابتها من اليمين إلى اليسار بحروف متصلة'], ex: 'النص: «وتتميز العربية بثراء مفرداتها وقدرتها على الاشتقاق… وهذه الخاصية تجعلها قادرة على استيعاب المصطلحات الحديثة».' },
+  { id: 'R-08', l: 1, p: 'نص الفهم القرائي س5', lv: 2, t: 'sort', q: 'أيّ هذه الكلمات مشتقة من الجذر «كتب»؟', bins: ['من الجذر «كتب»', 'ليست منه'],
+    items: [['كاتب', 0], ['مكتوب', 0], ['مكتبة', 0], ['كتابة', 0], ['كتيبة', 0], ['تكبير', 1], ['بكت', 1]], ex: 'على غرار مثال «علم» في النص (عالِم، معلوم، تعليم…): من «كتب» نشتق كاتب، مكتوب، مكتبة، كتابة، كتيبة. أما «تكبير» فمن «كبر»، و«بكت» من «بكى».' },
+  { id: 'R-09', l: 1, p: 'نص الفهم القرائي س2', lv: 2, t: 'sort', q: 'أيّها من التحديات التي تواجهها العربية اليوم كما ورد في النص؟', bins: ['تحدٍّ ورد في النص', 'لم يرد بوصفه تحديًا'],
+    items: [['الكتابة بحروف لاتينية', 0], ['مزج الكلام بكلمات أجنبية دون حاجة', 0], ['قلة الاهتمام بالقراءة بالفصحى', 0], ['المحتوى العربي على الشبكة أقل بكثير من حجم المتحدثين', 0], ['ثراء المفردات والقدرة على الاشتقاق', 1], ['تعلّم اللغات الأخرى لإضافتها إلى الرصيد', 1]],
+    ex: 'النص: «فبعض الشباب يكتبون بحروف لاتينية، أو يمزجون كلامهم بكلمات أجنبية دون حاجة… كما يقل الاهتمام بالقراءة باللغة الفصيحة… المحتوى العربي على الشبكة العالمية ما زال أقل بكثير من حجم المتحدثين». أما الاشتقاق فميزة، وتعلم اللغات ليس مرفوضًا.' },
+  { id: 'R-10', l: 1, p: 'نص الفهم القرائي س6', lv: 2, t: 'mcq', q: 'أيّ التصرفات الآتية يعبّر عن الاعتزاز بالعربية دون رفض اللغات الأخرى؟', o: ['إتقان الإنجليزية مع الحرص على سلامة الكتابة بالعربية', 'الكتابة بالعربية بحروف لاتينية', 'استبدال الكلمات العربية بكلمات أجنبية دائمًا في الحديث', 'ترك تعلم اللغات الأجنبية'], ex: 'النص: «وليس المقصود رفض تعلم اللغات الأخرى؛ فإتقانها مهارة نافعة… لكن الفرق كبير بين من يتعلم لغة جديدة ليضيفها إلى رصيده، ومن يتخلى عن لغته».' },
+  { id: 'R-11', l: 1, p: 'نص الفهم القرائي س7', lv: 1, t: 'mcq', q: 'ما الغرض الرئيس للكاتب من هذا النص؟', o: ['إبراز قيمة العربية والدعوة إلى الحفاظ عليها', 'الدعوة إلى رفض اللغات الأجنبية', 'سرد تاريخ الأمم المتحدة ولغاتها الرسمية الست', 'تعليم قواعد الاشتقاق'], ex: 'النص كله يبرز قيمة العربية وتحدياتها، ويختم: «إن الحفاظ على العربية مسؤولية فردية…».' },
+  { id: 'R-12', l: 1, p: 'نص الفهم القرائي س8', lv: 3, t: 'mcq', q: 'فرّق الكاتب بين نوعين من متعلمي اللغات الأجنبية. ما هما؟', o: ['من يتعلمها ليضيفها لرصيده، ومن يتخلى عن لغته ظنًّا أن غيرها أرفع', 'من يتعلم لغة للسفر والسياحة، ومن يتعلمها للعمل في الشركات الكبرى', 'من يتعلم الإنجليزية، ومن يتعلم الفرنسية والإسبانية', 'من يتعلم في المدرسة النظامية، ومن يتعلم بالتطبيقات الذكية الحديثة'], ex: 'النص: «لكن الفرق كبير بين من يتعلم لغة جديدة ليضيفها إلى رصيده، ومن يتخلى عن لغته ظنًّا أن غيرها أرفع منها».' },
+  { id: 'R-13', l: 1, p: 'نص الفهم القرائي', lv: 2, t: 'mcq', q: 'ما الكلمات العربية الأصل التي ذكرها النص أنها دخلت اللغات الأوروبية؟', o: ['الجبر، والكيمياء، والسكر، والقطن', 'الطب، والفلك، والفلسفة، والرياضيات', 'الكتاب، والقلم، والمكتبة، والمدرسة', 'الحاسوب، والهاتف، والشبكة، والتطبيق'], ex: 'النص: «فدخلت اللغات الأوروبية كلمات مثل: الجبر، والكيمياء، والسكر، والقطن».' },
+  { id: 'R-14', l: 1, p: 'نص الفهم القرائي', lv: 3, t: 'mcq', q: 'بماذا استدلّ الكاتب على أن «اللغة القوية هي التي تحمل علمًا نافعًا»؟', o: ['بانتقال ألفاظ عربية إلى لغات العالم في أثناء ازدهار الحضارة الإسلامية', 'بإقرار العربية لغةً رسمية في الأمم المتحدة عام 1973م', 'بأن المحتوى العربي على الشبكة العالمية ما زال قليلًا مقارنة بالمتحدثين', 'بأن بعض الشباب يكتبون العربية بحروف لاتينية'], ex: 'النص: «فقد انتقلت كثير من ألفاظها إلى لغات العالم في أثناء ازدهار الحضارة الإسلامية… وهذا شاهد على أن اللغة القوية هي التي تحمل علمًا نافعًا».' },
+  { id: 'R-15', l: 1, p: 'نص الفهم القرائي', lv: 2, t: 'mcq', q: 'متى تزداد اللغة قوة وحيوية بحسب النص؟', o: ['كلما استعملها الناس في تفكيرهم وحوارهم وإبداعهم', 'كلما حُفظت في المعاجم والكتب بعيدًا عن ألسنة الناس', 'كلما قلّ عدد كلماتها وسهلت قواعدها', 'كلما مُزجت بكلمات أجنبية كثيرة'], ex: 'النص: «كما أن اللغة لا تعيش في المعاجم وحدها، بل تحيا على ألسنة أهلها؛ فكلما استعملها الناس في تفكيرهم وحوارهم وإبداعهم ازدادت قوة وحيوية».' },
+  { id: 'R-16', l: 1, p: 'نص الفهم القرائي', lv: 3, t: 'mcq', q: 'في قول الكاتب: «فاللغة ليست أداة تواصل فحسب، بل هي وعاء الفكر، ومرآة الهوية»، ماذا يقصد؟', o: ['أن اللغة تحمل فكر الأمة وتعبّر عن هويتها، لا مجرد كلام', 'أن اللغة أداة للتواصل فقط ولا علاقة لها بالهوية أو الفكر', 'أن اللغة تُحفظ في الأوعية والمرايا والمعاجم', 'أن كل لغة أجنبية تصلح لتكون هوية للعرب وتحمل فكرهم'], ex: 'خاتمة النص: اللغة «وعاء الفكر، ومرآة الهوية، وجسرٌ يربطنا بماضينا ويعبر بنا إلى مستقبلنا».' },
+
+  // ═════════ 2) الألف اللينة ═════════
+  { id: 'A-01', l: 2, p: '54 · ورقة العمل', lv: 1, t: 'mcq', q: 'الألف اللينة هي ألف:', o: ['ساكنة مفتوح ما قبلها', 'متحركة مضموم ما قبلها', 'ساكنة مكسور ما قبلها', 'تأتي في أول الكلمة'], ex: 'ص 54 (أعلم أن): «الألف اللينة: هي ألف ساكنة مفتوح ما قبلها… وهي لا تأتي في أول الكلمة؛ لأنها ساكنة».' },
+  { id: 'A-02', l: 2, p: '54', lv: 1, t: 'mcq', q: 'لماذا لا تأتي الألف اللينة في أول الكلمة؟', o: ['لأنها ساكنة', 'لأنها متحركة', 'لأن أصلها واو', 'لأن أصلها ياء'], ex: 'ص 54: «وهي لا تأتي في أول الكلمة؛ لأنها ساكنة، وإنما تقع في وسط الكلمة، أو في آخرها».' },
+  { id: 'A-03', l: 2, p: '57', lv: 1, t: 'mcq', q: 'الفعل الثلاثي المختوم بألف لينة أصلها واو، تُكتب ألفه:', o: ['ألفًا قائمة (ا)', 'على صورة الياء (ى)', 'همزة على السطر (ء)', 'تاءً مربوطة (ة)'], ex: 'ص 57 (قاعدة الدرس): «فإن كان أصلها الواو كُتبت ألفًا قائمة».' },
+  { id: 'A-04', l: 2, p: '57', lv: 1, t: 'mcq', q: 'الفعل الثلاثي المختوم بألف لينة أصلها ياء، تُكتب ألفه:', o: ['على صورة الياء (ى)', 'ألفًا قائمة (ا)', 'همزة على السطر (ء)', 'ألفًا ممدودة (آ)'], ex: 'ص 57: «وإن كان أصلها الياء كُتبت ألفًا على صورة الياء».' },
+  { id: 'A-05', l: 2, p: '57 · ورقة العمل', lv: 1, t: 'mcq', q: 'أيّ هذه ليست طريقة لمعرفة أصل الألف اللينة في الفعل الثلاثي؟', o: ['إدخال (ال) على الفعل', 'صياغة المضارع منه', 'معرفة مصدره', 'إسناده إلى تاء الفاعل'], ex: 'ص 57: «ومما يساعد على معرفة هذا الأصل: ملاحظة المصدر، أو صياغة المضارع، أو إسنادها إلى تاء الفاعل». و(ال) لا تدخل على الأفعال.' },
+  { id: 'A-06', l: 2, p: 'ورقة العمل س1', lv: 1, t: 'mcq', q: 'الفعل الذي كُتبت ألفه قائمة لأن أصلها الواو:', o: ['سما', 'رمى', 'هدى', 'قضى'], ex: 'ورقة العمل: سما ← يسمو (أصلها واو). أما رمى ← يرمي، هدى ← يهدي، قضى ← يقضي (أصلها ياء).' },
+  { id: 'A-07', l: 2, p: 'ورقة العمل س2', lv: 2, t: 'sort', q: 'صنّف الأفعال حسب رسم ألفها اللينة:', bins: ['ألف قائمة (أصلها واو)', 'على صورة الياء (أصلها ياء)'],
+    items: [['عفا', 0], ['غزا', 0], ['دعا', 0], ['علا', 0], ['سعى', 1], ['كوى', 1], ['حمى', 1], ['بنى', 1]], ex: 'ورقة العمل وص 55: عفا يعفو، غزا يغزو، دعا يدعو، علا يعلو (واو). سعى (سعيت)، كوى يكوي، حمى يحمي، بنى يبني (ياء).' },
+  { id: 'A-08', l: 2, p: '54–56', lv: 2, t: 'sort', q: 'صنّف أفعال ص 54 حسب أصل الألف:', bins: ['أصلها واو', 'أصلها ياء'],
+    items: [['دعا', 0], ['سما', 0], ['حكى', 1], ['رمى', 1], ['كوى', 1], ['هوى', 1]], ex: 'دعا يدعو، سما يسمو (واو). حكى يحكي، رمى يرمي، كوى يكوي، هوى يهوي (ياء).' },
+  { id: 'A-09', l: 2, p: 'ورقة العمل س3', lv: 2, t: 'mcq', q: 'المضارع (يشكو). الماضي منه بالألف المناسبة:', o: ['شكا — أصلها الواو', 'شكى — أصلها الياء', 'شكا — أصلها الياء', 'شكى — أصلها الواو'], ex: 'ورقة العمل: يشكو ← شكا (الأصل واو فتُكتب قائمة).' },
+  { id: 'A-10', l: 2, p: 'ورقة العمل س3', lv: 2, t: 'mcq', q: 'المضارع (يهوي). الماضي منه بالألف المناسبة:', o: ['هوى — أصلها الياء', 'هوا — أصلها الواو', 'هوا — أصلها الياء', 'هوى — أصلها الواو'], ex: 'ورقة العمل: يهوي ← هوى (الأصل ياء فتُكتب على صورة الياء).' },
+  { id: 'A-11', l: 2, p: 'ورقة العمل س3', lv: 2, t: 'mcq', q: 'المضارع (يرجو). الماضي منه بالألف المناسبة:', o: ['رجا — أصلها الواو', 'رجى — أصلها الياء', 'رجا — أصلها الياء', 'رجى — أصلها الواو'], ex: 'ورقة العمل: يرجو ← رجا (الأصل واو).' },
+  { id: 'A-12', l: 2, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: 'الفعل (دنا): ما الدليل على أصل ألفه بطريقة المصدر؟', o: ['دُنُوّ ← أصلها الواو', 'دَنَيْتُ ← أصلها الياء', 'يدني ← أصلها الياء', 'دانٍ ← أصلها الياء'], ex: 'ورقة العمل: دنا ← المصدر دُنُوّ ← أصلها الواو.' },
+  { id: 'A-13', l: 2, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: 'الفعل (رمى): ما الدليل على أصل ألفه بإسناده إلى تاء الفاعل؟', o: ['رَمَيْتُ ← أصلها الياء', 'رَمَوْتُ ← أصلها الواو', 'رَمْيًا ← أصلها الياء', 'يرمي ← أصلها الياء'], ex: 'ورقة العمل: رمى ← رَمَيْتُ ← أصلها الياء. (رميًا هو المصدر، ويرمي هو المضارع، والسؤال عن تاء الفاعل).' },
+  { id: 'A-14', l: 2, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: 'الفعل (تلا): ما الدليل على أصل ألفه بطريقة المصدر؟', o: ['تِلاوة ← أصلها الواو', 'تَلَيْتُ ← أصلها الياء', 'يتلي ← أصلها الياء', 'تالٍ ← أصلها الياء'], ex: 'ورقة العمل: تلا ← المصدر تِلاوة ← أصلها الواو.' },
+  { id: 'A-15', l: 2, p: 'ورقة العمل س5', lv: 2, t: 'mcq', q: 'صحّح الخطأ الإملائي: «دعى المعلم إلى احترام حقوق الآخرين».', o: ['دعا؛ لأن أصل الألف واو (يدعو) فتُكتب قائمة', 'دعى صحيحة؛ لأن أصل الألف ياء (يدعي) فتُكتب على صورة الياء', 'دعاء؛ لأن آخرها همزة على السطر', 'دعي؛ لأن الفعل مبني للمجهول'], ex: 'ورقة العمل: الصواب «دعا»؛ أصل الألف واو (يدعو) فتُكتب قائمة.' },
+  { id: 'A-16', l: 2, p: 'ورقة العمل س5', lv: 2, t: 'mcq', q: 'صحّح الخطأ الإملائي: «قضا القاضي بالعدل».', o: ['قضى؛ لأن أصل الألف ياء (يقضي) فتُكتب على صورة الياء', 'قضا صحيحة؛ لأن أصل الألف واو (يقضو) فتُكتب ألفًا قائمة', 'قضاء؛ لأن آخرها همزة على السطر', 'قضي؛ لأن الفعل مبني للمجهول'], ex: 'ورقة العمل: الصواب «قضى»؛ أصل الألف ياء (يقضي).' },
+  { id: 'A-17', l: 2, p: '55', lv: 2, t: 'mcq', q: 'في الآية: ﴿وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ﴾، لماذا كُتبت ألف (قضى) على صورة الياء؟', o: ['لأن أصلها الياء: يقضي', 'لأن أصلها الواو: يقضو', 'لأنها في وسط الكلمة', 'لأن الفعل رباعي'], ex: 'ص 55–57: قضى ← يقضي، فالأصل ياء وتُكتب على صورة الياء.' },
+  { id: 'A-18', l: 2, p: '55', lv: 2, t: 'mcq', q: 'في قول الشاعر: «وإن يهدموا مجدي بنيتُ لهم مجدا»، ما الذي يدل عليه (بنيتُ)؟', o: ['أن أصل ألف (بنى) الياء؛ فتُكتب ياءً غير منقوطة', 'أن أصل ألف (بنى) الواو؛ فتُكتب قائمة', 'أن (بنى) فعل رباعي فلا تنطبق عليه قاعدة هذا الدرس', 'أن الألف اللينة تأتي في أول الكلمة دائمًا'], ex: 'ص 55–57: إسناد الفعل إلى تاء الفاعل (بنيت) يُظهر الياء؛ فالأصل ياء.' },
+  { id: 'A-19', l: 2, p: '55', lv: 3, t: 'sort', q: 'صنّف الأفعال الملوّنة في ص 55: (قضى – دعا – بدا – وعى – علا – بنى)', bins: ['ألف قائمة', 'على صورة الياء'],
+    items: [['دعا', 0], ['بدا', 0], ['علا', 0], ['قضى', 1], ['وعى', 1], ['بنى', 1]], ex: 'دعا يدعو، بدا يبدو، علا يعلو (واو → قائمة). قضى يقضي، وعى يعي/وعيت، بنى يبني (ياء → على صورة الياء).' },
+  { id: 'A-20', l: 2, p: '56', lv: 1, t: 'mcq', q: 'المضارع من (بنى):', o: ['يبني', 'يبنو', 'يبنا', 'يبنى'], ex: 'ص 56 (المثال المعطى): بنى ← يبني.' },
+  { id: 'A-21', l: 2, p: 'ورقة العمل', lv: 3, t: 'mcq', q: 'أيّ الجمل الآتية فيها فعل ثلاثي ألفه قائمة؟', o: ['دعا الإسلامُ إلى برّ الوالدين.', 'سعى الابنُ في خدمة أمّه وأبيه.', 'قضى القاضي بالعدل.', 'بنى الرجلُ بيتًا لوالديه.'], ex: 'ورقة العمل (س6): «دعا الإسلام إلى برّ الوالدين» ألفه قائمة (يدعو). سعى، قضى، بنى على صورة الياء.' },
+
+  // ═════════ 3) اسم الفاعل ═════════
+  { id: 'F-01', l: 3, p: '65', lv: 1, t: 'mcq', q: 'ما اسم الفاعل؟', o: ['اسم مشتق من الفعل المبني للمعلوم، يدل على من وقع منه الفعل أو اتصف به', 'اسم مشتق من الفعل المبني للمجهول، يدل على من وقع عليه الفعل دائمًا وأبدًا', 'فعل يدل على حدث مقترن بزمن ماضٍ، ويُصاغ دائمًا على وزن فَعَلَ', 'اسم نكرة منصوب يبين هيئة صاحبه وقت حدوث الفعل في الجملة دائمًا'], ex: 'ص 65 (أستنتج): «اسم الفاعل: اسم مشتق من الفعل المبني للمعلوم، يدل على من وقع منه الفعل أو اتصف به».' },
+  { id: 'F-02', l: 3, p: '65', lv: 1, t: 'mcq', q: 'يُصاغ اسم الفاعل من الفعل الثلاثي على وزن:', o: ['فاعِل', 'مفعول', 'فعيل', 'مُفاعَل'], ex: 'ص 65: «من الفعل الثلاثي على وزن: فاعِل».' },
+  { id: 'F-03', l: 3, p: '65', lv: 2, t: 'mcq', q: 'كيف يُصاغ اسم الفاعل من الفعل غير الثلاثي؟', o: ['على صورة مضارعه مع إبدال حرف المضارعة ميمًا مضمومة، وكسر ما قبل الآخر', 'على صورة مضارعه مع إبدال حرف المضارعة ميمًا مضمومة، وفتح ما قبل الآخر', 'على وزن فاعِل دائمًا مهما كان عدد حروف الفعل', 'على صورة الماضي مع زيادة ألف بعد الحرف الأول'], ex: 'ص 65: «ومن الفعل غير الثلاثي على صورة مضارعه مع إبدال حرف المضارعة ميمًا مضمومة، وكسر ما قبل الآخر».' },
+  { id: 'F-04', l: 3, p: '63', lv: 1, t: 'mcq', q: 'في الحديث: «أنا وكافل اليتيم في الجنة هكذا»، كلمة (كافل) اسم فاعل من الفعل:', o: ['كفل', 'تكفّل', 'كافَلَ', 'أكفل'], ex: 'ص 63: (كافل) اسم مشتق من الفعل الثلاثي (كَفَل) على وزن فاعل، ويزيد عليه بحرف الألف.' },
+  { id: 'F-05', l: 3, p: '63', lv: 2, t: 'mcq', q: 'الاسم (كافل) يزيد عن الفعل (كَفَلَ) بحرف هو:', o: ['الألف', 'الميم', 'الياء', 'التاء'], ex: 'ص 63: «ألاحظ أن الاسم (كافل) يزيد عن الفعل (كَفَلَ) بحرف هو الألف».' },
+  { id: 'F-06', l: 3, p: '63', lv: 2, t: 'mcq', q: 'كلمة (صالحين) في قوله تعالى: ﴿إِن تَكُونُوا صَالِحِينَ﴾، مفردها (صالح)، وهو اسم فاعل من الفعل:', o: ['صلَح', 'أصلَح', 'صالَح', 'تصالَح'], ex: 'ص 63: كلمة (صالح) اسم مشتق من الفعل الثلاثي (صلح) على وزن فاعل.' },
+  { id: 'F-07', l: 3, p: '64', lv: 2, t: 'mcq', q: 'في قول حافظ إبراهيم: «لو تعلمون لقائلٍ فعّال»، كلمة (قائل):', o: ['اسم فاعل من (قال)، وزنها فاعِل، وأُبدلت ألفه همزة', 'اسم مفعول من (قال)، وزنها مفعول، ولم تُقلب ألفه', 'اسم فاعل من (أقال)، على صورة المضارع بميم مضمومة أوله', 'فعل ماضٍ من (قال) مسند إلى الغائب المفرد'], ex: 'ص 64: قائل اسم فاعل مشتق من الفعل (قال) على وزن فاعل. و(أعلم أن): «عند صياغة اسم الفاعل من الفعل الثلاثي الذي وسطه ألف تقلب ألفه همزة».' },
+  { id: 'F-08', l: 3, p: '64', lv: 2, t: 'mcq', q: '«المسلمون متكاتفون فيما بينهم». الفعل الماضي الذي اشتُق منه (متكاتف):', o: ['تكاتف، وعدد حروفه خمسة', 'كتف، وعدد حروفه ثلاثة', 'كاتف، وعدد حروفه أربعة', 'يتكاتف، وعدد حروفه ستة'], ex: 'ص 64: الفعل (تكاتف)، وعدد حروفه خمسة: ت ك ا ت ف. ومضارعه يتكاتف.' },
+  { id: 'F-09', l: 3, p: '64', lv: 3, t: 'mcq', q: 'ما التغيير الذي طرأ على المضارع (يتكاتف) عندما صيغ منه (مُتكاتِف)؟', o: ['أُبدلت الياء ميمًا مضمومة، وكُسر ما قبل الآخر', 'أُبدلت الياء ميمًا مفتوحة، وفُتح ما قبل الآخر', 'زيدت ألف بعد الحرف الأول فقط', 'حُذفت التاء وأُبدلت الياء ميمًا'], ex: 'ص 64–65: يتكاتَف ← مُتكاتِف: تغييران؛ إبدال حرف المضارعة ميمًا مضمومة، وكسر ما قبل الآخر.' },
+  { id: 'F-10', l: 3, p: '65', lv: 3, t: 'mcq', q: 'عندما صغنا (مُبذِّر) من (يُبذِّر) أجرينا تغييرًا واحدًا فقط. لماذا؟', o: ['لأن ما قبل الآخر في (يُبذِّر) مكسور أصلًا', 'لأن الفعل (بذّر) ثلاثي فيُصاغ منه على وزن فاعل', 'لأن حرف المضارعة في (يُبذِّر) ميم أصلًا', 'لأن (مبذّر) اسم مفعول وليس اسم فاعل من الفعل'], ex: 'ص 65: يُبذِّر ← مُبذِّر: أُبدلت الياء ميمًا مضمومة فقط؛ لأن ما قبل الآخر (الذال) مكسور في المضارع أصلًا، بخلاف (يتكاتَف) المفتوح.' },
+  { id: 'F-11', l: 3, p: '65', lv: 2, t: 'mcq', q: 'في قوله تعالى: ﴿إِنَّ الْمُبَذِّرِينَ كَانُوا إِخْوَانَ الشَّيَاطِينِ﴾، الفعل الماضي الذي اشتُق منه (مبذّر):', o: ['بذّر، وعدد حروفه أربعة', 'بذر، وعدد حروفه ثلاثة', 'تبذّر، وعدد حروفه خمسة', 'يبذّر، وعدد حروفه خمسة'], ex: 'ص 65: الفعل (بذّر) رباعي: ب ذ ذ ر (الذال مشددة = حرفان)، ومضارعه يُبذِّر.' },
+  { id: 'F-12', l: 3, p: '64', lv: 1, t: 'mcq', q: 'الفعل الذي عدد حروفه أكثر من ثلاثة:', o: ['لا يُصاغ الاسم منه على وزن فاعل', 'يُصاغ الاسم منه على وزن فاعل دائمًا', 'لا يُصاغ منه اسم فاعل أبدًا', 'يُصاغ منه على وزن مفعول'], ex: 'ص 64: «ألاحظ أن الفعل الذي عدد أحرفه أكثر من ثلاثة أحرف لا يُصاغ الاسم منه على وزن فاعل».' },
+  { id: 'F-13', l: 3, p: '67 · ورقة العمل س3', lv: 2, t: 'sort', q: 'صُغ اسم الفاعل من الأفعال الآتية (ص 67):', bins: ['جاعِل', 'مُتسوِّل', 'سائِل', 'هادٍ', 'مُعلِّم'],
+    items: [['جَعَلَ', 0], ['تسوَّلَ', 1], ['سألَ', 2], ['هدى', 3], ['علَّمَ', 4]], ex: 'ص 67 ونموذج إجابة الورقة: جعل ← جاعل، تسوّل ← متسوّل، سأل ← سائل، هدى ← هادٍ، علّم ← معلّم.' },
+  { id: 'F-14', l: 3, p: 'ورقة العمل س1', lv: 2, t: 'mcq', q: 'اسم الفاعل من الفعل (استغفر):', o: ['مُستغفِر', 'مُستغفَر', 'غافِر', 'استغفار'], ex: 'نموذج إجابة الورقة: مُستغفِر (بكسر ما قبل الآخر). أما مُستغفَر فاسم مفعول، واستغفار مصدر.' },
+  { id: 'F-15', l: 3, p: 'ورقة العمل س1', lv: 2, t: 'mcq', q: 'اسم الفاعل من الفعل (صام):', o: ['صائم', 'صايم', 'مصوم', 'صوّام'], ex: 'نموذج إجابة الورقة: صائم؛ وسط الفعل الثلاثي ألف فتُقلب همزة.' },
+  { id: 'F-16', l: 3, p: 'ورقة العمل س1', lv: 2, t: 'mcq', q: 'الكلمة التي ليست اسم فاعل:', o: ['مكتوب', 'كافل', 'متكاتف', 'مبذّر'], ex: 'نموذج إجابة الورقة: (مكتوب) على وزن مفعول، فهو ليس اسم فاعل.' },
+  { id: 'F-17', l: 3, p: 'ورقة العمل س2', lv: 2, t: 'sort', q: 'صنّف أسماء الفاعل حسب الفعل المشتقة منه:', bins: ['من فعل ثلاثي', 'من فعل غير ثلاثي'],
+    items: [['ناصِر', 0], ['قارئ', 0], ['شاكِر', 0], ['مُحسِن', 1], ['مُتعاوِن', 1], ['مُجتهِد', 1]], ex: 'نموذج إجابة الورقة: ناصر، قارئ، شاكر من ثلاثي. محسن، متعاون، مجتهد من غير ثلاثي.' },
+  { id: 'F-18', l: 3, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: '«الناصحُ أمينٌ». الوظيفة النحوية والدلالة الصرفية لكلمة (الناصح):', o: ['مبتدأ مرفوع — اسم فاعل من (نصح)', 'مفعول به منصوب — اسم فاعل من (نصح)', 'مبتدأ مرفوع — اسم مفعول من (نصح)', 'خبر مرفوع — اسم فاعل من (نصح)'], ex: 'نموذج إجابة الورقة: مبتدأ مرفوع – اسم فاعل من (نصح).' },
+  { id: 'F-19', l: 3, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: '«احترمتُ الناصحَ». الوظيفة النحوية والدلالة الصرفية لكلمة (الناصح):', o: ['مفعول به منصوب — اسم فاعل من (نصح)', 'مبتدأ مرفوع — اسم فاعل من (نصح)', 'فاعل مرفوع — اسم فاعل من (نصح)', 'مفعول به منصوب — اسم مفعول من (نصح)'], ex: 'نموذج إجابة الورقة: مفعول به منصوب – اسم فاعل من (نصح).' },
+  { id: 'F-20', l: 3, p: '66', lv: 3, t: 'mcq', q: '«أطلقت المملكة برنامجًا شاملًا… / بناء وطنٍ شامخٍ». ما الذي تشترك فيه (شاملًا) و(شامخٍ)؟', o: ['كلتاهما اسم فاعل صرفيًّا، ولكل منهما وظيفة نحوية', 'كلتاهما فعل ماضٍ ثلاثي مبني على الفتح في الجملة', 'كلتاهما اسم مفعول من فعل غير ثلاثي', 'كلتاهما حال منصوبة لا وظيفة نحوية لها ولا دلالة صرفية'], ex: 'ص 66 (تفكير ناقد): «كلمتا (شامل) و(شامخ) لهما وظيفة نحوية، وفي الوقت نفسه دلالة صرفية» — صرفيًّا: اسم فاعل من شمل وشمخ؛ ونحويًّا: صفة (نعت) لما قبلها.' },
+  { id: 'F-21', l: 3, p: '66', lv: 2, t: 'sort', q: 'حوّل إلى المؤنث (ص 66):', bins: ['مُحسِنة', 'ساهِرة', 'مُجاوِرة'],
+    items: [['مُحسِن', 0], ['ساهِر', 1], ['مُجاوِر', 2]], ex: 'ص 66: محسن ← محسنة، ساهر ← ساهرة، مجاور ← مجاورة.' },
+  { id: 'F-22', l: 3, p: '67 الواجب', lv: 2, t: 'mcq', q: 'لقب بصيغة اسم الفاعل لـ«أمي التي تعدل بين أبنائها»:', o: ['أمي العادلة', 'أمي المعدولة', 'أمي العدل', 'أمي العدالة'], ex: 'ص 67 (الواجب): على غرار (أبي الموجِّه): عدل ← العادلة (اسم فاعل من الثلاثي على وزن فاعلة).' },
+  { id: 'F-23', l: 3, p: '67 الواجب', lv: 2, t: 'mcq', q: 'لقب بصيغة اسم الفاعل لـ«قريبتي فاطمة التي تُحسن لجارتها»:', o: ['فاطمة المُحسِنة', 'فاطمة المُحسَنة', 'فاطمة الحاسنة', 'فاطمة الحسناء'], ex: 'ص 67: أحسن (غير ثلاثي) ← يُحسِن ← مُحسِنة (بكسر ما قبل الآخر).' },
+  { id: 'F-24', l: 3, p: 'ورقة العمل س5', lv: 3, t: 'mcq', q: '«اسم الفاعل من (قال): قايل». الحكم:', o: ['خطأ، والصواب: قائل؛ لأن الألف في وسط الثلاثي تُقلب همزة', 'صحيح؛ لأن الألف في وسط الثلاثي تُقلب ياء', 'خطأ، والصواب: مَقُول؛ لأنه من فعل ثلاثي', 'خطأ، والصواب: مُقيل؛ لأنه من فعل غير ثلاثي على صورة مضارعه'], ex: 'نموذج إجابة الورقة: الصواب «قائل»؛ الألف في وسط الثلاثي تُقلب همزة.' },
+  { id: 'F-25', l: 3, p: '62', lv: 1, t: 'mcq', q: 'في الميزان الصرفي، الحرف الأول من الكلمة يقابله:', o: ['الفاء', 'العين', 'اللام', 'الميم'], ex: 'ص 62 (إضاءة): «الفاء تقابل الحرف الأول، والعين تقابل الحرف الثاني، واللام تقابل الحرف الثالث».' },
+
+  // ═════════ 4) القسم ═════════
+  { id: 'Q-01', l: 4, p: '68 · ورقة العمل', lv: 1, t: 'mcq', q: 'ما القسم؟', o: ['الحلف: تأكيد الشيء بذكر معظَّم بصيغة مخصوصة', 'طلب حصول الشيء المحبوب الممكن الوقوع في المستقبل', 'مدح شيء أو شخص بأسلوب يدل على الإعجاب به', 'السؤال عن شيء مجهول بأداة من أدوات الاستفهام'], ex: 'ص 68 (أعلم أن): «القسم: هو الحلف واليمين… وهو تأكيد الشيء بذكر معظَّم بصيغة مخصوصة».' },
+  { id: 'Q-02', l: 4, p: '68 · ورقة العمل', lv: 1, t: 'mcq', q: 'القسم من الأساليب:', o: ['غير الطلبية', 'الطلبية', 'الإنشائية الطلبية', 'الاستفهامية'], ex: 'ص 68 ونموذج الورقة: القسم من الأساليب غير الطلبية.' },
+  { id: 'Q-03', l: 4, p: '68', lv: 2, t: 'sort', q: 'الأساليب غير الطلبية (ص 68): صِل الكلمة بأسلوبها.', bins: ['أسلوب الترجي', 'أسلوب المدح', 'أسلوب الذم', 'أسلوب القسم'],
+    items: [['عسى', 0], ['نِعْمَ', 1], ['بِئْسَ', 2], ['والله', 3]], ex: 'ص 68 (التهيئة): عسى ← الترجي، نعم ← المدح، بئس ← الذم، والله ← القسم.' },
+  { id: 'Q-04', l: 4, p: '69 · ورقة العمل', lv: 1, t: 'mcq', q: 'مكونات أسلوب القسم:', o: ['أداة القسم، والمقسم به، وجواب القسم', 'أداة القسم، والمبتدأ، والخبر', 'الفعل، والفاعل، والمفعول به', 'أداة الشرط، وفعل الشرط، وجواب الشرط'], ex: 'ص 69 (أعلم أن): «مكونات أسلوب القسم: 1. أداة القسم 2. المقسم به 3. جواب القسم».' },
+  { id: 'Q-05', l: 4, p: '70 · ورقة العمل', lv: 1, t: 'mcq', q: 'من حروف القسم:', o: ['التاء', 'الفاء', 'اللام', 'السين'], ex: 'ص 70 ونموذج الورقة: حروف القسم: التاء، والباء، والواو.' },
+  { id: 'Q-06', l: 4, p: '70', lv: 2, t: 'sort', q: 'صنّف صيغ القسم (ص 70):', bins: ['بحروف', 'بأفعال', 'بصيغ أخرى'],
+    items: [['الواو', 0], ['الباء', 0], ['التاء', 0], ['أُقسِمُ', 1], ['أحلِفُ', 1], ['يمينُ الله', 2], ['ايمُ الله', 2], ['ايمنُ الله', 2]], ex: 'ص 70 (أستنتج): القسم بحروف (التاء، الباء، الواو)، وبأفعال (أقسم، أحلف)، وبصيغ أخرى (ايم الله، يمين الله، ايمن الله).' },
+  { id: 'Q-07', l: 4, p: 'ورقة العمل س1', lv: 1, t: 'mcq', q: 'جواب القسم في: «واللهِ لأؤدّينّ الأمانةَ»:', o: ['لأؤدّينّ الأمانةَ', 'الواو', 'الله', 'الأمانةَ (لأنها آخر الجملة)'], ex: 'نموذج إجابة الورقة: جواب القسم (لأؤدّينّ الأمانة)، والأداة الواو، والمقسم به الله.' },
+  { id: 'Q-08', l: 4, p: 'ورقة العمل س2', lv: 2, t: 'mcq', q: '«تاللهِ لأحفظنّ حقوقَ جاري». حدّد مكونات القسم:', o: ['الأداة: التاء — المقسم به: الله — الجواب: لأحفظنّ حقوق جاري', 'الأداة: الواو — المقسم به: الله — الجواب: لأحفظنّ حقوق جاري', 'الأداة: التاء — المقسم به: جاري — الجواب: لأحفظنّ', 'الأداة: اللام — المقسم به: الله — الجواب: حقوق جاري'], ex: 'نموذج إجابة الورقة: التاء — الله — لأحفظنّ حقوق جاري.' },
+  { id: 'Q-09', l: 4, p: 'ورقة العمل س2', lv: 2, t: 'mcq', q: '«أحلفُ باللهِ لن أهملَ واجبي». أداة القسم:', o: ['الفعل (أحلف) مع الباء', 'الواو فقط', 'التاء فقط', 'لن (أداة النفي في الجواب)'], ex: 'نموذج إجابة الورقة: الأداة: أحلف + الباء، المقسم به: الله، الجواب: لن أهمل واجبي.' },
+  { id: 'Q-10', l: 4, p: 'ورقة العمل س2', lv: 2, t: 'mcq', q: '«يمينُ اللهِ لأصدقنّ في قولي». جواب القسم:', o: ['لأصدقنّ في قولي', 'يمين', 'الله', 'في قولي (لأنها آخر الجملة)'], ex: 'نموذج إجابة الورقة: الأداة: يمين، المقسم به: الله، الجواب: لأصدقنّ في قولي.' },
+  { id: 'Q-11', l: 4, p: '71 أطبق', lv: 2, t: 'mcq', q: '«وطني منحني حقوقي كاملة، فوربِّ الكعبة لا أتخلف عن الدفاع عنه». المقسم به:', o: ['ربّ الكعبة', 'الواو', 'وطني', 'لا أتخلف عن الدفاع عنه'], ex: 'ص 71: الأداة الواو، والمقسم به (ربّ الكعبة)، والجواب (لا أتخلف عن الدفاع عنه).' },
+  { id: 'Q-12', l: 4, p: '71 أطبق', lv: 2, t: 'mcq', q: '«تاللهِ ما من معصية بعد الشرك أعظم من عقوق الوالدين». جواب القسم:', o: ['ما من معصية بعد الشرك أعظم من عقوق الوالدين', 'تالله', 'عقوق الوالدين فقط (لأنها آخر كلمتين في الجملة)', 'بعد الشرك (لأنها تأتي بعد أداة النفي)'], ex: 'ص 71: الأداة التاء، والمقسم به الله، والجواب: ما من معصية بعد الشرك أعظم من عقوق الوالدين.' },
+  { id: 'Q-13', l: 4, p: '71 أطبق', lv: 1, t: 'mcq', q: '«واللهِ لقد أنكر القرآنُ الكريمُ على الذين يقولون ولا يفعلون». أداة القسم:', o: ['الواو', 'اللام', 'قد', 'الباء'], ex: 'ص 71: الأداة الواو، والمقسم به الله، والجواب: لقد أنكر القرآن…' },
+  { id: 'Q-14', l: 4, p: 'ورقة العمل س4', lv: 3, t: 'mcq', q: '«استعنتُ باللهِ على أداء واجبي». هل هي قسم؟', o: ['ليست قسمًا؛ الباء للاستعانة، ولا جواب قسم', 'قسم؛ لأن فيها الباء ولفظ الجلالة', 'قسم؛ لأن فيها أداة ومقسمًا به وجوابًا للقسم', 'ليست قسمًا؛ لأن القسم لا يكون بالله'], ex: 'نموذج إجابة الورقة: ليس قسمًا؛ الباء للاستعانة، ولا جواب قسم.' },
+  { id: 'Q-15', l: 4, p: 'ورقة العمل س4', lv: 2, t: 'mcq', q: '«باللهِ ما أهملتُ واجبي». هل هي قسم؟', o: ['قسم؛ فيه أداة ومقسم به وجواب', 'ليست قسمًا؛ لأن الباء للاستعانة', 'ليست قسمًا؛ لأنه لا جواب له', 'ليست قسمًا؛ لأنه بدأ بحرف جر'], ex: 'نموذج إجابة الورقة: قسم؛ فيه أداة (الباء) ومقسم به (الله) وجواب (ما أهملت واجبي).' },
+  { id: 'Q-16', l: 4, p: '68 · ورقة العمل س5', lv: 2, t: 'mcq', q: '«وحياتِك لأزورنّك غدًا». قوّم العبارة:', o: ['خاطئة؛ لأنه لا يُقسم إلا بالله أو بصفاته', 'صحيحة؛ لأن فيها أداة ومقسمًا به وجوابًا', 'صحيحة؛ لأن القسم بالأشخاص جائز', 'خاطئة؛ لأن الواو ليست من حروف القسم الثلاثة'], ex: 'ص 68 ونموذج الورقة: «ليس لأحدٍ أن يُقسم إلا بالله عز وجل أو بصفة من صفاته»؛ فالعبارة خاطئة.' },
+  { id: 'Q-17', l: 4, p: '70 · ورقة العمل س5', lv: 2, t: 'mcq', q: '«أقسمتُ أن أطير بلا جناحين». قوّم العبارة:', o: ['خاطئة؛ لا يكون القسم إلا على ما يمكن الوفاء به', 'صحيحة؛ لأن الفعل (أقسم) من أفعال القسم', 'خاطئة؛ لأن (أقسم) ليس من أفعال القسم المعروفة', 'صحيحة؛ لأن جواب القسم مذكور بعد المقسم به كاملًا'], ex: 'ص 70 (إضاءة) ونموذج الورقة: «يجب ألا يكون القسم إلا على شيء يمكن الوفاء به».' },
+  { id: 'Q-18', l: 4, p: 'ورقة العمل س3', lv: 2, t: 'mcq', q: 'صُغ أسلوب قسم بالواو لعبارة: «الموظف الأمين يؤدي عمله بإتقان».', o: ['واللهِ إنّ الموظفَ الأمينَ يؤدي عملَه بإتقان.', 'باللهِ عليك أدِّ عملك بإتقان أيها الموظف الأمين.', 'نِعمَ الموظفُ الأمينُ يؤدي عمله.', 'عسى الموظفُ الأمينُ أن يؤدي عمله بإتقان.'], ex: 'نموذج إجابة الورقة: «والله إنّ الموظف الأمين يؤدي عمله بإتقان». (نعم للمدح، وعسى للترجي).' },
+  { id: 'Q-19', l: 4, p: 'ورقة العمل س3', lv: 2, t: 'mcq', q: 'صُغ أسلوب قسم بالفعل (أقسم) لعبارة: «ألتزم بمواعيد العمل».', o: ['أُقسمُ باللهِ لألتزمنّ بمواعيد العمل.', 'أُقسمُ بمواعيد العمل لألتزمنّ بها دائمًا.', 'واللهِ هل ألتزمُ بمواعيد العمل كلها؟', 'عسى أن ألتزمَ بمواعيد العمل.'], ex: 'نموذج إجابة الورقة: «أقسم بالله لألتزمنّ بمواعيد العمل». ولا يُقسم بالمواعيد لأنه لا يُقسم إلا بالله.' },
+  { id: 'Q-20', l: 4, p: '68', lv: 1, t: 'tf', s: 'لله عز وجل أن يُقسم بما شاء من مخلوقاته، وليس لأحد أن يُقسم إلا بالله أو بصفة من صفاته.', v: true,
+    fix: ['يجوز لكل أحد أن يُقسم بما شاء من المخلوقات.', 'لا يُقسم الله عز وجل بشيء من مخلوقاته أبدًا.', 'يجوز القسم بالآباء والأبناء والحياة.'], ex: 'ص 68 (أعلم أن)، ومثاله: ﴿ن وَالْقَلَمِ وَمَا يَسْطُرُونَ﴾.' },
+
+  // ═════════ 5) الحال ═════════
+  { id: 'H-01', l: 5, p: '73 · 78', lv: 1, t: 'mcq', q: 'ما الحال؟', o: ['اسم نكرة منصوب يبين هيئة صاحبه وقت حدوث الفعل', 'اسم معرفة مرفوع يبين هيئة صاحبه بعد حدوث الفعل', 'اسم نكرة مجرور يبين مقدار صاحبه قبل الفعل', 'فعل يدل على حدث مقترن بزمن الحاضر'], ex: 'ص 73 و78: «الحال اسم نكرة منصوب يبين هيئة صاحبه وقت حدوث الفعل».' },
+  { id: 'H-02', l: 5, p: '72 · ورقة العمل س1', lv: 1, t: 'mcq', q: 'الحال في: «يؤدي المسلمُ الصلاةَ خاشعًا»:', o: ['خاشعًا', 'المسلم', 'الصلاة', 'يؤدي'], ex: 'ص 72 ونموذج الورقة: (خاشعًا) تبين حال المسلم في أثناء صلاته.' },
+  { id: 'H-03', l: 5, p: '75 · ورقة العمل س1', lv: 1, t: 'mcq', q: 'صاحب الحال يكون غالبًا:', o: ['معرفة', 'نكرة', 'فعلًا', 'حرفًا'], ex: 'ص 75 ونموذج الورقة: «صاحب الحال: اسم معرفة».' },
+  { id: 'H-04', l: 5, p: '75 · 78', lv: 2, t: 'mcq', q: 'صاحب الحال قد يُعرب:', o: ['فاعلًا أو مفعولًا به أو نائب فاعل', 'مبتدأ أو خبرًا فقط', 'مجرورًا بحرف الجر فقط', 'حالًا أخرى منصوبة بالفتحة الظاهرة'], ex: 'ص 75 و78: «صاحب الحال: اسم معرفة، قد يكون الفاعل أو المفعول به أو نائب الفاعل».' },
+  { id: 'H-05', l: 5, p: '75 · 78', lv: 1, t: 'mcq', q: 'تطابق الحالُ صاحبَها في:', o: ['التذكير والتأنيث، والعدد', 'التعريف والتنكير فقط', 'الإعراب: الرفع والنصب', 'لا تطابقه في شيء من الأشياء أبدًا'], ex: 'ص 75 و78: «تطابق الحال صاحبها في التذكير والتأنيث، وفي العدد (الإفراد أو التثنية أو الجمع)». والحال نكرة وصاحبها معرفة فلا يتطابقان في التعريف.' },
+  { id: 'H-06', l: 5, p: '77 · 78', lv: 1, t: 'mcq', q: 'أنواع الحال:', o: ['مفردة، وجملة اسمية، وجملة فعلية', 'مفردة، ومثنى، وجمع تكسير، وجمع سالم', 'معرفة ونكرة', 'مرفوعة ومنصوبة ومجرورة'], ex: 'ص 77 (أستنتج): «تكون الحال مفردة، أو جملة اسمية، أو جملة فعلية».' },
+  { id: 'H-07', l: 5, p: '75', lv: 2, t: 'mcq', q: 'الحال إذا كانت جملة لا بد لها من رابط. الرابط قد يكون:', o: ['الواو، أو الضمير، أو الواو والضمير معًا', 'الفاء، أو ثمّ، أو أو، أو لكنّ، أو بل، أو حتى', 'حرف الجر فقط', 'أداة النفي فقط'], ex: 'ص 75 (أعلم أن): «قد يكون الرابط: الواو، أو الضمير، أو الواو والضمير معًا. الواو التي تسبق جملة الحال تسمى (واو الحال)».' },
+  { id: 'H-08', l: 5, p: '77', lv: 2, t: 'mcq', q: 'الحال الجملة تُعرب:', o: ['في محل نصب حال', 'في محل رفع خبر', 'حالًا منصوبة بالفتحة الظاهرة', 'في محل جر صفة'], ex: 'ص 77 (أعلم أن): «الحال الجملة تُعرب في محل نصب حال».' },
+  { id: 'H-09', l: 5, p: '73', lv: 2, t: 'mcq', q: '«ويقف قادة الوطن مشجعين على تقدّم الصناعة». إعراب (مشجعين):', o: ['حال منصوب وعلامة نصبه الياء؛ لأنه جمع مذكر سالم', 'حال منصوب وعلامة نصبه الفتحة الظاهرة على آخره', 'صفة مجرورة وعلامة جرها الياء؛ لأنه جمع مذكر سالم', 'خبر مرفوع وعلامة رفعه الواو؛ لأنه جمع مذكر سالم'], ex: 'ص 73 (أطبق ب): مشجعين حال منصوب وعلامة نصبه الياء؛ لأنه جمع مذكر سالم (على غرار «شاهدةً» المحلولة في الجدول).' },
+  { id: 'H-10', l: 5, p: '73', lv: 2, t: 'mcq', q: '«وتأتي المبادرة… شاهدةً على اهتمام حكومتنا الرشيدة بالصناعة». إعراب (شاهدةً):', o: ['حال منصوب وعلامة نصبه الفتحة الظاهرة على آخره', 'مفعول به منصوب وعلامة نصبه الفتحة', 'خبر مرفوع وعلامة رفعه الضمة', 'صفة مجرورة وعلامة جرها الكسرة الظاهرة على آخره'], ex: 'ص 73 (مثال محلول في الجدول): «شاهدة: حال منصوب وعلامة نصبه الفتحة الظاهرة على آخره».' },
+  { id: 'H-11', l: 5, p: '73', lv: 2, t: 'mcq', q: '«غذوتُك مولودًا». الحال ونوعها وصاحبها:', o: ['مولودًا — مفردة — صاحبها الكاف (ضمير المخاطب)', 'مولودًا — جملة فعلية — صاحبها التاء (ضمير المتكلم)', 'غذوتك — جملة فعلية — صاحبها الكاف', 'مولودًا — مفردة — صاحبها التاء (ضمير المتكلم)'], ex: 'ص 73 (أطبق أ): الحال (مولودًا) مفردة منصوبة بالفتحة، وصاحبها الكاف في (غذوتك) وهي المفعول به.' },
+  { id: 'H-12', l: 5, p: '74', lv: 2, t: 'mcq', q: '﴿وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا﴾. الحال وصاحبها:', o: ['صغيرًا — صاحبها ياء المتكلم، وموقعه مفعول به', 'صغيرًا — صاحبها ألف الاثنين، وموقعه الإعرابي فاعل', 'ارحمهما — صاحبها الهاء، وموقعه مفعول به', 'صغيرًا — صاحبها ربّ، وموقعه منادى منصوب'], ex: 'ص 74: «الحال: صغيرًا، صاحب الحال الضمير المتصل (ياء المتكلم) وهو ضمير، موقعه الإعرابي: مفعول به».' },
+  { id: 'H-13', l: 5, p: '74', lv: 3, t: 'mcq', q: '﴿وَمَن قُتِلَ مَظْلُومًا﴾. صاحب الحال وموقعه الإعرابي:', o: ['الضمير المستتر (هو) — نائب فاعل', 'الضمير المستتر (هو) — فاعل', 'مَن (اسم الشرط) — مفعول به مقدم', 'مظلومًا — نائب فاعل'], ex: 'ص 74: «الحال: مظلومًا، صاحب الحال الضمير المستتر (هو) وهو ضمير، موقعه الإعرابي: نائب فاعل» (لأن قُتل مبني للمجهول).' },
+  { id: 'H-14', l: 5, p: '74', lv: 2, t: 'mcq', q: '«نظر هارون الرشيد… إلى السحابة قائلًا». صاحب الحال وموقعه:', o: ['هارون الرشيد — فاعل', 'السحابة — مجرور', 'هارون الرشيد — مفعول به', 'قائلًا — فاعل'], ex: 'ص 74: «الحال: قائلًا، صاحب الحال: هارون الرشيد، وهو اسم، موقعه الإعرابي: فاعل».' },
+  { id: 'H-15', l: 5, p: 'ورقة العمل س2', lv: 3, t: 'mcq', q: '«شوهِدَ المريضُ صابرًا». الحال وصاحبها وموقعه:', o: ['صابرًا — المريضُ — نائب فاعل', 'صابرًا — المريضُ — فاعل', 'صابرًا — المريضُ — مفعول به', 'المريضُ — صابرًا — نائب فاعل'], ex: 'نموذج إجابة الورقة: الحال صابرًا، وصاحبها المريض، وموقعه نائب فاعل (شوهد مبني للمجهول).' },
+  { id: 'H-16', l: 5, p: 'ورقة العمل س2', lv: 3, t: 'mcq', q: '«قرأتُ القصةَ كاملةً». الحال وصاحبها وموقعه:', o: ['كاملةً — القصة — مفعول به', 'كاملةً — التاء — فاعل', 'كاملةً — القصة — فاعل', 'القصة — كاملةً — مفعول به'], ex: 'نموذج إجابة الورقة: الحال كاملةً، وصاحبها القصة، وموقعه مفعول به. (وتطابقها في التأنيث).' },
+  { id: 'H-17', l: 5, p: 'ورقة العمل س2', lv: 3, t: 'mcq', q: '«استقبلنا الضيوفَ مبتسمين». حسب نموذج إجابة الورقة، صاحب الحال وموقعه:', o: ['نا (المتكلمون) — فاعل', 'نا (المتكلمون) — مفعول به', 'الضيوف — فاعل', 'مبتسمين — فاعل'], ex: 'نموذج إجابة الورقة: الحال مبتسمين، وصاحبها (نا) المتكلمون، وموقعه فاعل.' },
+  { id: 'H-18', l: 5, p: 'ورقة العمل س3', lv: 2, t: 'sort', q: 'صنّف الأحوال حسب نوعها: «عاد الحاجُّ فرحًا – خرج الطلابُ يتسابقون – أقبلت الأمُّ وهي مسرورةٌ»', bins: ['حال مفردة', 'حال جملة اسمية', 'حال جملة فعلية'],
+    items: [['فرحًا', 0], ['وهي مسرورةٌ', 1], ['يتسابقون', 2]], ex: 'نموذج إجابة الورقة: فرحًا (مفردة)، وهي مسرورة (جملة اسمية)، يتسابقون (جملة فعلية).' },
+  { id: 'H-19', l: 5, p: 'ورقة العمل س1', lv: 1, t: 'mcq', q: 'نوع الحال في: «عاد اللاعبُ وهو مبتسمٌ»:', o: ['جملة اسمية', 'مفردة', 'جملة فعلية', 'شبه جملة'], ex: 'نموذج إجابة الورقة: (وهو مبتسم) جملة اسمية.' },
+  { id: 'H-20', l: 5, p: 'ورقة العمل س4', lv: 2, t: 'sort', q: 'حدّد الرابط في جملة الحال:', bins: ['الضمير المستتر (هو)', 'الواو', 'الواو والضمير معًا'],
+    items: [['جاء الطالبُ يحملُ كتابَه', 0], ['دخل المعلمُ والطلابُ واقفون', 1], ['سافر الوفدُ وهو مستعدٌّ', 2]], ex: 'نموذج إجابة الورقة: يحمل كتابه ← الضمير المستتر (هو)، والطلاب واقفون ← الواو، وهو مستعد ← الواو والضمير معًا.' },
+  { id: 'H-21', l: 5, p: '75 · ورقة العمل س5', lv: 3, t: 'mcq', q: '«شُوهِدَ مريضٌ صابرًا». أين الخطأ؟', o: ['صاحب الحال نكرة، والصواب: المريضُ', 'الحال مرفوعة، والصواب: صابرٌ', 'الحال معرفة، والصواب: الصابرَ بالتعريف', 'لا خطأ في الجملة؛ فالحال وصاحبها نكرتان'], ex: 'ص 75 (تفكير ناقد) ونموذج الورقة: الصواب «شُوهد المريضُ صابرًا»؛ لأن صاحب الحال معرفة.' },
+  { id: 'H-22', l: 5, p: '75 · ورقة العمل س5', lv: 3, t: 'mcq', q: '«سمعَ المصلي الخطبةَ منتبهين». أين الخطأ؟', o: ['الحال لم تطابق صاحبها في العدد، والصواب: منتبهًا', 'الحال لم تطابقه في التأنيث، والصواب: منتبهةً', 'صاحب الحال نكرة، والصواب: مصلٍّ', 'لا خطأ في الجملة؛ فالمصلون جماعة في المسجد دائمًا'], ex: 'ص 75 ونموذج الورقة: الصواب «منتبهًا»؛ الحال تطابق صاحبها (المصلي: مفرد) في العدد.' },
+  { id: 'H-23', l: 5, p: '75–76', lv: 2, t: 'sort', q: 'رأى هارون الرشيد السحابة… صنّف نوع الحال في كل مثال:', bins: ['مفردة', 'جملة اسمية', 'جملة فعلية'],
+    items: [['رأى هارون الرشيد السحابة غادية.', 0], ['رأى هارون الرشيد السحابة وهي غادية.', 1], ['رأى هارون الرشيد السحابة تغدو.', 2]], ex: 'ص 75–76: غادية (مفردة)، وهي غادية (جملة اسمية)، تغدو (جملة فعلية).' },
+  { id: 'H-24', l: 5, p: '76', lv: 3, t: 'mcq', q: 'ما الذي ربط جملة الحال (وهي غادية) بصاحبها (السحابة)؟', o: ['الواو والضمير (هي) معًا', 'الواو وحدها', 'الضمير المستتر (هي) وحده', 'حرف الجر (إلى)'], ex: 'ص 76 وص 75 (أعلم أن): الرابط الواو والضمير (هي) معًا.' },
+  { id: 'H-25', l: 5, p: '76', lv: 3, t: 'mcq', q: 'ما الرابط الذي ربط الحال (تغدو) بصاحبها (السحابة)؟', o: ['الضمير المستتر (هي)', 'الواو (واو الحال)', 'الواو والضمير معًا (وهي)', 'لا يوجد رابط'], ex: 'ص 76: الحال جملة فعلية (تغدو)، والرابط الضمير المستتر (هي) العائد على السحابة.' },
+  { id: 'H-26', l: 5, p: '77', lv: 3, t: 'mcq', q: '﴿وَجَاءُوا أَبَاهُمْ عِشَاءً يَبْكُونَ﴾. الحال ونوعها:', o: ['يبكون — جملة فعلية', 'عشاءً — مفردة', 'أباهم — مفردة', 'جاءوا — جملة فعلية'], ex: 'ص 77 (أطبق): الحال (يبكون) جملة فعلية تبين هيئة إخوة يوسف. أما (عشاءً) فظرف زمان يبين وقت المجيء لا هيئة صاحبه.' },
+  { id: 'H-27', l: 5, p: '77', lv: 2, t: 'mcq', q: '«ثم انبعث فيهم ذلك النور وهو ساطعٌ بقوة». نوع الحال:', o: ['جملة اسمية', 'مفردة', 'جملة فعلية', 'شبه جملة'], ex: 'ص 77 (أطبق): (وهو ساطع) جملة اسمية في محل نصب حال.' },
+  { id: 'H-28', l: 5, p: '77', lv: 3, t: 'mcq', q: '﴿فَتَقْعُدَ مَلُومًا مَّحْسُورًا﴾. نوع الحال:', o: ['مفردة', 'جملة اسمية', 'جملة فعلية', 'شبه جملة'], ex: 'ص 77 (أطبق): ملومًا ومحسورًا حالان مفردتان.' },
+  { id: 'H-29', l: 5, p: '78 الواجب · ورقة العمل س6', lv: 2, t: 'mcq', q: 'ضع (يحترمان الكبير) في جملة بحيث تكون حالًا:', o: ['رأيتُ الأخوينِ يحترمانِ الكبيرَ.', 'الأخوانِ يحترمانِ الكبيرَ والصغيرَ.', 'يحترمانِ الكبيرَ دائمًا.', 'هل يحترمانِ الكبيرَ في المجلس؟'], ex: 'نموذج إجابة الورقة: «رأيتُ الأخوين يحترمان الكبير» — الجملة تبين هيئة صاحبها المعرفة (الأخوين)، وتطابقه في التثنية. أما «الأخوان يحترمان» فالجملة خبر.' },
+  { id: 'H-30', l: 5, p: '78 الواجب · ورقة العمل س6', lv: 2, t: 'mcq', q: 'ضع (وقلبه خاشع) في جملة بحيث تكون حالًا:', o: ['صلّى المؤمنُ وقلبُه خاشعٌ.', 'قلبُه خاشعٌ في الصلاة.', 'إنّ قلبَه خاشعٌ في كل الأحوال.', 'كان قلبُه خاشعًا.'], ex: 'نموذج إجابة الورقة: «صلّى المؤمنُ وقلبُه خاشعٌ» — جملة اسمية حالية، والرابط الواو والضمير.' },
+  { id: 'H-31', l: 5, p: '73', lv: 2, t: 'sort', q: 'من الكلمات الحمراء في نص ص 73 (شاهدةً، مشجعين، ملبيةً): ما الذي ينطبق على الحال؟', bins: ['ينطبق على الحال', 'لا ينطبق'],
+    items: [['اسم', 0], ['نكرة', 0], ['منصوبة', 0], ['يبين هيئة صاحبه', 0], ['وقت حدوث الفعل', 0], ['فعل', 1], ['معرفة', 1], ['مجرور', 1], ['يبين مقدار صاحبه', 1], ['قبل حدوث الفعل', 1]], ex: 'ص 73 (أحلل وأستنتج): الحال اسم نكرة منصوب يبين هيئة صاحبه وقت حدوث الفعل.' }
+];
+
+if (typeof module !== 'undefined') module.exports = { LESSONS, BANK };
+
+</script>
+<script>
+(function(){
+document.documentElement.setAttribute('lang','ar');
+document.documentElement.setAttribute('dir','rtl');
+const $app = document.getElementById('app');
+
+/* ───────── Storage ───────── */
+const KEY = 'abdulrahman-lughati-g9-unit1-exam-v1';
+const blank = () => ({ mastered: {}, points: 0, rounds: 0, mistakes: {}, seen: {}, lstat: {}, bestMock: null, sound: true });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ───────── Helpers ───────── */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/﴿[^﴾]*﴾/g, m => '<span class="ayah">' + m + '</span>');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function norm(s){
+  return String(s).replace(/[ً-ٰٟـۖ-ۭ]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[﴿﴾«»".,،؛:!?؟()\-]/g,' ').replace(/\s+/g,' ').trim();
+}
+const LV_NAME = {1:'متوسط', 2:'صعب', 3:'تحدٍّ'};
+const TYPE_NAME = {mcq:'اختر الإجابة الصحيحة', fill:'أكمل الفراغ', tf:'صح أم خطأ؟', order:'رتّب', sort:'صنّف', write:'أجب كتابةً'};
+const PTS = {1:10, 2:15, 3:20};
+const RANKS = [
+  [0,'طيّارٌ متدرّب'],[100,'مساعدُ طيّار'],[250,'قائدُ طائرة'],[450,'قائدُ سرب'],[700,'نسرُ السماء'],[1000,'الجناحُ الذهبي']
+];
+function rankOf(p){ let i = 0; RANKS.forEach((r, k) => { if (p >= r[0]) i = k; }); const next = RANKS[i+1]; return { i, name: RANKS[i][1], next, pct: next ? Math.round((p - RANKS[i][0]) / (next[0] - RANKS[i][0]) * 100) : 100 }; }
+
+const ICON = {
+  plane: c => `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30L58 8 44 56 30 38z" fill="${c}" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 8L30 38l-4 16 9-12" fill="#fff" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  compass: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fff" stroke="#2A1C00" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="none" stroke="#2A1C00" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M32 9l7 23-7 23-7-23z" fill="${c}" stroke="#2A1C00" stroke-width="2" stroke-linejoin="round"/><path d="M39 32l-7 23-7-23z" fill="#fff" stroke="#2A1C00" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="32" r="3" fill="#2A1C00"/></svg>`,
+  peak: c => `<svg width="58" height="54" viewBox="0 0 64 60" aria-hidden="true"><path d="M2 56L24 16l10 16 8-10 20 34z" fill="${c}" stroke="#1F1400" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 16l-6 11 6-3 4 4 4-4z" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/><path d="M24 16V3l9 4-9 4" fill="#fff" stroke="#1F1400" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  plane: c => `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30L58 8 44 56 30 38z" fill="${c}" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 8L30 38l-4 16 9-12" fill="#fff" stroke="#2A1C00" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  glove: c => `<svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 56h26a4 4 0 0 0 4-4V40l6-14a4 4 0 0 0-7-3l-5 9V12a4 4 0 0 0-8 0v16V8a4 4 0 0 0-8 0v20V11a4 4 0 0 0-8 0v19-13a4 4 0 0 0-8 0v23c0 9 3 14 8 16z" fill="${c}" stroke="#3B2600" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="50" width="34" height="8" rx="3" fill="#fff" stroke="#3B2600" stroke-width="2.5"/></svg>`,
+  book: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>',
+  clip: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l2 2 4-4M9 16h6"/></svg>',
+  bolt: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  redo: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speaker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  x: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  page: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>'
+};
+
+/* ───────── Sound (after a tap only) ───────── */
+let actx = null;
+function beep(ok){
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [523, 659, 784] : [330, 247];
+    notes.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, actx.currentTime + i*.11); g.gain.exponentialRampToValueAtTime(.18, actx.currentTime + i*.11 + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + i*.11 + .2); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i*.11); o.stop(actx.currentTime + i*.11 + .22); });
+  } catch (e) {}
+}
+function speak(text){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const t = String(text).replace(/﴿[^﴾]*﴾/g, ' الآية ').replace(/____/g, ' فراغ ');
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'ar-SA'; u.rate = .85;
+    const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ───────── Round building ───────── */
+const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+const seenN = id => S.seen[id] || 0;
+function pickFresh(pool, n){
+  // أقل الأسئلة ظهورًا أولًا، مع عشوائية بين المتساوية
+  return shuffle(pool).sort((a, b) => seenN(a.id) - seenN(b.id)).slice(0, n);
+}
+function balanced(pool, n){
+  const groups = {}; pool.forEach(q => (groups[q.l] = groups[q.l] || []).push(q));
+  Object.keys(groups).forEach(k => groups[k] = pickFresh(groups[k], groups[k].length));
+  const out = []; let keys = shuffle(Object.keys(groups));
+  while (out.length < n && keys.length){ keys = keys.filter(k => groups[k].length); keys.forEach(k => { if (out.length < n && groups[k].length) out.push(groups[k].shift()); }); }
+  return out;
+}
+const byLevel = arr => arr.slice().sort((a, b) => a.lv - b.lv);
+function buildRound(mode, opt){
+  opt = opt || {};
+  let qs = [];
+  if (mode === 'train'){
+    const pool = opt.lesson ? BANK.filter(q => q.l === opt.lesson) : BANK;
+    qs = opt.lesson ? pickFresh(pool, 12) : balanced(pool, 14);
+  } else if (mode === 'mock'){
+    // ٢٥ سؤالًا: ٥ من كل درس
+    for (let l = 1; l <= 5; l++){
+      const L = BANK.filter(q => q.l === l), used = new Set();
+      const take = f => { const c = pickFresh(L.filter(q => f(q) && !used.has(q.id)), 1)[0] || pickFresh(L.filter(q => !used.has(q.id)), 1)[0]; used.add(c.id); return c; };
+      const plan = [q => q.lv === 1, q => q.lv === 2, q => q.lv === 2, q => q.lv === 3, q => q.lv >= 2]; for (let k = 0; k < 5; k++) qs.push(take(plan[k]));
+    }
+  } else if (mode === 'hard'){
+    const pool3 = BANK.filter(q => q.lv === 3), pool2 = BANK.filter(q => q.lv === 2);
+    qs = balanced(pool3, 10); qs = qs.concat(balanced(pool2.filter(q => !qs.includes(q)), 4));
+  } else if (mode === 'review'){
+    qs = Object.keys(S.mistakes).map(id => byId[id]).filter(Boolean);
+    qs = pickFresh(qs, 15);
+  } else if (mode === 'master'){
+    qs = pickFresh(BANK.filter(q => !S.mastered[q.id]), 12);
+  } else if (mode === 'retry'){
+    qs = opt.ids.map(id => byId[id]).filter(Boolean);
+  }
+  return byLevel(qs).map(prep);
+}
+function prep(q){
+  const inst = { q, ans: null };
+  if (q.o) inst.opts = shuffle(q.o.map((t, i) => ({ t, ok: i === 0 })));
+  if (q.t === 'tf') inst.fixOpts = shuffle(q.fix.map((t, i) => ({ t, ok: !q.v && i === 0 })));
+  if (q.t === 'order'){ let s; do { s = shuffle(q.words.map((w, i) => ({ w, i }))); } while (s.every((x, k) => x.i === k)); inst.pool = s; inst.built = []; }
+  if (q.t === 'sort') { inst.items = shuffle(q.items.map(([t, b]) => ({ t, b, pick: null }))); }
+  if (q.t === 'tf') { inst.tf = null; inst.fixPick = null; }
+  if (q.t === 'write') inst.text = '';
+  return inst;
+}
+
+/* ───────── Game state ───────── */
+let G = null;
+let SAMPLE = null;
+(async () => { try { SAMPLE = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { SAMPLE = null; } })();
+async function aiMark(inst){
+  const q = inst.q, L = LESSONS[q.l];
+  const prompt = 'أنت تصحح إجابة قصيرة مكتوبة لطالب في الصف الثالث المتوسط (مادة لغتي الخالدة) في لعبة مراجعة.\n'
+    + 'صحّح حسب المعنى لا حسب النص الحرفي: اقبل المرادفات وإعادة الصياغة والعامية والأخطاء الإملائية إذا كانت المعلومة صحيحة. '
+    + 'اعتبرها خاطئة فقط إذا نقصت فكرة مطلوبة أو ذُكرت معلومة خاطئة. اعتمد فقط على الكتاب الموضح أدناه.\n\n'
+    + 'السؤال: ' + q.q + '\nالإجابة النموذجية: ' + q.model + '\nالمطلوب للقبول: ' + (q.rub || q.model)
+    + '\nملخص الدرس من الكتاب:\n- ' + L.facts.join('\n- ')
+    + '\n\nإجابة الطالب (بين العلامتين):\n<<<\n' + inst.text.slice(0, 800) + '\n>>>\n\n'
+    + 'أجب بـ JSON فقط: {"correct": true أو false, "feedback": "جملة قصيرة مشجعة بالعربية للطالب توضح ما أصاب فيه أو الفكرة الناقصة"}';
+  const r = await SAMPLE.json(prompt, { modelTier: 'quick' });
+  if (!r || typeof r.correct !== 'boolean') throw { code: 'invalid_json' };
+  return { ok: r.correct, given: inst.text.trim(), right: q.model, fb: String(r.feedback || '').slice(0, 300) };
+}
+const MODE_INFO = {
+  train: { name: 'التدريب', icon: 'book', cls: 'm-train' },
+  mock: { name: 'الاختبار التجريبي', icon: 'clip', cls: 'm-mock' },
+  hard: { name: 'التحدّي الصعب', icon: 'bolt', cls: 'm-hard' },
+  review: { name: 'مراجعة الأخطاء', icon: 'redo', cls: 'm-review' },
+  master: { name: 'طريق الـ١٠٠٪', icon: 'bolt', cls: 'm-mock' },
+  retry: { name: 'إعادة أخطاء الجولة', icon: 'redo', cls: 'm-review' }
+};
+function start(mode, opt){
+  const qs = buildRound(mode, opt);
+  if (!qs.length) { renderHome(); return; }
+  G = { mode, opt: opt || {}, qs, i: 0, results: [], streak: 0, earned: 0, checked: false };
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+const instant = () => G.mode !== 'mock';
+
+/* ───────── Answer checking ───────── */
+function isComplete(inst){
+  const q = inst.q;
+  if (q.t === 'mcq' || q.t === 'fill') return inst.sel != null;
+  if (q.t === 'tf') return inst.tf === true || (inst.tf === false && inst.fixPick != null);
+  if (q.t === 'order') return inst.built.length === q.words.length;
+  if (q.t === 'sort') return inst.items.every(it => it.pick != null);
+  if (q.t === 'write') return norm(inst.text).length > 0;
+}
+function grade(inst){
+  const q = inst.q;
+  let ok = false, given = '', right = '';
+  if (q.t === 'mcq' || q.t === 'fill'){ ok = inst.opts[inst.sel].ok; given = inst.opts[inst.sel].t; right = q.o[0]; }
+  else if (q.t === 'tf'){
+    right = q.v ? 'صح (العبارة صحيحة كما هي)' : 'خطأ، والتصحيح: ' + q.fix[0];
+    given = inst.tf ? 'صح' : 'خطأ، والتصحيح: ' + inst.fixOpts[inst.fixPick].t;
+    ok = q.v ? inst.tf === true : (inst.tf === false && inst.fixOpts[inst.fixPick].ok);
+  }
+  else if (q.t === 'order'){ ok = inst.built.every((x, k) => inst.pool[x].i === k); given = inst.built.map(x => inst.pool[x].w).join(' ← '); right = q.words.join(' ← '); }
+  else if (q.t === 'sort'){ ok = inst.items.every(it => it.pick === it.b); given = inst.items.filter(it => it.pick !== it.b).map(it => it.t + ': ' + q.bins[it.pick]).join('، ') || '—'; right = q.bins.map((b, k) => b + ': ' + q.items.filter(x => x[1] === k).map(x => x[0]).join('، ')).join(' | '); }
+  else if (q.t === 'write'){
+    const n = norm(inst.text); given = inst.text.trim(); right = q.model;
+    if (q.keys) ok = q.keys.every(g => g.some(k => n.includes(norm(k))));
+    else ok = q.any.filter(g => g.some(k => n.includes(norm(k)))).length >= q.need;
+  }
+  return { ok, given, right };
+}
+function record(inst, res){
+  const q = inst.q;
+  S.seen[q.id] = seenN(q.id) + 1;
+  const ls = S.lstat[q.l] = S.lstat[q.l] || { c: 0, t: 0 };
+  ls.t++; if (res.ok) ls.c++;
+  let pts = 0;
+  if (res.ok){
+    G.streak++;
+    pts = PTS[q.lv] + (G.mode === 'hard' ? 5 : 0) + (G.streak % 3 === 0 ? 10 : 0);
+    delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  } else {
+    G.streak = 0; delete S.mastered[q.id];
+    S.mistakes[q.id] = (S.mistakes[q.id] || 0) + 1;
+  }
+  G.earned += pts; S.points += pts;
+  G.results.push({ id: q.id, ok: res.ok, given: res.given, right: res.right, pts, streak: G.streak });
+  save();
+  return pts;
+}
+function overrideLast(){
+  // لولي الأمر: احتساب إجابة مكتوبة صحيحة بنفس المعنى
+  const r = G.results[G.results.length - 1]; if (!r || r.ok) return;
+  const q = byId[r.id]; r.ok = true; r.pts = PTS[q.lv]; G.earned += r.pts; S.points += r.pts;
+  delete S.mistakes[q.id]; S.mastered[q.id] = 1;
+  const ls = S.lstat[q.l]; if (ls) ls.c++;
+  save(); renderQuestion(true);
+}
+
+/* ───────── Render: home ───────── */
+function lessonAcc(l){ const s = S.lstat[l]; return s && s.t ? Math.round(s.c / s.t * 100) : null; }
+function renderHome(){
+  G = null;
+  const r = rankOf(S.points), mc = Object.keys(S.mistakes).length;
+  const lessonRows = [1,2,3,4,5].map(l => {
+    const L = LESSONS[l], a = lessonAcc(l);
+    const st = a == null ? '<span class="muted">لم يبدأ</span>' : (a >= 80 ? `<span style="color:var(--grass)">متقن ${AR_NUM(a)}٪</span>` : `<span style="color:var(--glove-deep)">${AR_NUM(a)}٪</span>`);
+    const unitLbl = l === 1 ? `<div class="unit-label">${esc(L.unit)}</div>` : '';
+    return unitLbl + `<button class="lesson-row" data-train="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(L.n)}</div><div class="pg">ص ${AR_NUM(L.pg)} · ${AR_NUM(BANK.filter(q=>q.l===l).length)} سؤالًا</div></span><span class="st">${st}${a!=null?`<div class="mini"><i style="width:${a}%"></i></div>`:''}</span></button>`;
+  }).join('');
+  $app.innerHTML = `
+  <header class="hero">
+    <div class="eyebrow">لغتي الخالدة · الثالث المتوسط · الوحدة الأولى</div>
+    <h1>اختبار لغتي الخالدة</h1>
+    <div class="sub">الهدف: إتقان كل أسئلة التحديد ١٠٠٪ قبل الاختبار.</div>
+    <div class="rank">
+      ${ICON.plane('#F2A22C')}
+      <div class="meta"><div class="t">${esc(r.name)}</div>
+        <div class="bar"><i style="width:${r.pct}%"></i></div>
+        <div style="font-size:13px;opacity:.9;margin-top:4px">${r.next ? 'الرتبة التالية: ' + esc(r.next[1]) + ' عند ' + AR_NUM(r.next[0]) + ' نقطة' : 'وصلتَ لأعلى رتبة!'}</div></div>
+      <div class="pts">${AR_NUM(S.points)}<small>نقطة</small></div>
+    </div>
+  </header>
+  <section class="mastery"><div class="mh"><div><div class="mt">اختبار الوحدة الأولى (ص ٥٣–٧٨ + النص)</div>
+    <div class="ms">٢٥ سؤالًا: الفهم القرائي، والألف اللينة، واسم الفاعل، والقسم، والحال. لا تظهر الإجابات أثناء الحل؛ النتيجة والتصحيح في النهاية.</div></div></div>
+    <div class="mrow"><span>${S.bestMock != null ? 'أفضل نتيجة سابقة: ' + AR_NUM(S.bestMock) + '٪' : 'لم تحل الاختبار بعد'}</span><button class="big glove" data-go="mock">ابدأ الاختبار</button></div>
+    <div class="ms" style="margin-top:10px">بعد الانتهاء: صوّر صفحة النتيجة وأرسلها لوالدك. كل محاولة جديدة تأتي بأسئلة مختلفة.</div></section>
+  <div class="foot"><span>المصدر: كتاب لغتي الخالدة، الثالث المتوسط، ص ٥٣–٧٨ + أوراق العمل ونص الفهم القرائي · ${AR_NUM(BANK.length)} سؤالًا</span>
+    <span><button class="linkbtn" id="snd">${S.sound ? 'إيقاف الأصوات' : 'تشغيل الأصوات'}</button> · <button class="linkbtn" id="rst">تصفير التقدّم</button></span></div>
+  <div id="rstConfirm" hidden class="panel"><b>هل تريد مسح النقاط والأخطاء المحفوظة؟</b><div class="btnrow"><button class="big" style="background:var(--coral);box-shadow:none" id="rstYes">نعم، امسح</button><button class="big ghost" id="rstNo">إلغاء</button></div></div>`;
+  $app.querySelectorAll('[data-train]').forEach(b => b.onclick = () => start('train', { lesson: +b.dataset.train }));
+  $app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const g = b.dataset.go; if (g === 'pick') renderPick(); else start(g); });
+  document.getElementById('snd').onclick = () => { S.sound = !S.sound; save(); renderHome(); };
+  document.getElementById('rst').onclick = () => { document.getElementById('rstConfirm').hidden = false; };
+  document.getElementById('rstNo').onclick = () => { document.getElementById('rstConfirm').hidden = true; };
+  document.getElementById('rstYes').onclick = () => { const snd = S.sound; S = blank(); S.sound = snd; save(); renderHome(); };
+  renderActionbar('');
+}
+function renderPick(){
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="back" aria-label="رجوع">${ICON.close}</button><h2 style="font-size:24px">التدريب: ماذا تريد أن تراجع؟</h2></div>
+  <div class="pick">
+    <button class="lesson-row" data-l="0" style="border:2px solid var(--teal)"><span class="num">★</span><span><div class="nm">كل الدروس</div><div class="pg">أسئلة متنوّعة من الدروس الخمسة</div></span><span></span></button>
+    ${[1,2,3,4,5].map(l => `<button class="lesson-row" data-l="${l}"><span class="num">${AR_NUM(l)}</span><span><div class="nm">${esc(LESSONS[l].n)}</div><div class="pg">ص ${AR_NUM(LESSONS[l].pg)}</div></span><span></span></button>`).join('')}
+  </div>`;
+  document.getElementById('back').onclick = renderHome;
+  $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => start('train', +b.dataset.l ? { lesson: +b.dataset.l } : {}));
+  renderActionbar('');
+}
+
+/* ───────── Render: question ───────── */
+function renderQuestion(afterCheck){
+  const inst = G.qs[G.i], q = inst.q, L = LESSONS[q.l];
+  const n = G.qs.length;
+  const res = afterCheck ? G.results[G.results.length - 1] : null;
+  const locked = !!res;
+  let body = '';
+  const qtxt = q.t === 'tf' ? 'هل العبارة التالية صحيحة؟' : q.t === 'fill' ? fillText(inst) : fmt(q.q);
+  body += `<div class="qtype">${TYPE_NAME[q.t]}</div><div class="qtext">${qtxt}<button class="speak" id="spk" aria-label="اقرأ السؤال">${ICON.speaker}</button></div>`;
+  if (q.img) body += `<div class="qimg">${q.img}</div>`;
+  if (q.t === 'tf') body += `<div class="statement">${fmt(q.s)}</div>`;
+
+  if (q.t === 'mcq' || q.t === 'fill'){
+    body += `<div class="answers">${inst.opts.map((o, k) => {
+      let c = inst.sel === k ? 'sel' : '';
+      if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.sel === k) c = 'wrong'; }
+      return `<button class="opt ${c}" data-o="${k}" ${locked ? 'disabled' : ''}><span class="k">${'أبجد'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'tf'){
+    const cls = v => { let c = inst.tf === v ? 'sel' : ''; if (locked && instant()) { if (q.v === v) c = 'right'; else if (inst.tf === v) c = 'wrong'; } return c; };
+    body += `<div class="tfrow"><button class="tfbtn ${cls(true)}" data-tf="1" ${locked?'disabled':''}>${ICON.check} صح</button><button class="tfbtn ${cls(false)}" data-tf="0" ${locked?'disabled':''}>${ICON.x} خطأ</button></div>`;
+    if (inst.tf === false){
+      body += `<div class="step2 pop"><h4>اختر التصحيح المناسب للعبارة:</h4><div class="answers">${inst.fixOpts.map((o, k) => {
+        let c = inst.fixPick === k ? 'sel' : ''; if (locked && instant()) { if (o.ok) c = 'right'; else if (inst.fixPick === k) c = 'wrong'; }
+        return `<button class="opt ${c}" data-fx="${k}" ${locked?'disabled':''}><span class="k">${'أبج'[k]}</span><span class="tx">${fmt(o.t)}</span></button>`; }).join('')}</div></div>`;
+    }
+  }
+  if (q.t === 'order'){
+    body += `<div class="order-built" id="built">${inst.built.map((x, k) => `<button class="tok" data-b="${k}" ${locked?'disabled':''}>${esc(inst.pool[x].w)}</button>`).join('')}</div>
+      <div class="order-pool">${inst.pool.map((p, k) => `<button class="tok ${inst.built.includes(k)?'used':''}" data-p="${k}" ${locked?'disabled':''}>${esc(p.w)}</button>`).join('')}</div>
+      ${locked ? '' : '<div class="hint-sm">لإرجاع كلمة اضغط عليها في المربّع.</div>'}`;
+  }
+  if (q.t === 'sort'){
+    body += `<div class="sort-list">${inst.items.map((it, k) => {
+      let c = ''; if (locked && instant()) c = it.pick === it.b ? 'right' : 'wrong';
+      return `<div class="sort-item ${c}"><div class="tx">${esc(it.t)}</div><div class="bins">${q.bins.map((b, bi) => `<button class="binbtn ${it.pick===bi?'sel':''}" data-s="${k}" data-bin="${bi}" ${locked?'disabled':''}>${esc(b)}</button>`).join('')}</div>${c==='wrong'?`<div class="fixnote">الصواب: ${esc(q.bins[it.b])}</div>`:''}</div>`;
+    }).join('')}</div>`;
+  }
+  if (q.t === 'write'){
+    body += `<textarea class="writebox" id="wbox" placeholder="اكتب إجابتك هنا…" ${locked || inst.checking || inst.selfCheck ?'disabled':''}>${esc(inst.text)}</textarea><div class="hint-sm">اكتب بأسلوبك؛ تُصحَّح الإجابة حسب المعنى لا حسب النص الحرفي.</div>`;
+    if (inst.checking) body += `<div class="selfcheck pop"><b>جارٍ تصحيح إجابتك حسب المعنى…</b></div>`;
+    if (inst.selfCheck && !locked) body += `<div class="selfcheck pop"><h4>قارن إجابتك بالإجابة النموذجية</h4>
+      <div class="ans"><b>الإجابة النموذجية:</b> ${fmt(q.model)}</div>${q.rub ? `<div class="hint-sm"><b>المطلوب:</b> ${esc(q.rub)}</div>` : ''}
+      <div class="hint-sm">هل إجابتك بنفس المعنى (ولو بكلمات مختلفة)؟</div>
+      <div class="btnrow"><button class="big" id="selfYes">نعم، نفس المعنى</button><button class="big ghost" id="selfNo">لا، نقصتني فكرة</button></div></div>`;
+  }
+
+  let fb = '';
+  if (locked && instant()){
+    const ok = res.ok;
+    fb = `<div class="feedback ${ok?'ok':'no'} pop" id="fb">
+      <div class="head">${ok ? ICON.check + ' أحسنت! إجابة صحيحة' : ICON.x + ' ليست صحيحة هذه المرة'}${ok && res.pts ? `<span class="plus">+${AR_NUM(res.pts)}${res.streak % 3 === 0 ? ' (٣ إجابات متتالية!)' : ''}</span>` : ''}</div>
+      ${ok ? '' : `<div class="ans"><b>الإجابة الصحيحة:</b> ${fmt(res.right)}</div>`}
+      ${q.t === 'write' && ok ? `<div class="ans"><b>الإجابة النموذجية:</b> ${fmt(q.model)}</div>` : ''}
+      ${res.fb ? `<div class="ans"><b>ملاحظة:</b> ${esc(res.fb)}</div>` : ''}
+      <div class="why">${fmt(q.ex)}</div>
+      ${ok ? '' : `<div class="review-box"><h5>راجع المعلومة: درس «${esc(L.n)}»</h5><ul>${L.facts.map(f => `<li>${fmt(f)}</li>`).join('')}</ul></div>`}
+      ${!ok && q.t === 'write' ? `<div class="override"><button class="linkbtn" id="ovr">إجابته صحيحة بالمعنى؟ احسبها صحيحة (لولي الأمر)</button></div>` : ''}
+      <div class="src">${ICON.page} المصدر: ${esc(L.unit)} · ${esc(L.bl)}: ${esc(L.n)} · صفحة ${AR_NUM(q.p)}</div>
+    </div>`;
+  }
+
+  $app.innerHTML = `
+    <div class="topbar">
+      <button class="iconbtn" id="quit" aria-label="خروج">${ICON.close}</button>
+      <div class="progress"><div class="lbl"><span>${esc(MODE_INFO[G.mode].name)}</span><span>سؤال ${AR_NUM(G.i+1)} من ${AR_NUM(n)}</span></div><div class="track"><i style="width:${(G.i + (locked?1:0)) / n * 100}%"></i></div></div>
+      ${instant() ? `<span class="score-pill" title="نقاط الجولة">${AR_NUM(G.earned)}</span>` : ''}
+    </div>
+    <div id="quitConfirm" hidden class="panel"><b>هل تريد الخروج من الجولة؟</b> <span class="muted">${G.mode==='mock'?'لن تُحسب نتيجة الاختبار.':'تبقى نقاطك المكتسبة محفوظة.'}</span><div class="btnrow"><button class="big ghost" id="qNo">أكمل اللعب</button><button class="big" style="background:var(--coral);box-shadow:none" id="qYes">خروج</button></div></div>
+    <article class="qcard pop">
+      <div class="qmeta"><span class="chip">${esc(L.n)}</span><span class="chip lv${q.lv}">${LV_NAME[q.lv]}</span>${G.mode==='mock'?'':`<span class="chip" style="background:var(--paper);color:var(--ink-soft)">ص ${AR_NUM(q.p)}</span>`}</div>
+      ${body}
+    </article>
+    ${fb}
+    ${G.mode === 'mock' ? '<div class="mock-note">الاختبار التجريبي: لا تظهر الإجابات الآن. ستجد النتيجة والتصحيح في النهاية.</div>' : ''}`;
+
+  // events
+  document.getElementById('quit').onclick = () => { document.getElementById('quitConfirm').hidden = false; window.scrollTo(0,0); };
+  document.getElementById('qNo').onclick = () => { document.getElementById('quitConfirm').hidden = true; };
+  document.getElementById('qYes').onclick = () => { try{speechSynthesis.cancel()}catch(e){} renderHome(); };
+  document.getElementById('spk').onclick = () => speak(q.t === 'tf' ? 'صح أم خطأ: ' + q.s : q.q);
+  const ov = document.getElementById('ovr'); if (ov) ov.onclick = overrideLast;
+  if (!locked){
+    $app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { inst.sel = +b.dataset.o; renderQuestion(); });
+    $app.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { inst.tf = b.dataset.tf === '1'; inst.fixPick = null; renderQuestion(); });
+    $app.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { inst.fixPick = +b.dataset.fx; renderQuestion(); });
+    $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const k = +b.dataset.p; if (!inst.built.includes(k)) { inst.built.push(k); renderQuestion(); } });
+    $app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { inst.built.splice(+b.dataset.b, 1); renderQuestion(); });
+    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { inst.items[+b.dataset.s].pick = +b.dataset.bin; renderQuestion(); });
+    const w = document.getElementById('wbox'); if (w) w.oninput = () => { inst.text = w.value; renderActionbar(checkBtn(inst)); bindAction(); };
+  }
+  if (locked && instant()) renderActionbar(`<button class="big glove" id="next">${G.i + 1 < n ? 'السؤال التالي' : 'عرض النتيجة'}</button>`);
+  else renderActionbar(checkBtn(inst));
+  bindAction();
+  if (afterCheck && instant()) { const f = document.getElementById('fb'); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60); }
+}
+function checkBtn(inst){
+  const label = G.mode === 'mock' ? (G.i + 1 < G.qs.length ? 'اعتمد الإجابة والتالي' : 'اعتمد وأنهِ الاختبار') : 'تحقّق';
+  if (inst.selfCheck) return '';
+  if (inst.checking) return `<button class="big" id="chk" disabled>جارٍ التصحيح…</button>`;
+  return `<button class="big" id="chk" ${isComplete(inst) ? '' : 'disabled'}>${label}</button>`;
+}
+function fillText(inst){
+  const val = inst.sel != null ? inst.opts[inst.sel].t : '';
+  const parts = inst.q.q.split('____');
+  return fmt(parts[0]) + `<span class="slot ${val?'filled':''}">${val ? esc(val) : '؟'}</span>` + fmt(parts[1] || '');
+}
+function renderActionbar(html){
+  let bar = document.getElementById('abar');
+  if (!html){ if (bar) bar.remove(); return; }
+  if (!bar){ bar = document.createElement('div'); bar.id = 'abar'; bar.className = 'actionbar'; document.body.appendChild(bar); }
+  bar.innerHTML = `<div class="in" dir="rtl">${html}</div>`;
+}
+function bindAction(){
+  const c = document.getElementById('chk');
+  const finish = (inst, res) => {
+    inst.checking = false; inst.selfCheck = false;
+    record(inst, res);
+    const last = G.results[G.results.length - 1]; if (res.fb) last.fb = res.fb;
+    if (instant()){ beep(res.ok); renderQuestion(true); }
+    else { next(); }
+  };
+  if (c) c.onclick = async () => {
+    const inst = G.qs[G.i]; if (!isComplete(inst) || inst.checking) return;
+    let res = grade(inst);
+    if (inst.q.t === 'write'){
+      if (SAMPLE){
+        inst.checking = true; renderQuestion();
+        try { res = await aiMark(inst); return finish(inst, res); }
+        catch (e) { inst.checking = false; }
+      }
+      if (!res.ok){ inst.selfCheck = true; renderQuestion(); return; }
+    }
+    finish(inst, res);
+  };
+  const sy = document.getElementById('selfYes'), sn = document.getElementById('selfNo');
+  if (sy) sy.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: true, given: inst.text.trim(), right: inst.q.model, fb: 'صُحّحت ذاتياً بالمقارنة مع الإجابة النموذجية.' }); };
+  if (sn) sn.onclick = () => { const inst = G.qs[G.i]; finish(inst, { ok: false, given: inst.text.trim(), right: inst.q.model }); };
+  const nx = document.getElementById('next'); if (nx) nx.onclick = next;
+}
+function next(){
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (G.i + 1 < G.qs.length){ G.i++; renderQuestion(); window.scrollTo(0, 0); }
+  else renderReport();
+}
+
+/* ───────── Render: report ───────── */
+function renderReport(){
+  const R = G.results, total = R.length, right = R.filter(r => r.ok).length, wrong = total - right;
+  const pct = total ? Math.round(right / total * 100) : 0;
+  if (G.mode === 'mock'){ S.bestMock = Math.max(S.bestMock || 0, pct); }
+  S.rounds++; save();
+  const per = {};
+  R.forEach(r => { const l = byId[r.id].l; per[l] = per[l] || { c: 0, t: 0 }; per[l].t++; if (r.ok) per[l].c++; });
+  const ls = Object.keys(per).map(Number).sort((a, b) => a - b);
+  const mastered = ls.filter(l => per[l].c / per[l].t >= .8), weak = ls.filter(l => per[l].c / per[l].t < .8);
+  const msg = pct === 100 ? '١٠٠٪! كل الإجابات صحيحة' : pct >= 85 ? 'ممتاز! أنت قريب من الإتقان الكامل' : pct >= 70 ? 'أداءٌ جيد، وتحتاج مراجعة قليلة' : pct >= 50 ? 'بداية جيدة، لنراجع ونعيد المحاولة' : 'لا بأس، المراجعة طريق الدرجة الكاملة';
+  const wrongIds = R.filter(r => !r.ok).map(r => r.id);
+  // توصية الجولة التالية
+  const reco = [];
+  if (weak.length){
+    const w = weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t);
+    reco.push(`راجع في الكتاب: ${w.map(l => `درس «${LESSONS[l].n}» (ص ${AR_NUM(LESSONS[l].pg)})`).join('، ')}.`);
+    reco.push(`ثم ابدأ تدريبًا على درس «${LESSONS[w[0]].n}» لأنه الأقل نتيجة في هذه الجولة.`);
+  }
+  { const m = BANK.filter(q => S.mastered[q.id]).length; if (m < BANK.length) reco.push(`تقدّمك في طريق الـ١٠٠٪: ${AR_NUM(m)} من ${AR_NUM(BANK.length)}. تابع حتى تتقن الباقي (${AR_NUM(BANK.length - m)}).`); }
+  if (wrongIds.length) reco.push(`أعد الأسئلة التي أخطأت فيها (${AR_NUM(wrongIds.length)}) حتى تجيبها كلها صحيحة.`);
+  if (!weak.length && pct >= 85) reco.push(G.mode === 'hard' ? 'أنت جاهز! جرّب الاختبار التجريبي كاملًا لتتأكد من كل الدروس.' : 'أنت مستعد جيدًا. جرّب «التحدّي الصعب» لترفع مستواك أكثر.');
+  if (G.mode === 'train' && !weak.length && pct < 85) reco.push('جرّب الاختبار التجريبي لقياس استعدادك في كل الدروس.');
+  const weakest = weak.length ? weak.slice().sort((a, b) => per[a].c / per[a].t - per[b].c / per[b].t)[0] : null;
+  const colors = p => p >= .8 ? 'var(--grass)' : p >= .5 ? 'var(--glove)' : 'var(--coral)';
+
+  $app.innerHTML = `
+  <div class="topbar"><button class="iconbtn" id="home" aria-label="الرئيسية">${ICON.close}</button><h2 style="font-size:22px">تقرير ${esc(MODE_INFO[G.mode].name)}</h2></div>
+  <section class="scoreboard">
+    <div class="burst" id="burst"></div>
+    <div class="cap">الدرجة النهائية</div>
+    <div class="big-num">${AR_NUM(right)} / ${AR_NUM(total)}</div>
+    <div class="pct">${AR_NUM(pct)}٪</div>
+    <div class="msg">${msg}</div>
+  </section>
+  <div class="stats">
+    <div class="stat g"><b>${AR_NUM(right)}</b><span>إجابة صحيحة</span></div>
+    <div class="stat c"><b>${AR_NUM(wrong)}</b><span>إجابة خاطئة</span></div>
+    <div class="stat y"><b>+${AR_NUM(G.earned)}</b><span>نقطة · ${esc(rankOf(S.points).name)}</span></div>
+  </div>
+  <section class="panel"><h3>الأداء في كل درس</h3>
+    ${ls.map(l => { const p = per[l].c / per[l].t; return `<div class="lrow"><span>${AR_NUM(l)}. ${esc(LESSONS[l].n)}</span><span class="bar2"><i style="width:${p*100}%;background:${colors(p)}"></i></span><span class="p">${AR_NUM(per[l].c)}/${AR_NUM(per[l].t)}</span></div>`; }).join('')}
+  </section>
+  <section class="panel"><h3>أتقنتَ</h3><div class="tags">${mastered.length ? mastered.map(l => `<span class="tag-ok">${esc(LESSONS[l].n)}</span>`).join('') : '<span class="muted">لا يوجد درس بنسبة ٨٠٪ أو أكثر في هذه الجولة بعد.</span>'}</div>
+    <h3 style="margin-top:14px">يحتاج إلى مراجعة</h3><div class="tags">${weak.length ? weak.map(l => `<span class="tag-no">${esc(LESSONS[l].n)} · ص ${AR_NUM(LESSONS[l].pg)}</span>`).join('') : '<span class="muted">لا شيء! كل الدروس في هذه الجولة ممتازة.</span>'}</div>
+  </section>
+  <section class="reco"><h3>توصية الجولة التالية</h3><ol>${reco.map(x => `<li>${x}</li>`).join('')}</ol></section>
+  ${wrongIds.length ? `<section class="panel"><h3>الأسئلة التي أخطأتَ فيها</h3>
+    ${R.filter(r => !r.ok).map(r => { const q = byId[r.id]; return `<div class="wrong-item"><div class="q">${fmt(q.t === 'tf' ? 'صح أم خطأ: ' + q.s : q.q)}</div><div class="yours">إجابتك: ${fmt(r.given || '—')}</div><div class="right">الصحيح: ${fmt(r.right)}</div><div class="why">${fmt(q.ex)} <span class="muted">(${esc(LESSONS[q.l].n)}، ص ${AR_NUM(q.p)})</span></div></div>`; }).join('')}
+  </section>` : ''}`;
+  document.getElementById('home').onclick = renderHome;
+  const btns = [];
+  if (wrongIds.length) btns.push(`<button class="big glove" id="again">أعد أخطاء الجولة</button>`);
+  if (weakest && G.mode !== 'train') btns.push(`<button class="big" id="weak">تدرّب على الأضعف</button>`);
+  btns.push(`<button class="big ${btns.length ? 'ghost' : ''}" id="new">${G.mode === 'mock' ? 'اختبار جديد' : G.mode === 'master' ? 'تابع طريق الـ١٠٠٪' : 'جولة جديدة'}</button>`);
+  renderActionbar(btns.slice(0, 2).join('') + (btns.length > 2 ? '' : ''));
+  if (btns.length > 2){
+    // الزر الثالث في أسفل التقرير
+    const extra = document.createElement('div'); extra.className = 'btnrow'; extra.innerHTML = btns[2]; $app.appendChild(extra);
+  }
+  const ag = document.getElementById('again'); if (ag) ag.onclick = () => start('retry', { ids: wrongIds });
+  const wk = document.getElementById('weak'); if (wk) wk.onclick = () => start('train', { lesson: weakest });
+  const nw = document.getElementById('new'); if (nw) nw.onclick = () => G.mode === 'train' ? start('train', G.opt) : G.mode === 'retry' ? renderHome() : (G.mode === 'master' && BANK.every(q => S.mastered[q.id])) ? renderHome() : start(G.mode, G.opt);
+  if (pct >= 80){ const b = document.getElementById('burst'); const cs = ['#F2A22C','#3FC2BC','#55C077','#fff']; for (let i = 0; i < 36; i++){ const e = document.createElement('i'); e.style.left = Math.random()*100 + '%'; e.style.top = '-10px'; e.style.background = cs[i % 4]; e.style.animationDelay = Math.random()*.5 + 's'; b.appendChild(e); } beep(true); }
+  window.scrollTo(0, 0);
+}
+
+window.__game = { get SAMPLE(){ return SAMPLE; }, start, renderHome, prep, buildRound, get G(){ return G; }, get S(){ return S; }, BANK, grade, norm };
+renderHome();
+})();
+</script>
+
+</body></html>

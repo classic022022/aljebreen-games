@@ -1,0 +1,467 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>طيارة الكلمات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: one column on notebook-grid paper; paper planes carry the words */
+:root{
+  --paper:#f3f7fb; --grid:#d6e4f2; --ink:#16325c; --ink-soft:#5a6f8f;
+  --margin:#e0525b; --plane:#ffffff; --accent:#2f6fdb; --sun:#f5a524; --good:#1f9d63; --bad:#d9434c;
+  --card:#ffffff; --line:#c9d8ea; --chip:#e7eff9; --sky:#dcecfb;
+  --ar:"Baloo Bhaijaan 2", "Segoe UI", Tahoma, sans-serif;
+  --en:"Fredoka", "Trebuchet MS", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1b2e; --grid:#1b2c46; --ink:#e6eefb; --ink-soft:#9fb1cc; --margin:#ff7a82;
+  --plane:#e6eefb; --accent:#6ea2ff; --sun:#ffc04d; --good:#3ccf8a; --bad:#ff6f78; --card:#152640; --line:#29405f; --chip:#1d3253; --sky:#132a48; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1b2e; --grid:#1b2c46; --ink:#e6eefb; --ink-soft:#9fb1cc; --margin:#ff7a82;
+  --plane:#e6eefb; --accent:#6ea2ff; --sun:#ffc04d; --good:#3ccf8a; --bad:#ff6f78; --card:#152640; --line:#29405f; --chip:#1d3253; --sky:#132a48; color-scheme:dark}
+html,body{min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--ar);font-size:18px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;display:flex;flex-direction:column;gap:16px}
+.en{font-family:var(--en);direction:ltr;unicode-bidi:isolate}
+h1{font-size:30px;margin:0;font-weight:800;text-wrap:balance;line-height:1.2}
+h2{font-size:22px;margin:0;font-weight:800}
+.sub{color:var(--ink-soft);margin:0;font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;position:relative}
+.card.ruled{border-inline-start:5px solid var(--margin)}
+.big{font-family:var(--en);font-size:46px;font-weight:700;direction:ltr;text-align:center;margin:0;line-height:1.1}
+.syll{font-family:var(--en);text-align:center;color:var(--ink-soft);direction:ltr}
+.mean{font-size:24px;font-weight:800;text-align:center}
+.pic{display:grid;place-items:center}
+.pic svg{width:110px;height:110px}
+.trick{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.7}
+.ex{font-family:var(--en);direction:ltr;text-align:left;font-size:18px;line-height:1.5}
+.ex small{display:block;font-family:var(--ar);direction:rtl;text-align:right;color:var(--ink-soft);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:700;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:20px;padding:12px 22px}
+button.ghost{background:transparent;border-color:transparent;color:var(--ink-soft);font-size:15px;min-height:40px}
+button.opt{width:100%;font-size:20px}
+button.opt.en{font-size:26px}
+button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--card))}
+button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));animation:shake .35s}
+button:disabled{opacity:.55;cursor:default}
+.opts{display:grid;gap:10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:18px;text-align:center;min-height:150px;justify-content:center}
+.mode .ic{font-size:40px;line-height:1}
+.mode b{font-size:19px}
+.mode span{font-size:14px;color:var(--ink-soft);font-weight:500}
+.mode.wide{grid-column:1/-1;flex-direction:row;min-height:auto;gap:14px;justify-content:flex-start;text-align:right}
+.mode.wide .ic{font-size:34px}
+.mode.hl{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.qtext{font-size:22px;font-weight:700;text-align:center;margin:0;line-height:1.5}
+.tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:ltr}
+.tile{font-family:var(--en);font-size:26px;width:50px;height:56px;padding:0;display:grid;place-items:center}
+.slots{display:flex;gap:6px;justify-content:center;direction:ltr;flex-wrap:wrap}
+.slot{font-family:var(--en);font-size:28px;width:40px;height:50px;border-bottom:3px solid var(--ink);display:grid;place-items:center;font-weight:700}
+.slot.blank{border-bottom-color:var(--accent);color:var(--accent)}
+.feedback{min-height:30px;text-align:center;font-weight:800;font-size:19px}
+.feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+.track{position:relative;height:56px;border-bottom:2px dashed var(--line)}
+.track svg{position:absolute;top:6px;width:52px;height:40px;transition:right .7s cubic-bezier(.3,1.4,.5,1)}
+.track .flag{position:absolute;left:0;bottom:4px;font-size:15px}
+.qlabel{font-size:15px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:8px}
+/* sky for catch game */
+.sky{position:relative;height:300px;border-radius:16px;background:var(--sky);overflow:hidden;border:2px solid var(--line)}
+.flyer{position:absolute;left:0;display:flex;align-items:center;gap:4px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);font-family:var(--en);font-size:22px;direction:ltr;white-space:nowrap;animation:fly linear infinite;will-change:transform}
+.flyer svg{width:34px;height:26px}
+.flyer.hit{animation-play-state:paused;border-color:var(--good);background:color-mix(in srgb,var(--good) 25%,var(--card))}
+.flyer.miss{border-color:var(--bad)}
+@keyframes fly{from{transform:translateX(-170px)}to{transform:translateX(620px)}}
+.cloud{position:absolute;width:80px;height:26px;border-radius:20px;background:var(--card);opacity:.6}
+.hint{display:flex;align-items:center;gap:12px;justify-content:center}
+.hint svg{width:64px;height:64px}
+.count{font-size:15px;color:var(--ink-soft)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mc{aspect-ratio:3/4;max-width:100%;padding:6px;display:grid;place-items:center;font-size:30px;border-radius:14px;background:var(--accent);border-color:var(--accent);color:#fff}
+.mc.open,.mc.done{background:var(--card);color:var(--ink);border-color:var(--line)}
+.mc.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 15%,var(--card))}
+.mc .en{font-size:20px}
+.mc svg{width:64px;height:64px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--chip);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink-soft)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--ink-soft)}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+summary{cursor:pointer;font-weight:700}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px}
+.pill.g{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}
+.pill.r{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.pill.b{background:var(--chip);color:var(--accent)}
+.stars{font-size:42px;text-align:center;letter-spacing:6px;color:var(--sun)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)} .dots i.on{background:var(--accent)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.94);opacity:.5}100%{transform:none;opacity:1}}
+.enter{animation:pop .3s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.flyer{animation:none;position:relative;left:auto;top:auto!important;margin:8px auto}.sky{display:flex;flex-direction:column;justify-content:center;height:auto;padding:10px}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+const PIC = {
+  Guzzled:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M58 8 72 4l2 6-12 4-4 40" fill="none" stroke="var(--margin)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 30h48l-6 62H32z" fill="var(--sky)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M33 68h34l-2.5 22h-29z" fill="var(--sun)"/><path d="M14 40l6 4M10 52h8M14 64l6-4" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>`,
+  Chisel:`<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-40 50 50)"><rect x="40" y="4" width="20" height="40" rx="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="4"/><rect x="38" y="42" width="24" height="8" rx="2" fill="var(--ink-soft)" stroke="var(--ink)" stroke-width="3"/><path d="M43 50h14v34l-7 10-7-10z" fill="var(--chip)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/></g><path d="M70 86l6-6M78 92l8-3M64 94l2-6" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/></svg>`,
+  Focused:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="54" r="38" fill="var(--card)" stroke="var(--margin)" stroke-width="6"/><circle cx="46" cy="54" r="24" fill="var(--card)" stroke="var(--margin)" stroke-width="6"/><circle cx="46" cy="54" r="9" fill="var(--margin)"/><path d="M46 54 88 14" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M80 8l10 4-4 10" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const WORDS = {
+  Guzzled:{ar:"شَفَط / شرب بسرعة",syll:"guz · zled",
+    trick:"صوت المصّاصة: «قزّ قزّ!» — وفيها حرفين <b class='en'>zz</b> مثل مصّاصتين.",
+    ex:["The thirsty boy guzzled a whole bottle of water.","الولد العطشان شفط علبة الماء كلها."],
+    sents:["The thirsty boy ___ a whole bottle of water.","The camel ___ the water after the long trip.","He ___ his juice in one second!"],
+    wrong:["Guzled","Gozzled","Guzzeld"]},
+  Chisel:{ar:"إزميل (أداة نحت)",syll:"chi · sel",
+    trick:"<b class='en'>Ch</b> مثل <span class='en'>chip</span>: القطعة الصغيرة اللي تطير من الخشب لما تنحت.",
+    ex:["The carpenter used a chisel to shape the wood.","النجّار شكّل الخشب بالإزميل."],
+    sents:["The carpenter used a ___ to shape the wood.","He made a small hole with a hammer and a ___.","The artist carved the stone with a ___."],
+    wrong:["Chisle","Chizel","Shisel"]},
+  Focused:{ar:"مُركِّز",syll:"fo · cused",
+    trick:"<span class='en'>Focus</span> مثل فوكس الكاميرا لما تصير الصورة واضحة، ونزيد <b class='en'>ed</b>.",
+    ex:["Abdulaziz was focused on his homework.","عبدالعزيز كان مركّز في واجبه."],
+    sents:["Abdulaziz was ___ on his homework.","Stay ___ and you will win the game.","The pilot was ___ on flying the plane."],
+    wrong:["Focust","Fokused","Focosed"]}
+};
+const KEYS = Object.keys(WORDS);
+const TYPES = {meaning:"المعنى",reverse:"الكلمة",spell:"الإملاء",listen:"الاستماع",missing:"الحروف الناقصة",build:"ركّب الكلمة",sentence:"أكمل الجملة",catch:"اصطد الطيارة",memory:"البطاقات"};
+const MODES = {challenge:"تحدّي",free:"لعب حر"};
+const hasTTS = (()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+const STORE="aziz_words_v1";
+function load(){try{const d=JSON.parse(localStorage.getItem(STORE));if(d&&d.visits)return d}catch(e){}return {visits:[],sessions:[]}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(DB))}catch(e){}}
+let DB = load(); DB.visits.push(Date.now()); save();
+
+const app=document.getElementById("app");
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmtT=ms=>{const s=Math.round(ms/1000);return s<60?`${s} ث`:`${Math.floor(s/60)} د ${s%60} ث`};
+const fmtD=t=>new Date(t).toLocaleString("ar-SA-u-nu-latn-ca-gregory",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+function say(w){if(!hasTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+const PLANE=`<svg viewBox="0 0 52 40" aria-hidden="true"><path d="M50 4 2 20l14 5z" fill="var(--plane)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M50 4 16 25l4 13 7-9z" fill="var(--chip)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M27 29 50 4 38 36z" fill="var(--plane)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const PRAISE=["ممتاز!","كفو يا عبدالعزيز!","طارت الطيارة!","صح عليك!","بطل!","يا سلام!"];
+
+/* ---------- session log ---------- */
+let SES=null;
+function openSession(mode,game){
+  closeSession();
+  SES={id:Date.now(),start:Date.now(),end:Date.now(),mode,game,completed:false,questions:[]};
+  DB.sessions.push(SES); save();
+}
+function closeSession(done){if(SES){SES.end=Date.now();if(done)SES.completed=true;save();SES=null}}
+function newRec(word,type){const r={word,type,answers:[],attempts:0,correct:false,start:Date.now(),ms:0};SES.questions.push(r);SES.end=Date.now();save();return r}
+function mark(rec,given,ok){rec.attempts++;rec.answers.push(given);if(ok){rec.correct=true;rec.ms=Date.now()-rec.start}SES.end=Date.now();save()}
+function fb(t,c){const e=$("fb");if(e){e.textContent=t;e.className="feedback "+c}}
+
+/* ---------- home ---------- */
+function home(){
+  closeSession();
+  app.innerHTML=`
+  <header style="display:flex;flex-direction:column;gap:4px">
+    <h1>طيارة الكلمات</h1>
+    <p class="sub">هلا عبدالعزيز! عندنا ٣ كلمات: <span class="en">Guzzled · Chisel · Focused</span></p>
+  </header>
+  <div class="modes enter">
+    <button class="mode wide hl" id="m-learn"><span class="ic">📖</span><div><b>تعرّف على الكلمات</b><br><span>صورة، صوت، ومعنى لكل كلمة</span></div></button>
+    <button class="mode" id="m-catch"><span class="ic">✈︎</span><b>اصطد الطيارة</b><span>اضغط الطيارة اللي تحمل الكلمة الصح</span></button>
+    <button class="mode" id="m-mem"><span class="ic">🃏</span><b>البطاقات</b><span>طابق الكلمة مع صورتها</span></button>
+    <button class="mode" id="m-build"><span class="ic">🔤</span><b>ركّب الكلمة</b><span>رتّب الحروف على راحتك</span></button>
+    <button class="mode" id="m-mix"><span class="ic">🎲</span><b>أسئلة منوّعة</b><span>بدون عدّاد، العب كثر ما تبي</span></button>
+    <button class="mode wide" id="m-ch"><span class="ic">🏆</span><div><b>التحدّي</b><br><span>١٢ سؤال وطيارتك تسابق لخط النهاية</span></div></button>
+  </div>
+  <div class="row"><button class="ghost" id="rep">تقرير ولي الأمر</button></div>`;
+  $("m-learn").onclick=()=>learn(0);
+  $("m-catch").onclick=()=>{openSession("free","catch");catchGame()};
+  $("m-mem").onclick=()=>{openSession("free","memory");memory()};
+  $("m-build").onclick=()=>{openSession("free","build");freeQ("build")};
+  $("m-mix").onclick=()=>{openSession("free","mix");freeQ()};
+  $("m-ch").onclick=startChallenge;
+  $("rep").onclick=report;
+}
+function topBar(title,right=""){return `<div class="top"><button class="ghost" id="home">→ الرئيسية</button><h2>${title}</h2><span class="count" id="cnt">${right}</span></div>`}
+function bindHome(){$("home").onclick=home}
+
+/* ---------- learn ---------- */
+function learn(i){
+  const w=KEYS[i],d=WORDS[w];
+  app.innerHTML=`${topBar("تعرّف على الكلمات")}
+  <div class="dots">${KEYS.map((k,j)=>`<i class="${j===i?'on':''}"></i>`).join("")}</div>
+  <section class="card ruled enter">
+    <div class="pic">${PIC[w]}</div>
+    <p class="big">${w}</p>
+    <div class="syll">${d.syll}</div>
+    ${hasTTS?`<div class="row"><button id="hear">🔊 اسمعها</button></div>`:""}
+    <div class="mean">${d.ar}</div>
+    <div class="trick"><b>حيلة للحفظ:</b> ${d.trick}</div>
+    <div class="ex">${d.ex[0].replace(new RegExp(w,"i"),m=>`<b>${m}</b>`)}<small>${d.ex[1]}</small></div>
+  </section>
+  <div class="row">
+    ${i>0?`<button id="prev">→ السابقة</button>`:""}
+    ${i<KEYS.length-1?`<button class="primary" id="next">التالية ←</button>`:`<button class="primary" id="done">يلا نلعب!</button>`}
+  </div>`;
+  bindHome();
+  $("hear")&&($("hear").onclick=()=>say(w));
+  $("prev")&&($("prev").onclick=()=>learn(i-1));
+  $("next")&&($("next").onclick=()=>learn(i+1));
+  $("done")&&($("done").onclick=home);
+  if(hasTTS) setTimeout(()=>say(w),300);
+}
+
+/* ---------- free: catch the plane ---------- */
+let catchTimer=null;
+function catchGame(caught=0,last=null){
+  clearTimeout(catchTimer);
+  let w; do{w=pick(KEYS)}while(w===last&&KEYS.length>1);
+  const rec=newRec(w,"catch");
+  const show=Math.random()<.5?"pic":"ar";
+  const words=shuffle(KEYS);
+  const lanes=shuffle([20,110,200]);
+  app.innerHTML=`${topBar("اصطد الطيارة",`اصطدت ${caught} ✈︎`)}
+  <section class="card enter">
+    <div class="hint">${show==="pic"?PIC[w]:""}<p class="qtext">${show==="pic"?"وين الطيارة اللي تحمل هالكلمة؟":`اصطد: «${WORDS[w].ar}»`}</p></div>
+    <div class="sky" id="sky">
+      <i class="cloud" style="top:60px;right:30px"></i><i class="cloud" style="top:230px;right:200px"></i>
+      ${words.map((k,i)=>`<button class="flyer" data-v="${k}" style="top:${lanes[i]}px;animation-duration:${(7+Math.random()*4).toFixed(1)}s;animation-delay:-${(Math.random()*6).toFixed(1)}s">${PLANE}${k}</button>`).join("")}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="row"><button class="ghost" id="skip">طيارة ثانية</button></div>
+  </section>`;
+  bindHome();
+  $("skip").onclick=()=>catchGame(caught,w);
+  app.querySelectorAll(".flyer").forEach(b=>b.onclick=()=>{
+    if(rec.correct)return;
+    const ok=b.dataset.v===w; mark(rec,b.dataset.v,ok);
+    if(ok){b.classList.add("hit");fb(pick(PRAISE),"good");say(w);catchTimer=setTimeout(()=>catchGame(caught+1,w),1200)}
+    else{b.classList.add("miss");fb(`هذي ${b.dataset.v} — جرّب غيرها`,"bad");say(b.dataset.v)}
+  });
+}
+
+/* ---------- free: memory cards ---------- */
+function memory(){
+  const cards=shuffle(KEYS.flatMap(k=>[{k,f:"word"},{k,f:pick(["pic","ar"])}]));
+  const recs={}; KEYS.forEach(k=>recs[k]=newRec(k,"memory"));
+  let open=[],done=new Set(),lock=false,tries=0;
+  const face=c=>c.f==="word"?`<span class="en">${c.k}</span>`:c.f==="pic"?PIC[c.k]:`<span style="font-size:16px;line-height:1.3">${WORDS[c.k].ar}</span>`;
+  const draw=()=>{
+    app.innerHTML=`${topBar("البطاقات",`محاولات: ${tries}`)}
+    <section class="card enter">
+      <p class="qtext">اقلب بطاقتين: الكلمة ومعناها</p>
+      <div class="mem">${cards.map((c,i)=>{const st=done.has(c.k)?"done":open.includes(i)?"open":"";return `<button class="mc ${st}" data-i="${i}" aria-label="بطاقة ${i+1}">${st?face(c):"?"}</button>`}).join("")}</div>
+      <div class="feedback" id="fb"></div>
+      ${done.size===KEYS.length?`<div class="row"><button class="primary" id="again">العب مرة ثانية</button></div>`:""}
+    </section>`;
+    bindHome();
+    $("again")&&($("again").onclick=()=>{closeSession(true);openSession("free","memory");memory()});
+    app.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,c=cards[i];
+      if(lock||done.has(c.k)||open.includes(i))return;
+      open.push(i); if(c.f==="word")say(c.k); draw();
+      if(open.length<2)return;
+      tries++; const [a,b2]=open.map(x=>cards[x]);
+      if(a.k===b2.k){done.add(a.k);mark(recs[a.k],a.k,true);open=[];draw();fb(done.size===KEYS.length?"خلّصتها كلها! 🎉":pick(PRAISE),"good")}
+      else{mark(recs[a.k],`${a.k} ≠ ${b2.k}`,false);lock=true;setTimeout(()=>{open=[];lock=false;draw()},1100)}
+    });
+  };
+  draw();
+}
+
+/* ---------- question engine (shared by free + challenge) ---------- */
+function choice(rec,prompt,opts,correct,isEn,onDone){
+  app.querySelector("#qbody").innerHTML=`${prompt}<div class="opts">${opts.map(o=>`<button class="opt ${isEn?'en':''}" data-v="${o}">${o}</button>`).join("")}</div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(b.disabled||rec.correct)return;
+    const ok=b.dataset.v===correct; onDone(rec,b.dataset.v,ok);
+    if(ok){b.classList.add("ok");app.querySelectorAll(".opt").forEach(x=>x.disabled=true)}else{b.classList.add("no");b.disabled=true}
+  });
+}
+function renderQ(rec,onDone){
+  const w=rec.word,d=WORDS[w];
+  if(rec.type==="meaning") choice(rec,`<div class="pic">${PIC[w]}</div><p class="qtext">وش معنى <span class="en">${w}</span>؟</p>`,shuffle(KEYS.map(k=>WORDS[k].ar)),d.ar,false,onDone);
+  else if(rec.type==="reverse") choice(rec,`<div class="pic">${PIC[w]}</div><p class="qtext">أي كلمة تناسب الصورة؟</p>`,shuffle(KEYS),w,true,onDone);
+  else if(rec.type==="spell") choice(rec,`<p class="qtext">أي كتابة صحيحة؟<br><small style="color:var(--ink-soft)">«${d.ar}»</small></p>`,shuffle([w,...shuffle(d.wrong).slice(0,2)]),w,true,onDone);
+  else if(rec.type==="listen"){choice(rec,`<p class="qtext">اسمع واختر الكلمة</p><div class="row"><button id="play">🔊 شغّل</button></div>`,shuffle(KEYS),w,true,onDone);$("play").onclick=()=>say(w);setTimeout(()=>say(w),250)}
+  else if(rec.type==="sentence"){const s=pick(d.sents);choice(rec,`<p class="qtext">أكمل الجملة:</p><p class="ex" style="text-align:center;font-size:20px">${s.replace("___","<b style='color:var(--accent)'>_____</b>")}</p>`,shuffle(KEYS.map(k=>k.toLowerCase())),w.toLowerCase(),true,onDone)}
+  else if(rec.type==="missing") missing(rec,onDone);
+  else build(rec,onDone);
+}
+function missing(rec,onDone){
+  const w=rec.word, idx=shuffle([...Array(w.length).keys()].slice(1)).slice(0,2).sort((a,b)=>a-b);
+  const need=idx.map(i=>w[i].toLowerCase());
+  const pool=shuffle([...need,...shuffle("aeiouzclsdtk".split("").filter(c=>!need.includes(c))).slice(0,4)]);
+  let filled=[];
+  const draw=()=>{
+    const slots=[...w].map((c,i)=>{const k=idx.indexOf(i);return k<0?`<span class="slot">${c}</span>`:`<span class="slot blank">${filled[k]||"?"}</span>`}).join("");
+    $("qbody").innerHTML=`<div class="pic">${PIC[w]}</div><p class="qtext">كمّل الحروف الناقصة</p><div class="slots">${slots}</div><div class="tiles">${pool.map((c,i)=>`<button class="tile" data-i="${i}">${c}</button>`).join("")}</div><div class="row"><button class="ghost" id="clr">امسح</button></div>`;
+    $("clr").onclick=()=>{filled=[];draw()};
+    app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+      if(rec.correct)return;
+      filled.push(pool[+b.dataset.i]); draw();
+      if(filled.length<idx.length)return;
+      const guess=[...w].map((c,i)=>{const k=idx.indexOf(i);return k<0?c:filled[k]}).join("");
+      const ok=guess.toLowerCase()===w.toLowerCase(); onDone(rec,guess,ok);
+      if(!ok)setTimeout(()=>{filled=[];draw();fb("قريب! جرّب مرة ثانية","bad")},800);
+    });
+  };
+  draw();
+}
+function build(rec,onDone){
+  const w=rec.word, letters=[...w.toLowerCase()];
+  let order=shuffle(letters.map(c=>({c}))); while(order.map(o=>o.c).join("")===w.toLowerCase())order=shuffle(order);
+  let used=[];
+  const draw=()=>{
+    const slots=letters.map((_,k)=>`<span class="slot ${used[k]!==undefined?'':'blank'}">${used[k]!==undefined?order[used[k]].c:""}</span>`).join("");
+    $("qbody").innerHTML=`<div class="pic">${PIC[w]}</div><p class="qtext">رتّب الحروف<br><small style="color:var(--ink-soft)">«${WORDS[w].ar}»</small></p><div class="slots">${slots}</div><div class="tiles">${order.map((o,i)=>`<button class="tile" data-i="${i}" ${used.includes(i)?"disabled":""}>${o.c}</button>`).join("")}</div><div class="row"><button class="ghost" id="clr">امسح</button>${hasTTS?`<button class="ghost" id="hint">🔊 تلميح</button>`:""}</div>`;
+    $("clr").onclick=()=>{used=[];draw()};
+    $("hint")&&($("hint").onclick=()=>say(w));
+    app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+      if(rec.correct)return;
+      used.push(+b.dataset.i); draw();
+      if(used.length<letters.length)return;
+      const guess=used.map(i=>order[i].c).join("");
+      const ok=guess===w.toLowerCase(); onDone(rec,guess,ok);
+      if(!ok)setTimeout(()=>{used=[];draw();fb("قريب! جرّب مرة ثانية","bad")},900);
+    });
+  };
+  draw();
+}
+const qTypes=()=>["meaning","reverse","spell","missing","build","sentence"].concat(hasTTS?["listen"]:[]);
+
+/* ---------- free questions ---------- */
+function freeQ(only,n=0,last=null){
+  let w; do{w=pick(KEYS)}while(w===last);
+  const t=only||pick(qTypes());
+  app.innerHTML=`${topBar(only?"ركّب الكلمة":"أسئلة منوّعة",n?`حلّيت ${n}`:"")}<section class="card enter"><div id="qbody"></div><div class="feedback" id="fb"></div><div class="row"><button class="ghost" id="skip">سؤال ثاني</button></div></section>`;
+  bindHome();
+  const rec=newRec(w,t);
+  $("skip").onclick=()=>freeQ(only,n,w);
+  renderQ(rec,(r,given,ok)=>{
+    mark(r,given,ok);
+    if(ok){fb(pick(PRAISE),"good");say(w);setTimeout(()=>freeQ(only,n+1,w),1100)}
+    else fb("ولا يهمك، جرّب مرة ثانية","bad");
+  });
+}
+
+/* ---------- challenge ---------- */
+let CH=null;
+function startChallenge(){
+  openSession("challenge","challenge");
+  const q=[];KEYS.forEach(w=>shuffle(qTypes()).slice(0,4).forEach(t=>q.push({w,t})));
+  CH={queue:shuffle(q),total:q.length,requeued:new Set(),done:0};
+  nextCh();
+}
+function nextCh(){
+  if(!CH.queue.length)return finishCh();
+  const {w,t}=CH.queue.shift();
+  const p=Math.min(1,CH.done/(CH.total+CH.requeued.size));
+  app.innerHTML=`${topBar("التحدّي")}
+  <div class="track">${PLANE.replace("<svg",`<svg style="right:calc(${(p*100).toFixed(1)}% - ${p*52}px)"`)}<span class="flag">🏁</span></div>
+  <section class="card enter"><div class="qlabel"><span>${TYPES[t]}</span><span>${CH.done} / ${CH.total+CH.requeued.size}</span></div><div id="qbody"></div><div class="feedback" id="fb"></div></section>`;
+  bindHome();
+  const rec=newRec(w,t);
+  renderQ(rec,(r,given,ok)=>{
+    mark(r,given,ok);
+    if(ok){CH.done++;fb(r.attempts===1?pick(PRAISE):"صح! 👍","good");say(w);setTimeout(nextCh,1100);return}
+    fb("لا، حاول مرة ثانية","bad");
+    const key=w+t; if(!CH.requeued.has(key)){CH.requeued.add(key);CH.queue.push({w,t})}
+    if(r.attempts>=3&&!["missing","build"].includes(t)){
+      fb("الجواب الصح باللون الأخضر، بنرجع له بعدين","bad");
+      app.querySelectorAll(".opt").forEach(b=>{if(b.dataset.v.toLowerCase()===w.toLowerCase()||b.dataset.v===WORDS[w].ar)b.classList.add("ok");b.disabled=true});
+      r.ms=Date.now()-r.start;save();CH.done++;setTimeout(nextCh,1800);
+    }
+  });
+}
+function finishCh(){
+  const s=SES, qs=s.questions; closeSession(true);
+  const first=qs.filter(q=>q.correct&&q.attempts===1).length, err=qs.reduce((a,q)=>a+(q.attempts-(q.correct?1:0)),0);
+  const pct=first/qs.length, stars=pct>=.85?3:pct>=.6?2:1;
+  const weak=KEYS.filter(k=>qs.some(q=>q.word===k&&q.attempts>1));
+  app.innerHTML=`
+  <div class="track">${PLANE.replace("<svg",`<svg style="right:calc(100% - 52px)"`)}<span class="flag">🏁</span></div>
+  <section class="card ruled enter" style="text-align:center">
+    <h1>وصلت الطيارة! 🎉</h1>
+    <div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div class="stats">
+      <div class="stat"><b>${first}</b><span>صح من أول مرة</span></div>
+      <div class="stat"><b>${err}</b><span>أخطاء</span></div>
+      <div class="stat"><b>${fmtT(s.end-s.start)}</b><span>الوقت</span></div>
+      <div class="stat"><b>${qs.length}</b><span>سؤال</span></div>
+    </div>
+    <p class="sub">${weak.length?`راجع: <span class="en">${weak.join(" · ")}</span>`:"حفظت الثلاث كلمات كلها 👏"}</p>
+  </section>
+  <div class="row"><button class="primary" id="again">تحدّي جديد</button><button id="back">الرئيسية</button></div>`;
+  $("again").onclick=startChallenge; $("back").onclick=home;
+}
+
+/* ---------- parent report ---------- */
+function stats(){
+  const ses=DB.sessions.filter(s=>(s.questions||[]).length), qs=ses.flatMap(s=>s.questions);
+  const errs=qs.reduce((a,q)=>a+(q.attempts-(q.correct?1:0)),0);
+  const solved=qs.filter(q=>q.correct), avg=solved.length?solved.reduce((a,q)=>a+q.ms,0)/solved.length:0;
+  const total=ses.reduce((a,s)=>a+(s.end-s.start),0);
+  const per=KEYS.map(k=>{const a=qs.filter(q=>q.word===k),s=a.filter(q=>q.correct);return{k,n:a.length,first:a.filter(q=>q.correct&&q.attempts===1).length,err:a.reduce((x,q)=>x+(q.attempts-(q.correct?1:0)),0),retry:a.filter(q=>q.attempts>1).length,avg:s.length?s.reduce((x,q)=>x+q.ms,0)/s.length:0}});
+  return {ses,qs,errs,avg,total,per,ans:qs.reduce((a,q)=>a+q.attempts,0),retried:qs.filter(q=>q.attempts>1).length,firstPct:qs.length?Math.round(qs.filter(q=>q.correct&&q.attempts===1).length/qs.length*100):0};
+}
+function textReport(S){
+  const L=[`تقرير عبدالعزيز — كلمات Guzzled / Chisel / Focused`,`حتى: ${fmtD(Date.now())}`,
+  `مرات الدخول: ${DB.visits.length}`,`جلسات اللعب: ${S.ses.length} (تحدّي ${S.ses.filter(s=>s.mode==="challenge").length} · لعب حر ${S.ses.filter(s=>s.mode==="free").length})`,
+  `الوقت الكلي: ${fmtT(S.total)}`,`إجمالي الإجابات: ${S.ans}`,`الأخطاء: ${S.errs}`,`أسئلة أعاد محاولتها: ${S.retried}`,`متوسط وقت الحل: ${fmtT(S.avg)}`,`صح من أول محاولة: ${S.firstPct}%`,``,`حسب الكلمة:`];
+  S.per.forEach(p=>L.push(`${p.k}: ${p.n} سؤال، صح أول مرة ${p.first}، أخطاء ${p.err}، إعادة ${p.retry}، متوسط ${fmtT(p.avg)}`));
+  return L.join("\n");
+}
+function report(){
+  closeSession(); DB=load();
+  const S=stats();
+  app.innerHTML=`${topBar("تقرير ولي الأمر")}
+  <p class="sub">أداء عبدالعزيز على هذا الجهاز</p>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><b>${DB.visits.length}</b><span>مرات الدخول</span></div>
+      <div class="stat"><b>${S.ses.length}</b><span>جلسات (تحدّي ${S.ses.filter(s=>s.mode==="challenge").length} · حر ${S.ses.filter(s=>s.mode==="free").length})</span></div>
+      <div class="stat"><b>${fmtT(S.total)}</b><span>الوقت الكلي</span></div>
+      <div class="stat"><b>${fmtT(S.avg)}</b><span>متوسط وقت حل السؤال</span></div>
+      <div class="stat"><b>${S.ans}</b><span>إجمالي الإجابات</span></div>
+      <div class="stat"><b>${S.errs}</b><span>عدد الأخطاء</span></div>
+      <div class="stat"><b>${S.retried}</b><span>أسئلة أعاد محاولتها</span></div>
+      <div class="stat"><b>${S.firstPct}%</b><span>صح من أول محاولة</span></div>
+    </div>
+    <div class="row"><button id="copy">📋 انسخ التقرير</button></div>
+    <p class="sub" id="copymsg" style="text-align:center"></p>
+  </section>
+  <section class="card"><b>حسب الكلمة</b><div class="tbl"><table>
+    <tr><th>الكلمة</th><th>أسئلة</th><th>صح أول مرة</th><th>أخطاء</th><th>إعادة</th><th>متوسط الوقت</th></tr>
+    ${S.per.map(p=>`<tr><td class="en">${p.k}</td><td>${p.n}</td><td>${p.first}</td><td>${p.err}</td><td>${p.retry}</td><td>${fmtT(p.avg)}</td></tr>`).join("")}
+  </table></div></section>
+  <section class="card"><b>سجل الجلسات</b>
+  ${S.ses.length?S.ses.slice().reverse().map(s=>`<details><summary>${fmtD(s.start)} · <span class="pill b">${s.mode==="challenge"?"تحدّي":TYPES[s.game]||"أسئلة منوّعة"}</span> · ${s.questions.length} سؤال · ${fmtT(s.end-s.start)}</summary>
+    <div class="tbl"><table><tr><th>#</th><th>الكلمة</th><th>النوع</th><th>إجاباته</th><th>محاولات</th><th>الوقت</th><th>النتيجة</th></tr>
+    ${s.questions.map((x,i)=>`<tr><td>${i+1}</td><td class="en">${x.word}</td><td>${TYPES[x.type]}</td><td style="white-space:normal;min-width:130px">${x.answers.map((a,j)=>`<span style="${j<x.answers.length-1||!x.correct?'color:var(--bad);text-decoration:line-through':''}">${a}</span>`).join(" ← ")||"—"}</td><td>${x.attempts}</td><td>${x.ms?fmtT(x.ms):"—"}</td><td>${x.correct?(x.attempts===1?'<span class="pill g">صح</span>':'<span class="pill g">صح بعد إعادة</span>'):(x.attempts?'<span class="pill r">خطأ</span>':'<span class="pill b">تخطّى</span>')}</td></tr>`).join("")}
+    </table></div></details>`).join(""):`<p class="sub">ما فيه جلسات للحين. أول ما يلعب عبدالعزيز يظهر سجلّه هنا.</p>`}
+  </section>
+  <div class="confirm" id="cf"><button class="ghost" id="wipe">مسح السجل</button></div>`;
+  bindHome();
+  $("copy").onclick=()=>{const t=textReport(S);try{navigator.clipboard.writeText(t).then(()=>$("copymsg").textContent="تم النسخ — الصقه في واتساب وأرسله",()=>fallback(t))}catch(e){fallback(t)}};
+  function fallback(t){$("copymsg").innerHTML=`<textarea id="rt" style="width:100%;height:160px;font:inherit;direction:rtl">${t}</textarea>`;$("rt").select()}
+  $("wipe").onclick=()=>{
+    $("cf").innerHTML=`<span>متأكد تمسح كل السجل؟</span><button id="y" style="border-color:var(--bad);color:var(--bad)">نعم، امسح</button><button id="n">لا</button>`;
+    $("y").onclick=()=>{DB={visits:[Date.now()],sessions:[]};save();report()};
+    $("n").onclick=report;
+  };
+}
+window.addEventListener("pagehide",()=>{if(SES){SES.end=Date.now();save()}});
+home();
+</script>
+
+</body></html>

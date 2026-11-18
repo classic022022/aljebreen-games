@@ -1,0 +1,257 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Young Scientist Lab Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one centered lab-notebook card on graph paper; start → question → results */
+:root{
+  --bg:#eef6f4; --grid:#d3e8e3; --card:#ffffff; --ink:#18322f; --muted:#5b7471;
+  --accent:#0f8a7e; --accent-ink:#ffffff; --sun:#ffc533; --good:#1f9d55; --good-bg:#e3f6ea;
+  --bad:#d64545; --bad-bg:#fde8e8; --line:#cfe1dd; --chip:#e4f1ee;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1c1b; --grid:#1a2d2b; --card:#16292a; --ink:#e4f2ef; --muted:#9bb6b2;
+  --accent:#3cc4b4; --accent-ink:#06201d; --sun:#ffcf55; --good:#4fd18a; --good-bg:#16352a;
+  --bad:#ff7b7b; --bad-bg:#3a1e20; --line:#29403e; --chip:#1e3533; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1c1b; --grid:#1a2d2b; --card:#16292a; --ink:#e4f2ef; --muted:#9bb6b2;
+  --accent:#3cc4b4; --accent-ink:#06201d; --sun:#ffcf55; --good:#4fd18a; --good-bg:#16352a;
+  --bad:#ff7b7b; --bad-bg:#3a1e20; --line:#29403e; --chip:#1e3533; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;padding-inline:16px;padding-block:24px 40px;min-height:100%}
+.wrap{max-width:640px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 6px 0 var(--line)}
+h1,h2{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.3rem;font-weight:800}
+h2{font-size:1.5rem;font-weight:800}
+.eyebrow{font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--chip);color:var(--ink);font:700 .92rem var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn{font:800 1.05rem var(--body);border:none;border-radius:14px;padding:14px 20px;cursor:pointer;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn.ghost{background:transparent;color:var(--accent);box-shadow:none;border:2px solid var(--accent)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-weight:800}
+.pill{background:var(--chip);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.streak{color:var(--ink);background:color-mix(in srgb,var(--sun) 35%,var(--card));border-color:var(--sun)}
+.bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.kind{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-family:var(--display);font-weight:600;font-size:1.35rem;line-height:1.25;margin:4px 0 0}
+.statement{margin-top:10px;background:var(--chip);border-left:5px solid var(--sun);border-radius:10px;padding:12px 14px;font-weight:700;font-size:1.1rem}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opts.sort{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{text-align:left;font:700 1rem var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opts.sort .opt{justify-content:center;text-align:center;font-size:1.05rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .key{flex:none;width:28px;height:28px;border-radius:8px;background:var(--chip);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.opts.sort .key{display:none}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.feedback{margin-top:16px;border-radius:14px;padding:14px 16px;border:2px solid}
+.feedback.ok{background:var(--good-bg);border-color:var(--good)}
+.feedback.no{background:var(--bad-bg);border-color:var(--bad)}
+.feedback b{font-family:var(--display);font-size:1.2rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.score{font-family:var(--display);font-size:3.6rem;font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.stars{font-size:2rem;letter-spacing:4px;color:var(--sun)}
+.stars .off{color:var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:800}
+.mini{height:8px;background:var(--chip);border-radius:9px;overflow:hidden;width:80px;display:inline-block;vertical-align:middle;margin-left:8px}
+.mini i{display:block;height:100%;background:var(--good)}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.words span{font-size:.85rem;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--chip);color:var(--muted)}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media (max-width:420px){h1{font-size:1.9rem}.card{padding:18px}.score{font-size:3rem}}
+</style>
+
+<div class="wrap">
+  <!-- START -->
+  <section id="start" class="card stack">
+    <div class="eyebrow">Grade 4 Science · Revision</div>
+    <h1>Thinking Like a Scientist</h1>
+    <p class="muted" style="margin:0">Answer the questions, earn stars and build a streak. Pick the topics you want to practise.</p>
+    <div class="chips" id="topics"></div>
+    <div class="words" aria-label="Key words">
+      <span>Observation</span><span>Inference</span><span>Evidence</span><span>Hypothesis</span><span>Variable</span><span>Fair test</span><span>Criterion</span><span>Constraint</span><span>Prototype</span><span>Evaluate</span>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="muted" id="count"></span>
+      <button class="btn" id="go">Start the quiz</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="card" hidden>
+    <div class="hud">
+      <span class="pill" id="qnum">1 / 10</span>
+      <span class="pill streak" id="streak">Streak 0</span>
+      <span class="pill" id="pts">Score 0</span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="qbox"></div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="card stack" hidden>
+    <div class="eyebrow">Lab report</div>
+    <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div class="score" id="final">0/0</div>
+      <div class="stars" id="stars"></div>
+    </div>
+    <h2 id="verdict"></h2>
+    <table id="report"></table>
+    <div class="row">
+      <button class="btn ghost" id="menu">Choose topics</button>
+      <button class="btn" id="again">Play again</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const TOPICS = [
+  "Observations & Inferences","Evidence & Explanations","Questions & Hypotheses",
+  "Variables & Fair Tests","Scientists & Engineers","Criteria & Constraints","Evaluating a Solution"
+];
+// type: mc (multiple choice) or sort (put the statement in the right group)
+const Q = [
+ // 1
+ {t:0,type:"sort",p:"Is this an observation or an inference?",s:"The plant is 12 cm tall.",o:["Observation","Inference"],a:0,e:"You measured it. An observation is something you notice using your senses or measurements."},
+ {t:0,type:"sort",p:"Is this an observation or an inference?",s:"The plant may have grown because it received enough light.",o:["Observation","Inference"],a:1,e:"This is an idea that explains what you saw. An inference is an explanation based on observations."},
+ {t:0,type:"sort",p:"Is this an observation or an inference?",s:"The ground is wet, so it probably rained last night.",o:["Observation","Inference"],a:1,e:"Nobody saw the rain. \"Probably\" tells you it is an idea based on evidence, so it is an inference."},
+ {t:0,type:"sort",p:"Is this an observation or an inference?",s:"The ice cube melted in 5 minutes.",o:["Observation","Inference"],a:0,e:"You watched and timed it, so it is an observation."},
+ {t:0,type:"mc",p:"Which sentence is correct?",o:["An observation is what you think the evidence means.","An observation is what you notice or measure.","An inference is always a measurement.","Observations and inferences are the same thing."],a:1,e:"Remember: an observation is what you notice or measure. An inference is what you think the evidence means."},
+ // 2
+ {t:1,type:"mc",p:"What is evidence?",o:["A guess with no information","Information collected through observations, measurements or investigations","Your favourite answer","A rule made by the teacher"],a:1,e:"Scientists use evidence to support their explanations."},
+ {t:1,type:"mc",p:"A strong scientific explanation…",o:["only makes a clear statement","uses long words","makes a clear statement + uses evidence + explains what the evidence shows","copies a friend's answer"],a:2,e:"A strong explanation has three parts: a clear statement, evidence, and what the evidence shows."},
+ {t:1,type:"mc",p:"Plant A grew 4 cm. Plant B grew 1 cm. Which is the better explanation?",o:["Plant A is better.","Plant A grew more because it increased in height by 4 cm compared with only 1 cm for Plant B.","Plant B is sad.","Both plants grew."],a:1,e:"The better explanation uses the evidence (4 cm and 1 cm) to support the statement."},
+ // 3
+ {t:2,type:"mc",p:"Which is a testable question?",o:["Which plant is the nicest?","How does the amount of water affect plant growth?","Is green the best colour?","Do plants like music more than I do?"],a:1,e:"A testable question can be answered by collecting evidence. You can measure water and plant growth."},
+ {t:2,type:"sort",p:"Can this question be tested by an investigation?",s:"Which plant is the nicest?",o:["Testable","Not testable"],a:1,e:"\"Nicest\" is an opinion. You cannot collect evidence to measure it."},
+ {t:2,type:"mc",p:"What is a hypothesis?",o:["A prediction that can be tested","A list of materials","The final result of an experiment","A type of graph"],a:0,e:"A hypothesis is a prediction that can be tested."},
+ {t:2,type:"mc",p:"Which hypothesis uses the best structure?",o:["Plants are nice.","I like watering plants.","If the amount of water changes, then plant growth will change because plants need water to grow.","Water is wet."],a:2,e:"A useful structure is: If ___ changes, then ___ will happen because ___."},
+ // 4
+ {t:3,type:"mc",p:"What is the independent variable?",o:["The thing you keep the same","The ONE thing you deliberately change","The thing you measure","The thing you forget"],a:1,e:"The independent variable is the ONE thing you change on purpose."},
+ {t:3,type:"sort",p:"Testing how ramp height affects distance travelled. What kind of variable is this?",s:"Ramp height",o:["Independent","Dependent","Controlled"],a:0,e:"You change the ramp height on purpose, so it is the independent variable."},
+ {t:3,type:"sort",p:"Testing how ramp height affects distance travelled. What kind of variable is this?",s:"Distance travelled",o:["Independent","Dependent","Controlled"],a:1,e:"You measure the distance, so it is the dependent variable."},
+ {t:3,type:"sort",p:"Testing how ramp height affects distance travelled. What kind of variable is this?",s:"The starting point",o:["Independent","Dependent","Controlled"],a:2,e:"You keep the starting point the same every time, so it is a controlled variable."},
+ {t:3,type:"mc",p:"What makes a test fair?",o:["Change everything at once","Change one important variable and keep the others the same","Only test once","Let your friend choose the answer"],a:1,e:"Fair test: change one important variable while keeping the others the same."},
+ // 5
+ {t:4,type:"mc",p:"What do engineers do?",o:["Use science and evidence to design solutions to problems","Only read books","Guess without testing","Only ask questions"],a:0,e:"Engineers use science and evidence to design solutions. Scientists ask questions to understand the world."},
+ {t:4,type:"mc",p:"Which one is NOT something scientists and engineers both do?",o:["Ask questions","Test ideas","Ignore their results","Improve their thinking"],a:2,e:"Both learn from results. They ask questions, collect and analyse evidence, test ideas and improve their thinking."},
+ {t:4,type:"sort",p:"Is this person working like a scientist or an engineer?",s:"Maya designs a stronger paper bridge for toy cars.",o:["Scientist","Engineer"],a:1,e:"Designing a solution to a problem is what engineers do."},
+ // 6
+ {t:5,type:"sort",p:"Criterion or constraint?",s:"The bridge must hold a certain load.",o:["Criterion","Constraint"],a:0,e:"A criterion is something the solution needs to achieve."},
+ {t:5,type:"sort",p:"Criterion or constraint?",s:"Only one sheet of paper can be used.",o:["Criterion","Constraint"],a:1,e:"A constraint is a limit on the solution."},
+ {t:5,type:"sort",p:"Criterion or constraint?",s:"You have only 20 minutes to build it.",o:["Criterion","Constraint"],a:1,e:"Time is a limit, so it is a constraint."},
+ {t:5,type:"mc",p:"What must engineers do before designing a solution?",o:["Paint it","Understand the problem","Throw it away","Buy a prize"],a:1,e:"Before designing a solution, engineers must understand the problem."},
+ // 7
+ {t:6,type:"mc",p:"What does \"evaluate\" mean?",o:["To build something quickly","To judge how successful something was using evidence","To draw a picture","To start again"],a:1,e:"To evaluate means to judge how successful something was using evidence."},
+ {t:6,type:"sort",p:"True or false?",s:"A design must be perfect to be successful.",o:["True","False"],a:1,e:"A design can be successful without being perfect."},
+ {t:6,type:"mc",p:"Which question does NOT help you evaluate a solution?",o:["Did it meet the criteria?","Did it stay within the constraints?","What could be improved?","What is my favourite colour?"],a:3,e:"Good evaluation questions: Did it meet the criteria? Did it stay within the constraints? What does the evidence show? What worked well? What could be improved?"}
+];
+
+const $ = id => document.getElementById(id);
+let chosen = new Set(TOPICS.map((_,i)=>i));
+let deck=[], i=0, score=0, streak=0, best=0, perTopic={};
+
+function renderTopics(){
+  const box=$("topics"); box.innerHTML="";
+  const all=document.createElement("button");
+  all.className="chip"; all.textContent="All topics";
+  all.setAttribute("aria-pressed", chosen.size===TOPICS.length);
+  all.onclick=()=>{chosen = chosen.size===TOPICS.length? new Set(): new Set(TOPICS.map((_,k)=>k)); renderTopics();};
+  box.appendChild(all);
+  TOPICS.forEach((name,k)=>{
+    const b=document.createElement("button"); b.className="chip"; b.textContent=(k+1)+". "+name;
+    b.setAttribute("aria-pressed", chosen.has(k));
+    b.onclick=()=>{chosen.has(k)?chosen.delete(k):chosen.add(k); renderTopics();};
+    box.appendChild(b);
+  });
+  const n=Q.filter(q=>chosen.has(q.t)).length;
+  $("count").textContent = n? n+" questions ready" : "Pick at least one topic";
+  $("go").disabled = !n; $("go").style.opacity = n?1:.5;
+}
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+
+function start(){
+  deck = shuffle(Q.filter(q=>chosen.has(q.t)).map(q=>{
+    if(q.type!=="mc") return q;
+    const idx=shuffle(q.o.map((_,k)=>k));
+    return {...q,o:idx.map(k=>q.o[k]),a:idx.indexOf(q.a)};
+  }));
+  i=0;score=0;streak=0;best=0;perTopic={};
+  show("play"); ask();
+}
+function show(id){["start","play","end"].forEach(s=>$(s).hidden = s!==id); window.scrollTo(0,0);}
+
+function ask(){
+  const q=deck[i];
+  $("qnum").textContent=(i+1)+" / "+deck.length;
+  $("pts").textContent="Score "+score;
+  $("streak").textContent="Streak "+streak;
+  $("prog").style.width=(i/deck.length*100)+"%";
+  const box=$("qbox"); box.innerHTML="";
+  box.className="pop"; void box.offsetWidth;
+  box.insertAdjacentHTML("beforeend",
+    `<span class="kind">${TOPICS[q.t]}</span><p class="prompt">${q.p}</p>`+
+    (q.s?`<div class="statement">${q.s}</div>`:"")+
+    `<div class="opts ${q.type==="sort"?"sort":""}" id="opts"></div>`);
+  q.o.forEach((txt,k)=>{
+    const b=document.createElement("button"); b.className="opt";
+    b.innerHTML=`<span class="key">${"ABCD"[k]}</span><span>${txt}</span>`;
+    b.onclick=()=>answer(k,b); $("opts").appendChild(b);
+  });
+}
+function answer(k,btn){
+  const q=deck[i], ok = k===q.a, btns=[...$("opts").children];
+  btns.forEach((b,j)=>{b.disabled=true; if(j===q.a) b.classList.add("right");});
+  if(!ok) btn.classList.add("wrong");
+  perTopic[q.t] ??= [0,0]; perTopic[q.t][1]++;
+  if(ok){score++;streak++;best=Math.max(best,streak);perTopic[q.t][0]++;} else streak=0;
+  $("pts").textContent="Score "+score; $("streak").textContent="Streak "+streak;
+  const cheers=["Great thinking!","Correct!","You've got it!","Scientist level!","Well done!"];
+  const fb=document.createElement("div"); fb.className="feedback "+(ok?"ok":"no");
+  fb.innerHTML=`<b>${ok?cheers[Math.floor(Math.random()*cheers.length)]:"Not quite."}</b><div>${ok?"":"The answer is <strong>"+q.o[q.a]+"</strong>. "}${q.e}</div>`;
+  const row=document.createElement("div"); row.className="row";
+  const nx=document.createElement("button"); nx.className="btn";
+  nx.textContent = i+1<deck.length?"Next question":"See my results";
+  nx.onclick=()=>{i++; i<deck.length?ask():finish();};
+  row.appendChild(nx);
+  $("qbox").append(fb,row); nx.focus({preventScroll:true});
+}
+function finish(){
+  $("prog").style.width="100%";
+  const pct=score/deck.length, s = pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
+  $("final").textContent=score+"/"+deck.length;
+  $("stars").innerHTML=[0,1,2].map(k=>`<span class="${k<s?"":"off"}">★</span>`).join("");
+  $("verdict").textContent=["Keep practising, scientist!","Good start. Try again to earn more stars!","Great work! You think like a scientist.","Amazing! Top scientist!"][s]+(best>2?` Best streak: ${best}.`:"");
+  $("report").innerHTML=Object.keys(perTopic).sort().map(t=>{
+    const [r,n]=perTopic[t];
+    return `<tr><td>${TOPICS[t]}</td><td>${r}/${n}<span class="mini"><i style="width:${r/n*100}%"></i></span></td></tr>`;
+  }).join("");
+  show("end");
+}
+$("go").onclick=start; $("again").onclick=start;
+$("menu").onclick=()=>{show("start");renderTopics();};
+document.addEventListener("keydown",e=>{
+  if($("play").hidden) return;
+  const k="1234".indexOf(e.key); const opts=$("opts");
+  if(k>=0 && opts && opts.children[k] && !opts.children[k].disabled) opts.children[k].click();
+});
+renderTopics();
+</script>
+
+</body></html>

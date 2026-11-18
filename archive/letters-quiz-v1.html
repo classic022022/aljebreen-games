@@ -1,0 +1,642 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مسابقة الحروف</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#EEF1F5; --card:#FFFFFF; --ink:#14202E; --ink-2:#4A5666; --line:#D3DAE3;
+  --accent:#0F8B8D; --accent-ink:#FFFFFF; --accent-soft:#D9F0F0;
+  --amber:#E9A23B; --good:#2E9E5B; --bad:#D64545; --muted:#8B96A4;
+  --letter-bg:#1B2A3A; --letter-ink:#F3F6F9;
+  --radius:14px; --shadow:0 10px 30px rgba(20,32,46,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1720; --card:#182330; --ink:#EEF2F6; --ink-2:#B4BEC9; --line:#2A3746;
+    --accent:#2FB7B9; --accent-ink:#06171A; --accent-soft:#12383A;
+    --amber:#F0B453; --good:#4CC27A; --bad:#EF6B6B; --muted:#7C8896;
+    --letter-bg:#24405A; --letter-ink:#F3F6F9; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1720; --card:#182330; --ink:#EEF2F6; --ink-2:#B4BEC9; --line:#2A3746;
+  --accent:#2FB7B9; --accent-ink:#06171A; --accent-soft:#12383A;
+  --amber:#F0B453; --good:#4CC27A; --bad:#EF6B6B; --muted:#7C8896;
+  --letter-bg:#24405A; --letter-ink:#F3F6F9; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.6;direction:rtl}
+*{box-sizing:border-box}
+h1,h2,h3{font-family:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif;margin:0;text-wrap:balance;line-height:1.25}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-inline:16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:40px;height:40px;border-radius:10px;background:var(--letter-bg);color:var(--letter-ink);display:grid;place-items:center;font-family:Cairo,sans-serif;font-weight:900;font-size:22px}
+.brand h1{font-size:22px}
+.brand small{display:block;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:400;font-size:12px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink-2);background:var(--card)}
+.pill b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:16px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px;font-weight:500}
+input[type=text],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:9px}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink-2);padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.players{display:grid;gap:8px}
+.player-row{display:flex;gap:8px;align-items:center}
+.player-row input{flex:1}
+.hint{font-size:13px;color:var(--ink-2)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+
+/* letter board */
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+@media(max-width:480px){.board{grid-template-columns:repeat(4,1fr)}}
+.tile{aspect-ratio:1;border-radius:12px;background:var(--letter-bg);color:var(--letter-ink);display:grid;place-items:center;font-family:Cairo,sans-serif;font-weight:900;font-size:clamp(26px,5vw,40px);border:0;cursor:default;position:relative;transition:transform .15s,opacity .2s}
+.tile.used{opacity:.22;text-decoration:line-through;text-decoration-thickness:3px}
+.tile.empty{background:var(--card);color:var(--muted);border:1px dashed var(--line)}
+.tile.spin{transform:scale(1.08);box-shadow:0 0 0 4px var(--amber)}
+.tile.picked{background:var(--accent);color:var(--accent-ink);transform:scale(1.1);box-shadow:var(--shadow)}
+.tile .n{position:absolute;bottom:4px;left:6px;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:10px;font-weight:500;opacity:.7}
+
+/* question screen */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bigletter{width:76px;height:76px;border-radius:18px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:Cairo,sans-serif;font-weight:900;font-size:44px;flex:none}
+.qtext{font-family:Cairo,sans-serif;font-weight:800;font-size:clamp(22px,3.4vw,34px);margin:18px 0 10px;line-height:1.5}
+.timer{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.timer i{display:block;height:100%;background:var(--accent);transition:width .25s linear,background .3s}
+.timer i.warn{background:var(--amber)}
+.timer i.over{background:var(--bad)}
+.tnum{font-family:Cairo,sans-serif;font-weight:900;font-size:36px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.buzz{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px}
+.bz{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 10px;font:inherit;cursor:pointer;text-align:center;transition:transform .1s,border-color .15s}
+.bz:hover{border-color:var(--accent)}
+.bz:active{transform:scale(.97)}
+.bz .name{font-weight:700;font-size:16px;display:block}
+.bz .sc{font-family:Cairo,sans-serif;font-weight:900;font-size:26px;display:block;line-height:1.1}
+.bz.locked{opacity:.4;cursor:not-allowed;border-style:dashed}
+.bz.active{border-color:var(--amber);box-shadow:0 0 0 4px rgba(233,162,59,.25)}
+.bz.won{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.judge{margin-top:16px;border:1px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card));border-radius:14px;padding:16px}
+.judge h3{font-size:18px}
+.reveal{margin-top:16px;border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--paper)}
+.reveal .ans{font-family:Cairo,sans-serif;font-weight:900;font-size:30px;color:var(--good)}
+.reveal.miss .ans{color:var(--bad)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--ink-2)}
+.tag.easy{border-color:var(--good);color:var(--good)}.tag.mid{border-color:var(--amber);color:var(--amber)}.tag.hard{border-color:var(--bad);color:var(--bad)}
+
+/* results */
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--ink-2);font-weight:500}
+td.num{font-family:Cairo,sans-serif;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+tr.first td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+.rank{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--letter-bg);color:var(--letter-ink);font-weight:700;font-size:14px}
+tr.first .rank{background:var(--amber);color:#1B1B1B}
+.log{font-size:13px;color:var(--ink-2);max-height:180px;overflow:auto;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.bank-stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.bank-stat div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:12px}
+.bank-stat div b{display:block;font-family:Cairo,sans-serif;font-size:20px}
+.bank-stat div.none{opacity:.4}
+.notice{border-inline-start:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--card));padding:10px 14px;border-radius:8px;font-size:14px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:50%;transform:translateX(50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">ح</div>
+      <div><h1>مسابقة الحروف</h1><small>اختر حرفاً، اعرف الإجابة، وكن الأسرع</small></div>
+    </div>
+    <div class="row" id="statusbar">
+      <span class="pill">الجولة <b id="st-round">–</b></span>
+      <span class="pill">الحروف المتبقية <b id="st-left">28</b></span>
+      <button class="btn small ghost" id="btn-restart" hidden>لعبة جديدة</button>
+    </div>
+  </div>
+
+  <!-- ===== SETUP ===== -->
+  <section id="v-setup" class="grid two">
+    <div class="card">
+      <div class="eyebrow">١ · المشاركون</div>
+      <h2 style="font-size:20px;margin:4px 0 12px">اللاعبون أو الفرق</h2>
+      <div class="row" style="margin-bottom:10px">
+        <div class="seg" id="mode-seg">
+          <button class="on" data-mode="players">لاعبون</button>
+          <button data-mode="teams">فرق</button>
+        </div>
+        <span class="hint">أي عدد، لا حدّ للمشاركين</span>
+      </div>
+      <div class="players" id="players"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" id="add-player">+ إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">٢ · الإعدادات</div>
+      <h2 style="font-size:20px;margin:4px 0 12px">قواعد الجلسة</h2>
+      <div class="grid" style="gap:12px">
+        <div>
+          <label class="f" for="s-rounds">عدد الجولات (الحروف)</label>
+          <select id="s-rounds">
+            <option value="5">5 جولات</option>
+            <option value="10">10 جولات</option>
+            <option value="15">15 جولة</option>
+            <option value="28">لعبة كاملة (حتى انتهاء الحروف)</option>
+          </select>
+        </div>
+        <div class="grid two" style="gap:12px">
+          <div>
+            <label class="f" for="s-time">وقت السؤال (ثانية)</label>
+            <input type="number" id="s-time" value="15" min="5" max="60">
+          </div>
+          <div>
+            <label class="f" for="s-qs">عدد أسئلة كل حرف</label>
+            <input type="number" id="s-qs" value="25" min="1" max="35">
+          </div>
+        </div>
+        <div class="notice">النسخة التجريبية تحتوي بنكاً مصغّراً لبعض الحروف فقط؛ إن كان بنك الحرف أصغر من العدد المطلوب تُستخدم كل أسئلته المتاحة. الحروف بلا أسئلة تظهر رمادية في اللوحة.</div>
+      </div>
+      <div class="row" style="margin-top:16px;justify-content:space-between">
+        <span class="hint" id="bank-summary"></span>
+        <button class="btn primary" id="btn-start">ابدأ اللعبة ←</button>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:1/-1">
+      <div class="eyebrow">بنك الأسئلة</div>
+      <h2 style="font-size:18px;margin:4px 0 10px">الأسئلة المتاحة لكل حرف <span class="hint">(المستهدف 35 لكل حرف)</span></h2>
+      <div class="bank-stat" id="bank-stat"></div>
+    </div>
+  </section>
+
+  <!-- ===== LETTER BOARD ===== -->
+  <section id="v-board" hidden>
+    <div class="card">
+      <div class="qhead">
+        <div>
+          <div class="eyebrow">لوحة الحروف</div>
+          <h2 style="font-size:22px" id="board-title">اختيار حرف الجولة</h2>
+        </div>
+        <button class="btn primary" id="btn-spin">🎲 اختيار حرف عشوائي</button>
+      </div>
+      <div class="board" id="board" style="margin-top:16px"></div>
+      <p class="hint" style="margin:12px 0 0">الحرف المستخدم يُشطب ولا يعود للاختيار في اللعبة نفسها.</p>
+    </div>
+  </section>
+
+  <!-- ===== QUESTION ===== -->
+  <section id="v-q" hidden>
+    <div class="card">
+      <div class="qhead">
+        <div class="row">
+          <div class="bigletter" id="q-letter">م</div>
+          <div>
+            <div class="eyebrow" id="q-eyebrow">السؤال 1 من 25</div>
+            <div class="hint">الإجابة كلمة واحدة تبدأ بالحرف</div>
+          </div>
+        </div>
+        <div class="tnum" id="q-tnum">15</div>
+      </div>
+      <div class="timer"><i id="q-bar" style="width:100%"></i></div>
+      <p class="qtext" id="q-text">…</p>
+
+      <div id="q-buzz" class="buzz"></div>
+
+      <div class="judge" id="q-judge" hidden>
+        <h3>🔔 <span id="j-name"></span> ضغط الجرس — الوقت متوقف</h3>
+        <p class="hint" style="margin:4px 0 10px">اسمع الإجابة الشفوية ثم احكم، أو اكتبها ليتحقق النظام تلقائياً وفق قواعد المطابقة (تجاهل "الـ" والهمزات والتشكيل).</p>
+        <div class="row">
+          <input type="text" id="j-input" placeholder="اكتب ما قاله اللاعب (اختياري)" style="flex:1;min-width:180px">
+          <button class="btn" id="j-check">تحقق</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn good" id="j-correct">✔ صحيحة — نقطة</button>
+          <button class="btn bad" id="j-wrong">✖ خاطئة — يستمر السؤال</button>
+        </div>
+        <p class="hint" id="j-msg" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="reveal" id="q-reveal" hidden>
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div class="hint" id="r-who"></div>
+            <div class="ans" id="r-ans"></div>
+            <div class="hint" id="r-alt"></div>
+          </div>
+          <button class="btn primary" id="btn-next">السؤال التالي ←</button>
+        </div>
+        <p id="r-note" class="hint" style="margin:8px 0 0"></p>
+        <div class="meta" id="r-meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROUND RESULT ===== -->
+  <section id="v-round" hidden>
+    <div class="card">
+      <div class="eyebrow">نهاية الحرف</div>
+      <h2 style="font-size:24px" id="rr-title">انتهت أسئلة الحرف</h2>
+      <div style="overflow-x:auto;margin-top:12px"><table id="rr-table"></table></div>
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        <button class="btn primary" id="btn-board">العودة للوحة الحروف ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FINAL ===== -->
+  <section id="v-final" hidden>
+    <div class="card">
+      <div class="eyebrow">النتيجة النهائية</div>
+      <h2 style="font-size:26px" id="fin-title">🏆 الفائز</h2>
+      <div style="overflow-x:auto;margin-top:12px"><table id="fin-table"></table></div>
+      <div id="fin-tie" class="notice" style="margin-top:14px" hidden></div>
+      <div class="row" style="margin-top:16px;justify-content:space-between">
+        <button class="btn" id="btn-log">سجل الأسئلة</button>
+        <div class="row">
+          <button class="btn primary" id="btn-tiebreak" hidden>ابدأ جولة كسر التعادل ←</button>
+          <button class="btn" id="btn-new">لعبة جديدة</button>
+        </div>
+      </div>
+      <div class="log" id="fin-log" hidden></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== بنك الأسئلة (ملف بيانات منفصل في النسخة الكاملة) ====================
+   الحقول: id, letter, q, a (الإجابة الأساسية), alt (بدائل مقبولة), cat, level (easy/mid/hard), note
+   هذه عيّنة تجريبية مصغّرة لأغراض النموذج فقط. */
+const LETTERS = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"];
+const BANK = [
+ // ب
+ {letter:"ب",q:"ما عاصمة لبنان؟",a:"بيروت",alt:[],cat:"جغرافيا",level:"easy"},
+ {letter:"ب",q:"ما عاصمة العراق؟",a:"بغداد",alt:[],cat:"جغرافيا",level:"easy"},
+ {letter:"ب",q:"ما اسم الطائر الذي لا يطير ويعيش في القارة القطبية الجنوبية؟",a:"بطريق",alt:["البطريق"],cat:"حيوانات",level:"easy"},
+ {letter:"ب",q:"ما الفتحة في القشرة الأرضية التي تخرج منها الحمم؟",a:"بركان",alt:["البركان"],cat:"طبيعة",level:"easy"},
+ {letter:"ب",q:"ما أول مضاد حيوي اكتشفه ألكسندر فلمنج؟",a:"بنسلين",alt:["البنسلين","بنيسيلين"],cat:"علوم",level:"mid"},
+ {letter:"ب",q:"ما الكوكب القزم الذي كان يُعد تاسع كواكب المجموعة الشمسية؟",a:"بلوتو",alt:[],cat:"علوم",level:"mid"},
+ {letter:"ب",q:"ما المنتخب الأكثر فوزاً بكأس العالم لكرة القدم؟",a:"البرازيل",alt:["برازيل"],cat:"رياضة",level:"easy",note:"فاز بالبطولة خمس مرات."},
+ {letter:"ب",q:"ما أصغر دولة عربية من حيث المساحة؟",a:"البحرين",alt:["بحرين"],cat:"السعودية والخليج",level:"mid"},
+ {letter:"ب",q:"ما الطائر الليلي الذي يُرمز به إلى الحكمة؟",a:"بومة",alt:["البومة"],cat:"حيوانات",level:"mid"},
+ {letter:"ب",q:"ما اسم العملة الرسمية في الكويت والعراق والأردن والبحرين؟",a:"دينار",alt:[],cat:"متنوع",level:"easy",wrongLetterDemo:true},
+ // ر
+ {letter:"ر",q:"ما عاصمة المملكة العربية السعودية؟",a:"الرياض",alt:["رياض"],cat:"السعودية والخليج",level:"easy"},
+ {letter:"ر",q:"ما عاصمة المغرب؟",a:"الرباط",alt:["رباط"],cat:"جغرافيا",level:"easy"},
+ {letter:"ر",q:"ما الشهر الهجري الذي يصوم فيه المسلمون؟",a:"رمضان",alt:[],cat:"معلومات عامة",level:"easy"},
+ {letter:"ر",q:"ما العضو المسؤول عن التنفس في جسم الإنسان؟",a:"رئة",alt:["الرئة","رئتان","الرئتان"],cat:"علوم",level:"easy"},
+ {letter:"ر",q:"ما الدولة التي عاصمتها موسكو؟",a:"روسيا",alt:[],cat:"جغرافيا",level:"easy"},
+ {letter:"ر",q:"ما المقياس الذي تُقاس به قوة الزلازل؟",a:"ريختر",alt:["رختر"],cat:"علوم",level:"mid"},
+ {letter:"ر",q:"ما الرياضة التي تُلعب بمضرب وكرة ريشة؟",a:"ريشة",alt:["الريشة"],cat:"رياضة",level:"mid"},
+ {letter:"ر",q:"ما الاسم الذي يُطلق على أكبر صحراء رملية متصلة في العالم وتقع جنوب الجزيرة العربية؟",a:"الربع الخالي",alt:["ربع الخالي"],cat:"السعودية والخليج",level:"mid",skip:true},
+ {letter:"ر",q:"ما الحيوان الذي يُلقب بسفينة الصحراء؟",a:"جمل",alt:[],cat:"حيوانات",level:"easy",wrongLetterDemo:true},
+ {letter:"ر",q:"ما الدولة الأوروبية التي عاصمتها بوخارست؟",a:"رومانيا",alt:[],cat:"جغرافيا",level:"hard"},
+ // س
+ {letter:"س",q:"ما الحيوان البطيء الذي يحمل بيته على ظهره؟",a:"سلحفاة",alt:["السلحفاة"],cat:"حيوانات",level:"easy"},
+ {letter:"س",q:"ما الدولة الأوروبية المشهورة بالساعات والشوكولاتة؟",a:"سويسرا",alt:[],cat:"جغرافيا",level:"easy"},
+ {letter:"س",q:"ما عاصمة كوريا الجنوبية؟",a:"سيول",alt:["سول"],cat:"جغرافيا",level:"easy"},
+ {letter:"س",q:"ما القناة المائية التي تربط البحر الأحمر بالبحر المتوسط؟",a:"السويس",alt:["سويس"],cat:"جغرافيا",level:"easy"},
+ {letter:"س",q:"ما السمكة التي تسبح عكس التيار لتضع بيضها؟",a:"سلمون",alt:["السلمون"],cat:"حيوانات",level:"mid"},
+ {letter:"س",q:"ما الاسم القديم لدولة سريلانكا؟",a:"سيلان",alt:[],cat:"تاريخ",level:"hard"},
+ {letter:"س",q:"ما الحيوان الصغير الذي يخزن الجوز لفصل الشتاء؟",a:"سنجاب",alt:["السنجاب"],cat:"حيوانات",level:"easy"},
+ {letter:"س",q:"ما المادة الحلوة المستخرجة من قصب السكر والشمندر؟",a:"سكر",alt:["السكر"],cat:"أطعمة",level:"easy"},
+ {letter:"س",q:"ما البلد الذي يقع فيه هرم زوسر المدرج؟",a:"مصر",alt:[],cat:"تاريخ",level:"hard",wrongLetterDemo:true},
+ // ع
+ {letter:"ع",q:"ما الكوكب الأقرب إلى الشمس؟",a:"عطارد",alt:[],cat:"علوم",level:"easy"},
+ {letter:"ع",q:"ما السائل الحلو الذي ينتجه النحل؟",a:"عسل",alt:["العسل"],cat:"معلومات عامة",level:"easy"},
+ {letter:"ع",q:"ما المخلوق ذو الأرجل الثمانية الذي ينسج الشباك؟",a:"عنكبوت",alt:["العنكبوت"],cat:"حيوانات",level:"easy"},
+ {letter:"ع",q:"ما الدولة الخليجية التي عاصمتها مسقط؟",a:"عُمان",alt:["عمان","سلطنة عمان"],cat:"السعودية والخليج",level:"easy"},
+ {letter:"ع",q:"ما عاصمة الأردن؟",a:"عمّان",alt:["عمان"],cat:"جغرافيا",level:"easy"},
+ {letter:"ع",q:"ما الدولة العربية التي عاصمتها بغداد؟",a:"العراق",alt:["عراق"],cat:"جغرافيا",level:"easy"},
+ {letter:"ع",q:"من الخليفة الراشد الثالث؟",a:"عثمان",alt:["عثمان بن عفان"],cat:"تاريخ",level:"mid"},
+ {letter:"ع",q:"ما العضو الذي نبصر به؟",a:"عين",alt:["العين"],cat:"علوم",level:"easy"},
+ {letter:"ع",q:"ما الاسم الذي يُطلق على أعلى سلطة قضائية... ",a:"",alt:[],cat:"",level:"hard",skip:true},
+ // م
+ {letter:"م",q:"ما عاصمة سلطنة عُمان؟",a:"مسقط",alt:[],cat:"السعودية والخليج",level:"easy"},
+ {letter:"م",q:"ما الدولة العربية المشهورة بالأهرامات؟",a:"مصر",alt:[],cat:"جغرافيا",level:"easy"},
+ {letter:"م",q:"ما الكوكب الذي يُلقب بالكوكب الأحمر؟",a:"المريخ",alt:["مريخ"],cat:"علوم",level:"easy"},
+ {letter:"م",q:"ما المدينة التي تقع فيها الكعبة المشرفة؟",a:"مكة",alt:["مكة المكرمة"],cat:"السعودية والخليج",level:"easy"},
+ {letter:"م",q:"ما الرياضة التي اشتهر بها محمد علي كلاي؟",a:"ملاكمة",alt:["الملاكمة"],cat:"رياضة",level:"easy"},
+ {letter:"م",q:"ما المادة التي تجذب الحديد؟",a:"مغناطيس",alt:["المغناطيس"],cat:"علوم",level:"easy"},
+ {letter:"م",q:"ما الدولة الآسيوية التي عاصمتها كوالالمبور؟",a:"ماليزيا",alt:[],cat:"جغرافيا",level:"mid"},
+ {letter:"م",q:"ما القارة التي فيها أستراليا؟ (اسم القارة)",a:"",alt:[],cat:"",level:"hard",skip:true},
+ {letter:"م",q:"ما اسم أطول سورة في القرآن الكريم؟",a:"البقرة",alt:[],cat:"معلومات عامة",level:"easy",wrongLetterDemo:true},
+ {letter:"م",q:"ما أكبر مدن الهند من حيث عدد السكان وتُعرف بمركز صناعة السينما الهندية؟",a:"مومباي",alt:["بومباي"],cat:"جغرافيا",level:"mid"},
+ // ن
+ {letter:"ن",q:"ما أطول أنهار العالم؟",a:"النيل",alt:["نيل"],cat:"جغرافيا",level:"easy"},
+ {letter:"ن",q:"ما المعدن الأحمر المستخدم في صناعة الأسلاك الكهربائية؟",a:"نحاس",alt:["النحاس"],cat:"علوم",level:"easy"},
+ {letter:"ن",q:"ما الدولة الأكثر سكاناً في أفريقيا؟",a:"نيجيريا",alt:[],cat:"جغرافيا",level:"mid"},
+ {letter:"ن",q:"ما الحيوان المخطط من فصيلة القطط الكبيرة؟",a:"نمر",alt:["النمر"],cat:"حيوانات",level:"easy"},
+ {letter:"ن",q:"ما الحشرة التي تصنع العسل؟",a:"نحلة",alt:["النحلة","نحل","النحل"],cat:"حيوانات",level:"easy"},
+ {letter:"ن",q:"من العالم الذي يُنسب إليه قانون الجاذبية؟",a:"نيوتن",alt:[],cat:"شخصيات",level:"easy"},
+ {letter:"ن",q:"ما الشجرة التي تثمر التمر؟",a:"نخلة",alt:["النخلة","نخل","النخل"],cat:"نباتات",level:"easy"},
+ {letter:"ن",q:"ما الدولة الأوروبية التي عاصمتها فيينا؟",a:"النمسا",alt:["نمسا"],cat:"جغرافيا",level:"mid"},
+ {letter:"ن",q:"ما الدولة الأوروبية التي عاصمتها أوسلو؟",a:"النرويج",alt:["نرويج"],cat:"جغرافيا",level:"mid"},
+ {letter:"ن",q:"ما الغاز الذي يشكّل نحو 78% من الغلاف الجوي للأرض؟",a:"نيتروجين",alt:["النيتروجين","نتروجين","النتروجين"],cat:"علوم",level:"hard"},
+ // ق
+ {letter:"ق",q:"ما التابع الطبيعي الوحيد لكوكب الأرض؟",a:"القمر",alt:["قمر"],cat:"علوم",level:"easy"},
+ {letter:"ق",q:"ما الدولة الخليجية التي عاصمتها الدوحة؟",a:"قطر",alt:[],cat:"السعودية والخليج",level:"easy"},
+ {letter:"ق",q:"ما عاصمة مصر؟",a:"القاهرة",alt:["قاهرة"],cat:"جغرافيا",level:"easy"},
+ {letter:"ق",q:"ما الحيوان الذي يغطي جسمه الشوك ويتكوّر عند الخطر؟",a:"قنفذ",alt:["القنفذ"],cat:"حيوانات",level:"easy"},
+ {letter:"ق",q:"ما المشروب الذي يُحضّر من حبوب البن؟",a:"قهوة",alt:["القهوة"],cat:"أطعمة",level:"easy"},
+ {letter:"ق",q:"ما العضو الذي يضخ الدم في جسم الإنسان؟",a:"القلب",alt:["قلب"],cat:"علوم",level:"easy"},
+ {letter:"ق",q:"ما أعلى نقطة في الجبل؟",a:"قمة",alt:["القمة"],cat:"طبيعة",level:"easy"},
+ {letter:"ق",q:"ما أكبر أسماك العالم حجماً؟",a:"القرش",alt:["قرش"],cat:"حيوانات",level:"mid",note:"قرش الحوت هو أكبر الأسماك."},
+ {letter:"ق",q:"ما المدينة التي فيها المسجد الأقصى؟",a:"القدس",alt:["قدس"],cat:"جغرافيا",level:"easy"},
+ {letter:"ق",q:"ما القارة الأصغر مساحة في العالم؟",a:"أستراليا",alt:[],cat:"جغرافيا",level:"mid",wrongLetterDemo:true},
+ // ك
+ {letter:"ك",q:"ما الدولة التي عاصمتها أوتاوا؟",a:"كندا",alt:[],cat:"جغرافيا",level:"mid"},
+ {letter:"ك",q:"ما أكبر عضو داخلي في جسم الإنسان؟",a:"الكبد",alt:["كبد"],cat:"علوم",level:"mid"},
+ {letter:"ك",q:"ما الحيوان الأسترالي الذي يحمل صغاره في جراب؟",a:"كنغر",alt:["الكنغر"],cat:"حيوانات",level:"easy"},
+ {letter:"ك",q:"ما المعدن المسؤول عن قوة العظام والأسنان؟",a:"كالسيوم",alt:["الكالسيوم","كلسيوم"],cat:"علوم",level:"easy"},
+ {letter:"ك",q:"ما عاصمة ماليزيا؟",a:"كوالالمبور",alt:[],cat:"جغرافيا",level:"mid"},
+ {letter:"ك",q:"ماذا تُسمى ظاهرة احتجاب الشمس بالقمر؟",a:"كسوف",alt:["الكسوف"],cat:"علوم",level:"easy"},
+ {letter:"ك",q:"ما البناء المكعب الذي يتجه إليه المسلمون في صلاتهم؟",a:"الكعبة",alt:["كعبة"],cat:"معلومات عامة",level:"easy"},
+ {letter:"ك",q:"ما الدولة الخليجية التي عملتها الدينار وعاصمتها تحمل اسمها؟",a:"الكويت",alt:["كويت"],cat:"السعودية والخليج",level:"easy"},
+ {letter:"ك",q:"ما الدولة الجزرية في البحر الكاريبي التي عاصمتها هافانا؟",a:"كوبا",alt:[],cat:"جغرافيا",level:"mid"},
+ {letter:"ك",q:"ما العنصر الأساسي في تكوين الفحم والألماس؟",a:"كربون",alt:["الكربون"],cat:"علوم",level:"hard"},
+].filter(x=>!x.skip && !x.wrongLetterDemo).map((x,i)=>({id:i+1,...x}));
+
+/* ==================== قواعد المطابقة (البندان 7 و14) ==================== */
+function normalize(s){
+  if(!s) return "";
+  s = s.trim();
+  s = s.replace(/[ً-ْٰـ]/g,"");     // التشكيل والتنوين والتطويل
+  s = s.replace(/[أإآٱ]/g,"ا");                          // الهمزات
+  s = s.replace(/ة$/,"ه").replace(/ى$/,"ي");               // تاء مربوطة / ألف مقصورة (تسامح إملائي)
+  s = s.replace(/^(ال|الـ)/,"");                            // الـ التعريف
+  s = s.replace(/\s+/g," ");
+  return s;
+}
+function firstLetter(word){ const n=normalize(word); return n? n[0] : ""; }
+function isAccepted(input,q){
+  const n = normalize(input);
+  if(!n) return false;
+  return [q.a,...(q.alt||[])].some(x=>normalize(x)===n);
+}
+
+/* ==================== الحالة ==================== */
+const $ = id=>document.getElementById(id);
+const bankByLetter = {};
+LETTERS.forEach(l=>bankByLetter[l]=[]);
+BANK.forEach(q=>{ if(bankByLetter[q.letter]) bankByLetter[q.letter].push(q); });
+
+let state = {
+  mode:"players", players:[], rounds:5, time:15, perLetter:25,
+  usedLetters:[], round:0, letter:null, queue:[], qi:0,
+  phase:"setup", locked:[], buzzer:null, timeLeft:0, log:[],
+  tiebreak:false, tiePlayers:[]
+};
+let timerId=null, tStart=0;
+
+/* ---------- إعداد ---------- */
+function renderPlayers(){
+  const box=$("players"); box.innerHTML="";
+  state.players.forEach((p,i)=>{
+    const row=document.createElement("div"); row.className="player-row";
+    row.innerHTML=`<input type="text" id="pname-${i}" value="${p.name.replace(/"/g,"&quot;")}" placeholder="${state.mode==="teams"?"اسم الفريق":"اسم اللاعب"} ${i+1}">
+      <button class="btn small ghost" data-del="${i}" ${state.players.length<=2?"disabled":""}>✕</button>`;
+    box.appendChild(row);
+  });
+  box.querySelectorAll("input").forEach((inp,i)=>inp.addEventListener("input",e=>state.players[i].name=e.target.value));
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{state.players.splice(+b.dataset.del,1);renderPlayers();}));
+}
+function renderBankStat(){
+  const box=$("bank-stat"); box.innerHTML="";
+  let total=0;
+  LETTERS.forEach(l=>{
+    const n=bankByLetter[l].length; total+=n;
+    const d=document.createElement("div"); d.className=n?"":"none";
+    d.innerHTML=`<b>${l}</b>${n} / 35`; box.appendChild(d);
+  });
+  $("bank-summary").textContent=`في البنك الآن ${total} سؤالاً في ${LETTERS.filter(l=>bankByLetter[l].length).length} حروف (من 980 مستهدفة).`;
+}
+$("mode-seg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  $("mode-seg").querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  state.mode=b.dataset.mode;
+  if(state.players.every((p,i)=>/^(لاعب|فريق) \d+$/.test(p.name))) state.players.forEach((p,i)=>p.name=(state.mode==="teams"?"فريق ":"لاعب ")+(i+1));
+  renderPlayers();
+}));
+$("add-player").addEventListener("click",()=>{state.players.push({name:(state.mode==="teams"?"فريق ":"لاعب ")+(state.players.length+1),score:0});renderPlayers();});
+
+function show(view){
+  ["v-setup","v-board","v-q","v-round","v-final"].forEach(v=>$(v).hidden=(v!==view));
+  $("btn-restart").hidden=(view==="v-setup");
+  window.scrollTo({top:0});
+}
+function updateStatus(){
+  $("st-round").textContent = state.round? `${state.round} / ${state.rounds===28?"كاملة":state.rounds}` : "–";
+  $("st-left").textContent = LETTERS.filter(l=>!state.usedLetters.includes(l)&&bankByLetter[l].length).length;
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+
+$("btn-start").addEventListener("click",()=>{
+  state.players=state.players.map(p=>({name:p.name.trim()||"مشارك",score:0}));
+  if(state.players.length<2){toast("أضف مشاركين اثنين على الأقل");return;}
+  state.rounds=+$("s-rounds").value; state.time=Math.max(5,+$("s-time").value||15); state.perLetter=Math.max(1,+$("s-qs").value||25);
+  state.usedLetters=[]; state.round=0; state.log=[]; state.tiebreak=false;
+  goBoard();
+});
+$("btn-restart").addEventListener("click",()=>{ if(confirm("إنهاء اللعبة الحالية والبدء من جديد؟")) resetAll(); });
+$("btn-new").addEventListener("click",resetAll);
+function resetAll(){ clearInterval(timerId); state.players.forEach(p=>p.score=0); state.usedLetters=[]; state.round=0; state.tiebreak=false; renderPlayers(); updateStatus(); show("v-setup"); }
+
+/* ---------- لوحة الحروف ---------- */
+function goBoard(){
+  const avail = LETTERS.filter(l=>!state.usedLetters.includes(l)&&bankByLetter[l].length);
+  const roundsDone = state.round;
+  if(!state.tiebreak && (roundsDone>=state.rounds || !avail.length)) return finish();
+  if(state.tiebreak && !avail.length){ finish(true); return; }
+  $("board-title").textContent = state.tiebreak ? "كسر التعادل — اختيار حرف غير مستخدم" : `الجولة ${roundsDone+1} — اختيار حرف`;
+  renderBoard(); updateStatus(); show("v-board");
+  $("btn-spin").disabled=false;
+}
+function renderBoard(hl){
+  const b=$("board"); b.innerHTML="";
+  LETTERS.forEach(l=>{
+    const n=bankByLetter[l].length;
+    const d=document.createElement("div");
+    d.className="tile"+(state.usedLetters.includes(l)?" used":"")+(!n?" empty":"")+(hl===l?" picked":"");
+    d.dataset.l=l; d.innerHTML=`${l}<span class="n">${n}</span>`; b.appendChild(d);
+  });
+}
+$("btn-spin").addEventListener("click",()=>{
+  const avail = LETTERS.filter(l=>!state.usedLetters.includes(l)&&bankByLetter[l].length);
+  if(!avail.length) return;
+  $("btn-spin").disabled=true;
+  const pick = avail[Math.floor(Math.random()*avail.length)];
+  const tiles=[...document.querySelectorAll(".tile")];
+  let i=0, steps=14+Math.floor(Math.random()*8);
+  const spin=setInterval(()=>{
+    tiles.forEach(t=>t.classList.remove("spin"));
+    const l=avail[i%avail.length]; tiles.find(t=>t.dataset.l===l).classList.add("spin"); i++;
+    if(i>=steps){ clearInterval(spin); tiles.forEach(t=>t.classList.remove("spin")); renderBoard(pick); setTimeout(()=>startLetter(pick),900); }
+  },90);
+});
+
+/* ---------- الأسئلة ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startLetter(l){
+  state.letter=l; state.usedLetters.push(l);
+  if(!state.tiebreak) state.round++;
+  state.queue = shuffle([...bankByLetter[l]]).slice(0, state.tiebreak? 99 : state.perLetter);
+  state.qi=0; state.roundStart = state.players.map(p=>p.score);
+  updateStatus(); showQuestion();
+}
+function showQuestion(){
+  const q=state.queue[state.qi]; if(!q) return endLetter();
+  state.locked=[]; state.buzzer=null; state.phase="open";
+  $("q-letter").textContent=state.letter;
+  $("q-eyebrow").textContent = state.tiebreak ? `كسر التعادل — سؤال ${state.qi+1}` : `السؤال ${state.qi+1} من ${state.queue.length}`;
+  $("q-text").textContent=q.q;
+  $("q-judge").hidden=true; $("q-reveal").hidden=true; $("j-input").value=""; $("j-msg").textContent="";
+  renderBuzz(); show("v-q");
+  startTimer(state.time);
+}
+function renderBuzz(){
+  const box=$("q-buzz"); box.innerHTML="";
+  const eligible = state.tiebreak ? state.tiePlayers : state.players.map((_,i)=>i);
+  eligible.forEach(i=>{
+    const p=state.players[i];
+    const b=document.createElement("button"); b.className="bz"+(state.locked.includes(i)?" locked":"")+(state.buzzer===i?" active":"");
+    b.disabled = state.phase!=="open" || state.locked.includes(i);
+    b.innerHTML=`<span class="sc">${p.score}</span><span class="name">${p.name}</span><span class="hint">${state.locked.includes(i)?"أجاب خطأ":"🔔 جرس"}</span>`;
+    b.addEventListener("click",()=>buzz(i)); box.appendChild(b);
+  });
+}
+function startTimer(sec){
+  clearInterval(timerId); state.timeLeft=sec; tStart=performance.now(); state.tBase=sec;
+  paintTimer();
+  timerId=setInterval(()=>{
+    state.timeLeft = state.tBase - (performance.now()-tStart)/1000;
+    if(state.timeLeft<=0){ state.timeLeft=0; clearInterval(timerId); paintTimer(); timeOut(); return; }
+    paintTimer();
+  },100);
+}
+function pauseTimer(){ clearInterval(timerId); state.tBase=state.timeLeft; }
+function resumeTimer(){ tStart=performance.now(); timerId=setInterval(()=>{ state.timeLeft=state.tBase-(performance.now()-tStart)/1000; if(state.timeLeft<=0){state.timeLeft=0;clearInterval(timerId);paintTimer();timeOut();return;} paintTimer(); },100); }
+function paintTimer(){
+  const pct=Math.max(0,state.timeLeft/state.time*100);
+  const bar=$("q-bar"); bar.style.width=pct+"%";
+  bar.className = state.timeLeft<=3?"over":(state.timeLeft<=6?"warn":"");
+  $("q-tnum").textContent=Math.ceil(state.timeLeft);
+}
+function buzz(i){
+  if(state.phase!=="open") return;
+  state.phase="judge"; state.buzzer=i; state.buzzAt=(state.time-state.timeLeft).toFixed(2);
+  pauseTimer(); renderBuzz();
+  $("j-name").textContent=state.players[i].name+` (بعد ${state.buzzAt} ث)`;
+  $("q-judge").hidden=false; $("j-input").focus();
+}
+$("j-check").addEventListener("click",()=>{
+  const q=state.queue[state.qi]; const v=$("j-input").value;
+  if(!v.trim()){$("j-msg").textContent="اكتب الإجابة أولاً.";return;}
+  const fl=firstLetter(v), target=normalize(state.letter==="هـ"?"ه":state.letter);
+  if(isAccepted(v,q)){ $("j-msg").textContent=`✔ مطابقة: "${v}" ← "${normalize(v)}" — إجابة مقبولة.`; judge(true); }
+  else if(fl!==target){ $("j-msg").textContent=`✖ الكلمة تبدأ بحرف "${fl}" وليس "${state.letter}" (بعد تجاهل الـ والهمزات).`; }
+  else { $("j-msg").textContent=`✖ "${v}" ليست ضمن الإجابات المقبولة لهذا السؤال.`; }
+});
+$("j-input").addEventListener("keydown",e=>{ if(e.key==="Enter") $("j-check").click(); });
+$("j-correct").addEventListener("click",()=>judge(true));
+$("j-wrong").addEventListener("click",()=>judge(false));
+function judge(ok){
+  if(state.phase!=="judge") return;
+  const i=state.buzzer, q=state.queue[state.qi];
+  if(ok){
+    state.players[i].score++; state.phase="done";
+    state.log.push({letter:state.letter,q:q.q,a:q.a,winner:state.players[i].name,t:state.buzzAt});
+    reveal(`🏆 نقطة لـ ${state.players[i].name} — إجابة صحيحة بعد ${state.buzzAt} ثانية`, false);
+  } else {
+    state.locked.push(i); state.buzzer=null;
+    const eligible = state.tiebreak ? state.tiePlayers : state.players.map((_,x)=>x);
+    if(eligible.every(x=>state.locked.includes(x))){ state.phase="done"; state.log.push({letter:state.letter,q:q.q,a:q.a,winner:null}); reveal("أجاب الجميع خطأ — لا نقطة",true); }
+    else { state.phase="open"; $("q-judge").hidden=true; renderBuzz(); resumeTimer(); toast("إجابة خاطئة — السؤال ما زال مفتوحاً"); }
+  }
+}
+function timeOut(){
+  if(state.phase==="done") return;
+  state.phase="done"; const q=state.queue[state.qi];
+  state.log.push({letter:state.letter,q:q.q,a:q.a,winner:null});
+  reveal("⏱ انتهى الوقت — لا نقطة لأحد", true);
+}
+function reveal(who,miss){
+  const q=state.queue[state.qi];
+  $("q-judge").hidden=true; renderBuzz();
+  const r=$("q-reveal"); r.className="reveal"+(miss?" miss":""); r.hidden=false;
+  $("r-who").textContent=who; $("r-ans").textContent=q.a;
+  $("r-alt").textContent = q.alt&&q.alt.length ? "بدائل مقبولة: "+q.alt.join("، ") : "";
+  $("r-note").textContent=q.note||"";
+  const lv={easy:["سهل","easy"],mid:["متوسط","mid"],hard:["صعب","hard"]}[q.level];
+  $("r-meta").innerHTML=`<span class="tag">${q.cat}</span><span class="tag ${lv[1]}">${lv[0]}</span><span class="tag">#${q.id}</span>`;
+  $("btn-next").textContent = state.tiebreak ? "متابعة ←" : (state.qi+1<state.queue.length?"السؤال التالي ←":"نتيجة الحرف ←");
+  $("btn-next").focus();
+}
+$("btn-next").addEventListener("click",()=>{
+  if(state.tiebreak){
+    const top=Math.max(...state.tiePlayers.map(i=>state.players[i].score));
+    const leaders=state.tiePlayers.filter(i=>state.players[i].score===top);
+    if(leaders.length===1) return finish(true);
+    state.tiePlayers=leaders; state.qi++;
+    if(!state.queue[state.qi]) { toast("انتهت أسئلة الحرف — حرف جديد لكسر التعادل"); return goBoard(); }
+    return showQuestion();
+  }
+  state.qi++; showQuestion();
+});
+function endLetter(){
+  $("rr-title").textContent=`انتهت أسئلة الحرف "${state.letter}"`;
+  $("rr-table").innerHTML=tableHTML(true); show("v-round");
+}
+$("btn-board").addEventListener("click",goBoard);
+
+/* ---------- النتائج ---------- */
+function ranked(){ return state.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score); }
+function tableHTML(withRound){
+  const rows=ranked(); const top=rows[0].score;
+  let rank=0,prev=null;
+  return `<thead><tr><th>الترتيب</th><th>${state.mode==="teams"?"الفريق":"اللاعب"}</th>${withRound?"<th>نقاط الحرف</th>":""}<th>المجموع</th></tr></thead><tbody>`+
+    rows.map((r,idx)=>{ if(r.score!==prev){rank=idx+1;prev=r.score;}
+      return `<tr class="${r.score===top?"first":""}"><td><span class="rank">${rank}</span></td><td><b>${r.name}</b></td>${withRound?`<td class="num">+${r.score-(state.roundStart?.[r.i]??0)}</td>`:""}<td class="num">${r.score}</td></tr>`; }).join("")+"</tbody>";
+}
+function finish(afterTie){
+  clearInterval(timerId);
+  const rows=ranked(); const top=rows[0].score; const leaders=rows.filter(r=>r.score===top);
+  $("fin-table").innerHTML=tableHTML(false);
+  $("fin-log").innerHTML=state.log.map(l=>`<div>[${l.letter}] ${l.q} ← <b>${l.a}</b> ${l.winner?`— ${l.winner} (${l.t} ث)`:"— بلا نقطة"}</div>`).join("")||"لا يوجد سجل.";
+  if(leaders.length>1 && LETTERS.some(l=>!state.usedLetters.includes(l)&&bankByLetter[l].length)){
+    $("fin-title").textContent="تعادل على المركز الأول";
+    $("fin-tie").hidden=false; $("fin-tie").textContent=`تعادل: ${leaders.map(r=>r.name).join(" و ")} بـ ${top} نقطة. تبدأ جولة كسر تعادل بحرف غير مستخدم؛ أول إجابة صحيحة تحسم.`;
+    $("btn-tiebreak").hidden=false; state.tiePlayers=leaders.map(r=>r.i);
+  } else {
+    $("fin-title").textContent = leaders.length>1 ? "تعادل — نفدت الحروف المتاحة" : `🏆 الفائز: ${leaders[0].name}`;
+    $("fin-tie").hidden=true; $("btn-tiebreak").hidden=true; state.tiebreak=false;
+  }
+  updateStatus(); show("v-final");
+}
+$("btn-tiebreak").addEventListener("click",()=>{ state.tiebreak=true; goBoard(); });
+$("btn-log").addEventListener("click",()=>{$("fin-log").hidden=!$("fin-log").hidden;});
+
+/* ---------- تشغيل ---------- */
+function boot(){
+  state.players=[{name:"فريق الصقور",score:0},{name:"فريق النمور",score:0},{name:"فريق العقاب",score:0}];
+  state.mode="teams"; $("mode-seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.mode==="teams"));
+  renderPlayers(); renderBankStat(); updateStatus(); show("v-setup");
+}
+boot();
+</script>
+
+</body></html>

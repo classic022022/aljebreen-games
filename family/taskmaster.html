@@ -1,0 +1,851 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>تاسك ماستر العائلة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
+<style>
+/* Layout: a game-show stage. Host = phone control panel; display = TV stage with a sealed task card and a big timer. Single committed night-stage look. */
+:root{
+  color-scheme:dark;
+  --stage:#17122B;       /* deep plum stage */
+  --stage-2:#221A3D;     /* raised panel */
+  --line:#3A2F5E;        /* hairlines */
+  --paper:#F6EFE2;       /* task card paper */
+  --ink:#2A1F12;         /* text on paper */
+  --seal:#C4302B;        /* wax-seal red */
+  --brass:#E2B54A;       /* scores, highlights */
+  --fg:#EEE9F7;          /* text on stage */
+  --muted:#A79DC4;       /* secondary text */
+  --good:#4CC38A;
+  --bad:#E5645A;
+  --display:"Lalezar","Readex Pro",system-ui,sans-serif;
+  --body:"Readex Pro",system-ui,"Segoe UI",Tahoma,sans-serif;
+}
+html,body{height:100%}
+body{background:var(--stage);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;direction:rtl}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+input,textarea{font:inherit;color:var(--fg);background:var(--stage);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 120px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.25;text-wrap:balance}
+h1{font-size:2.2rem}
+h2{font-size:1.5rem}
+h3{font-size:1.15rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.num{font-variant-numeric:tabular-nums}
+.panel{background:var(--stage-2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--stage);border-radius:12px;padding:10px 14px;font-weight:500}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brass);color:#22170A;border-color:var(--brass);font-weight:700}
+.btn.seal{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
+.btn.ghost{background:transparent}
+.btn.big{padding:14px 18px;font-size:1.1rem;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;color:var(--muted)}
+.chip.solo{color:#C9B8FF;border-color:#5B4A99}
+.chip.pair,.chip.team{color:#8FE0C0;border-color:#2E7A5E}
+.chip.final{color:var(--brass);border-color:#8A6B22}
+.chip.kid{color:#FFB38A;border-color:#8A4E2E}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px}
+.seg button.on{background:var(--brass);color:#22170A;font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--stage)}
+.item .grow{min-width:0}
+.tag-n{font-family:var(--display);font-size:1.2rem;color:var(--brass);min-width:2ch;text-align:center}
+.card{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px 18px 16px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card .seal{position:absolute;top:-14px;left:16px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E0554F,var(--seal) 60%,#8E1E1A);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:1.1rem;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.card .label{font-size:.75rem;letter-spacing:.04em;color:#7A6146}
+.card .text{font-size:1.15rem;font-weight:500}
+.note{border-inline-start:3px solid var(--brass);padding-inline-start:10px}
+.note.kid{border-color:#FFB38A}
+.timer{font-family:var(--display);font-size:3.4rem;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.pts{display:flex;gap:4px;flex-wrap:wrap}
+.pts button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--stage);font-weight:700}
+.pts button.on{background:var(--brass);color:#22170A;border-color:var(--brass)}
+.ent{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--stage)}
+.ent input{max-width:130px;padding:8px 10px}
+.secretbox{background:var(--paper);color:var(--ink);border-radius:14px;padding:22px;text-align:center;font-size:1.3rem;font-weight:700}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--stage) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block}
+.dot.on{background:var(--good)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,6,20,.75);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:env(safe-area-inset-top,0px) max(0px,env(safe-area-inset-right,0px)) 0 max(0px,env(safe-area-inset-left,0px))}
+.modal{background:var(--stage-2);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+details summary{cursor:pointer;font-weight:500}
+.score-row{display:flex;align-items:center;gap:10px}
+.score-row .s{font-family:var(--display);font-size:1.4rem;color:var(--brass);min-width:3ch;text-align:center}
+.landing{min-height:100%;display:grid;place-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+.landing .box{max-width:460px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.logo{font-family:var(--display);font-size:3rem;line-height:1.1}
+.logo span{color:var(--brass)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:500;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+/* ===== Display (TV) ===== */
+.tv{height:100%;overflow:hidden;display:flex;flex-direction:column;padding-left:max(3vw,env(safe-area-inset-left,0px));padding-right:max(3vw,env(safe-area-inset-right,0px));padding-block:3vh;gap:2.5vh;background:radial-gradient(ellipse at 50% 0%,#2C2150 0%,var(--stage) 60%)}
+.tv-top{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.tv-brand{font-family:var(--display);font-size:clamp(20px,2.6vw,48px)}
+.tv-brand span{color:var(--brass)}
+.tv-meta{font-size:clamp(14px,1.6vw,30px);color:var(--muted)}
+.tv-main{flex:1;min-height:0;display:grid;grid-template-columns:1.7fr 1fr;gap:3vw;align-items:center}
+.tv-main.one{grid-template-columns:1fr}
+.tv-card{background:var(--paper);color:var(--ink);border-radius:2vw;padding:4vh 3vw 3.5vh;position:relative;box-shadow:0 2vh 6vh rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2vh;max-height:100%;overflow:hidden}
+.tv-card .seal{position:absolute;top:-3vh;left:3vw;width:7vw;height:7vw;max-width:110px;max-height:110px;min-width:48px;min-height:48px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E0554F,var(--seal) 60%,#8E1E1A);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:clamp(20px,2.6vw,46px);box-shadow:0 1vh 2vh rgba(0,0,0,.4)}
+.tv-card h2{font-size:clamp(28px,4.4vw,84px);color:var(--ink)}
+.tv-card .t{font-size:clamp(18px,2.4vw,46px);font-weight:500;line-height:1.5}
+.tv-card .k{font-size:clamp(14px,1.6vw,30px);color:#8A4E2E}
+.tv-draws{display:flex;flex-wrap:wrap;gap:1vw}
+.tv-draws div{background:#EADFCB;border-radius:1vw;padding:.6vh 1.2vw;font-size:clamp(14px,1.8vw,34px)}
+.tv-draws b{color:var(--seal)}
+.tv-side{display:flex;flex-direction:column;gap:3vh;align-items:center;min-width:0}
+.tv-timer{font-family:var(--display);font-size:clamp(60px,11vw,220px);line-height:1;font-variant-numeric:tabular-nums}
+.tv-timer.low{color:var(--bad);animation:pulse 1s infinite}
+.tv-ring{position:relative;width:min(26vw,46vh);aspect-ratio:1;max-width:100%}
+.tv-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tv-ring .center{position:absolute;inset:0;display:grid;place-items:center}
+.tv-teams{display:flex;gap:2vw;width:100%}
+.tv-teams>div{flex:1;background:var(--stage-2);border:1px solid var(--line);border-radius:1.4vw;padding:1.5vh 1.2vw}
+.tv-teams h3{font-size:clamp(16px,1.9vw,36px);color:var(--brass)}
+.tv-teams p{font-size:clamp(14px,1.6vw,30px)}
+.tv-teams>div.now{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}
+.tv-order{width:100%;background:var(--stage-2);border:1px solid var(--line);border-radius:1.4vw;padding:1.5vh 1.5vw}
+.tv-order .h{font-size:clamp(13px,1.4vw,26px);color:var(--muted)}
+.tv-order ol{margin:0;padding-inline-start:1.4em;display:flex;flex-wrap:wrap;gap:.4vh 2.4vw;font-size:clamp(16px,1.9vw,36px)}
+.tv-order li.now{color:var(--brass);font-weight:700}
+.tv-order li.done{color:var(--muted);text-decoration:line-through}
+.tv-scores{display:flex;flex-direction:column;gap:1.4vh;width:min(70vw,1100px);margin:0 auto}
+.tv-score{display:flex;align-items:center;gap:2vw;background:var(--stage-2);border:1px solid var(--line);border-radius:1.4vw;padding:1.2vh 2vw;font-size:clamp(18px,2.6vw,50px)}
+.tv-score.first{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass) inset}
+.tv-score .r{font-family:var(--display);color:var(--muted);width:2ch}
+.tv-score .n{flex:1;min-width:0}
+.tv-score .d{color:var(--good);font-size:.7em}
+.tv-score .s{font-family:var(--display);color:var(--brass);font-variant-numeric:tabular-nums}
+.tv-center{text-align:center;display:flex;flex-direction:column;gap:3vh;align-items:center;justify-content:center}
+.tv-big{font-family:var(--display);font-size:clamp(40px,7vw,140px);line-height:1.15}
+.tv-mid{font-size:clamp(18px,2.6vw,52px)}
+.tv-phr{display:flex;flex-direction:column;gap:1.2vh;font-size:clamp(16px,2.1vw,40px)}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes rise{from{transform:translateY(3vh);opacity:.2}to{transform:none;opacity:1}}
+.tv-anim{animation:rise .5s ease-out}
+@media (prefers-reduced-motion:reduce){.tv-anim,.tv-timer.low{animation:none}}
+@media (max-aspect-ratio:1/1){.tv-main{grid-template-columns:1fr}}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+
+<div id="app"></div>
+<div id="modal"></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+/* ================= DATA ================= */
+/*TASKS:BEGIN — edit only between these markers; every task needs a unique n*/
+const TASKS=[
+{n:1,t:'أطول برج',ty:'solo',turn:'together',time:300,kt:360,mode:'high',unit:'سم',card:'ابنِ أطول برج ممكن من الكتب والوسائد والعلب والأكواب الورقية. البرج يجب أن يصمد 10 ثوانٍ دون لمس.',kids:'دقيقة إضافية للصغار.',host:'بعد انتهاء الوقت عُدّ 10 ثوانٍ، ثم قِس ارتفاع كل برج بشريط القياس.',gear:['كتب ووسائد وعلب كرتون','أكواب ورقية','شريط قياس']},
+{n:2,t:'التمثال الورقي',ty:'solo',turn:'together',time:240,kt:300,mode:'points',card:'اصنع تمثالًا للشخص المكتوب في ورقتك السرية، باستخدام الورق والشريط اللاصق فقط. الآخرون سيخمّنون من هو.',kids:'دقيقة إضافية للصغار.',host:'اعرض التماثيل واحدًا واحدًا. التمثال الذي يعرفه الجميع يستحق الأعلى.',gen:'subjectSecret',gear:['ورق A4','شريط لاصق']},
+{n:3,t:'أفخم قبعة',ty:'solo',turn:'together',time:240,kt:300,mode:'points',card:'صمّم أفخم قبعة من أغراض غرفة واحدة فقط (غير المطبخ)، ثم اعرضها في مشية عرض أزياء.',kids:'دقيقة إضافية للصغار.',host:'شغّل التصفيق أثناء مشية العرض.',gear:[]},
+{n:4,t:'اختراع عجيب',ty:'solo',turn:'together',time:120,kt:150,mode:'points',card:'اصنع اختراعًا من الأغراض الثلاثة المكتوبة لك، ثم أعلن عنه في 30 ثانية.',kids:'يكفي الصغار استخدام غرضين من الثلاثة.',host:'بعد الدقيقتين يقدّم كل لاعب إعلانه بالدور.',gen:'items3',gear:['أغراض من البيت حسب السحب']},
+{n:5,t:'قارب الحمولة',ty:'solo',turn:'together',time:180,kt:240,mode:'high',unit:'عملة',card:'اصنع من ورقة A4 واحدة قاربًا يحمل أكبر عدد من العملات المعدنية فوق الماء.',kids:'دقيقة إضافية للصغار.',host:'ضع القوارب في الماء واحدًا واحدًا، وأضف العملات حتى يغرق القارب.',gear:['ورق A4','عملات معدنية','طست أو حوض ماء']},
+{n:6,t:'رسم بلا نظر',ty:'solo',turn:'together',time:60,kt:90,mode:'points',card:'ارسم وجه المقدّم وعيناك مغمضتان.',kids:'30 ثانية إضافية للصغار.',host:'عند انتهاء الوقت يرفع الجميع رسوماتهم في اللحظة نفسها.',gear:['ورق وأقلام']},
+{n:7,t:'دمية الجورب',ty:'solo',turn:'together',time:180,kt:240,mode:'points',card:'حوّل الجورب إلى شخصية بما تجده حولك، ثم عرّفنا بها في 30 ثانية.',kids:'دقيقة إضافية للصغار.',host:'بعد التحضير يعرّف كل لاعب بدميته بالدور.',gear:['جورب لكل لاعب','أقلام وشريط لاصق']},
+{n:8,t:'أقرب للحافة',ty:'solo',turn:'turns',time:60,mode:'points',card:'ادفع العملة على الطاولة لتقف أقرب ما يمكن من الحافة دون أن تسقط. لديك 3 محاولات.',kids:'5 محاولات للصغار.',host:'تُحتسب أفضل محاولة. من سقطت عملته في كل المحاولات يأخذ صفرًا.',gear:['عملة معدنية','طاولة']},
+{n:9,t:'الجوارب في السلة',ty:'solo',turn:'turns',time:60,mode:'high',unit:'خطوة',card:'ارمِ زوج الجوارب في السلة. بعد كل رمية ناجحة ابتعد خطوة. تتوقف عند أول خطأ.',kids:'يبدأ الصغار أقرب بخطوتين.',host:'سجّل أبعد مسافة ناجحة بعدد الخطوات.',gear:['جوارب مكوّرة','سلة غسيل']},
+{n:10,t:'قلب القارورة',ty:'solo',turn:'together',time:60,mode:'high',unit:'مرة',card:'اقلب قارورة الماء لتقف على قاعدتها أكبر عدد من المرات خلال دقيقة.',kids:'نفس المهمة للجميع.',host:'كل لاعب يعدّ نجاحاته بصوت عالٍ.',gear:['قارورة ماء صغيرة لكل لاعب (ثلثها ماء)']},
+{n:11,t:'نقل القصاصات',ty:'solo',turn:'together',time:60,mode:'high',unit:'قصاصة',card:'انقل أكبر عدد من قصاصات الورق من ورقة إلى أخرى خلال دقيقة، دون استخدام يديك.',kids:'قصاصات أكبر للصغار.',host:'الحل الشائع هو الشفط بالمصاصة. البطاقة لا تمنع الحلول الأخرى.',gear:['مصاصة لكل لاعب','قصاصات ورق صغيرة']},
+{n:12,t:'الطائرة الورقية',ty:'solo',turn:'together',time:120,mode:'high',unit:'خطوة',card:'اجعل ورقة A4 تطير أبعد مسافة ممكنة. لا يُسمح بتكويرها.',kids:'رميتان للصغار وتُحتسب الأفضل.',host:'دقيقتان للطي، ثم يرمي كل لاعب بالدور. قِس بعدد الخطوات.',gear:['ورق A4']},
+{n:13,t:'برج العملات',ty:'solo',turn:'together',time:90,mode:'high',unit:'عملة',card:'كدّس أعلى برج من العملات بيدك غير المعتادة.',kids:'الصغار يستخدمون يدهم المعتادة.',host:'يُحسب عدد العملات في البرج قائمًا عند انتهاء الوقت.',gear:['عملات معدنية']},
+{n:14,t:'الكتاب على الرأس',ty:'solo',turn:'turns',time:60,mode:'watch',card:'امشِ من الباب إلى الطاولة والكتاب فوق رأسك. إن سقط تعود لنقطة البداية.',kids:'مسافة أقصر للصغار.',host:'شغّل ساعة الإيقاف واضغط اسم اللاعب عند وصوله.',gear:['كتاب متوسط الحجم']},
+{n:15,any:1,t:'الدقيقة الصامتة',ty:'solo',turn:'together',time:120,mode:'watchTarget',target:60,ktarget:30,unit:'ثانية',card:'اجلس وأغمض عينيك، وقف عندما تظن أن دقيقة واحدة بالضبط قد مرّت.',kids:'الهدف للصغار 30 ثانية.',host:'شغّل ساعة الإيقاف، واضغط اسم كل لاعب لحظة وقوفه. الأقرب للهدف يفوز.',gear:[]},
+{n:16,t:'كم حبة؟',ty:'solo',turn:'together',time:90,mode:'target',unit:'حبة',askTarget:true,prep:true,card:'خمّن عدد الحبات في الوعاء. يمكنك فعل أي شيء إلا عدّها كلها.',kids:'وعاء أصغر للصغار إن أمكن.',host:'أدخل العدد الحقيقي في خانة الهدف، ثم أدخل تخمين كل لاعب.',gear:['وعاء فيه حلوى مغلّفة أو أزرار معدودة مسبقًا']},
+{n:17,t:'كيلو بالضبط',ty:'solo',turn:'together',time:180,mode:'target',target:1000,ktarget:500,unit:'غرام',card:'اجمع أغراضًا من البيت يكون وزنها معًا كيلوغرامًا واحدًا بالضبط، دون استخدام ميزان.',kids:'الهدف للصغار نصف كيلو.',host:'زِن أغراض كل لاعب بميزانك وأدخل الوزن بالغرام.',gear:['ميزان (للمقدّم فقط)','كيس لكل لاعب']},
+{n:18,t:'الدائرة المثالية',ty:'solo',turn:'together',time:30,mode:'points',card:'ارسم أكمل دائرة ممكنة.',kids:'نفس المهمة للجميع.',host:'البطاقة لا تمنع استخدام قالب دائري. من يكتشف ذلك يستحق التقدير.',gear:['ورق وأقلام']},
+{n:19,t:'ثلاثة أمتار',ty:'solo',turn:'turns',time:60,mode:'target',target:300,ktarget:200,unit:'سم',card:'ضع هذا الحذاء على بُعد 3 أمتار بالضبط من الباب، دون أي أداة قياس.',kids:'الهدف للصغار متران.',host:'قِس المسافة بشريط القياس وأدخلها بالسنتيمتر.',gear:['شريط قياس','حذاء']},
+{n:20,t:'ترتيب الأعمار',ty:'solo',turn:'turns',time:60,mode:'high',unit:'صحيح',prep:true,card:'رتّب هذه الأغراض الخمسة من الأقدم إلى الأحدث.',kids:'3 أغراض فقط للصغار.',host:'جهّز مسبقًا 5 أغراض تعرف تاريخ شرائها. سجّل عدد الأغراض في مكانها الصحيح.',gear:['5 أغراض معروف تاريخ شرائها']},
+{n:21,any:1,t:'نشرة الأخبار',ty:'solo',turn:'turns',time:60,kt:30,mode:'points',card:'قدّم نشرة أخبار مدتها دقيقة عن أهم حدث وقع في البيت هذا الأسبوع.',kids:'30 ثانية تكفي الصغار.',host:'كل لاعب يقدّم نشرته بالدور، وأعد تشغيل المؤقت لكل واحد.',gear:[]},
+{n:22,t:'إعلان تجاري',ty:'solo',turn:'turns',time:30,mode:'points',card:'اعرض الغرض المكتوب لك كأنه أعظم منتج في العالم، في 30 ثانية.',kids:'يُسمح للصغار بدقيقة.',host:'يحضر كل لاعب غرضه ويقدّم إعلانه بالدور.',gen:'adItem',gear:['أغراض من البيت حسب السحب']},
+{n:23,t:'الدخول الدرامي',ty:'solo',turn:'turns',time:45,mode:'points',card:'اخرج من الغرفة، ثم ادخل بأكثر طريقة لا تُنسى.',kids:'نفس المهمة للجميع.',host:'شغّل الطبول لحظة كل دخول.',gear:[]},
+{n:24,any:1,t:'أنشودة الطعام',ty:'solo',turn:'turns',time:120,mode:'points',card:'ألّف أنشودة قصيرة من كلماتك عن أكلتك المفضلة، ثم أدّها.',kids:'يُسمح للصغير بالاستعانة بكبير.',host:'دقيقتان للتحضير. من يخجل من الغناء يلقيها كقصيدة.',gear:[]},
+{n:25,any:1,t:'التمثيل الصامت',ty:'solo',turn:'turns',time:90,mode:'watch',card:'مثّل الحيوان المكتوب لك بالحركة فقط، حتى يخمّنه الآخرون.',kids:'حيوانات أسهل للصغار.',host:'مرّر الجوال ليرى كل لاعب حيوانه. شغّل ساعة الإيقاف واضغط اسمه عند التخمين الصحيح.',gen:'mimeAnimal',gear:[]},
+{n:26,t:'الجولة السياحية',ty:'solo',turn:'turns',time:60,mode:'points',card:'قدّم الغرفة المكتوبة لك كأنها متحف عالمي، في دقيقة.',kids:'نفس المهمة للجميع.',host:'يقود كل لاعب الجميع في جولة داخل غرفته.',gen:'room',gear:[]},
+{n:27,any:1,t:'وصف بلا حرف',ty:'pair',turn:'turns',time:90,mode:'watch',card:'صف الكلمة السرية لشريكك دون أن تنطق الحرف الممنوع.',kids:'الصغار بلا حرف ممنوع، ويكفي ألا يقولوا الكلمة.',host:'الواصف هو أول اسم في الثنائي. كل كلمة فيها الحرف الممنوع تضيف ثانيتين.',gen:'describeWord',gear:[]},
+{n:28,t:'الرسم على الظهر',ty:'pair',turn:'turns',time:60,mode:'points',card:'ارسم بإصبعك الشكل السري على ظهر شريكك، وهو يرسم ما يشعر به على الورقة.',kids:'أشكال بسيطة للصغار.',host:'الراسم على الظهر هو أول اسم في الثنائي.',gen:'backShape',gear:['ورق وأقلام']},
+{n:29,t:'الموجّه والمعصوب',ty:'pair',turn:'turns',time:120,mode:'watch',card:'وجّه شريكك المعصوب العينين بالكلام فقط، ليلتقط الكوب من الطرف الآخر للغرفة.',kids:'مسافة أقصر للصغار.',host:'أخلِ الطريق من أي شيء قابل للكسر. اضغط اسم الثنائي عند التقاط الكوب.',gear:['وشاح لعصب العينين','كوب بلاستيك','وسائد كعوائق']},
+{n:30,t:'جملة الحرف الواحد',ty:'solo',turn:'together',time:120,mode:'high',unit:'كلمة',card:'اكتب أطول جملة مفهومة، تبدأ كل كلماتها بالحرف المعروض.',kids:'من لا يكتب يقولها شفهيًا للمقدّم.',host:'تُحتسب الكلمات المفهومة فقط.',gen:'letter',gear:['ورق وأقلام']},
+{n:31,any:1,t:'عشرون سؤالًا',ty:'solo',turn:'turns',time:180,mode:'low',unit:'سؤال',card:'خمّن الشخصية التي يفكر فيها المقدّم، بأقل عدد من الأسئلة التي جوابها نعم أو لا.',kids:'شخصيات أسهل للصغار.',host:'اختر شخصية لكل لاعب من الاقتراحات في جوالك.',gen:'character',gear:[]},
+{n:32,t:'من قالها؟',ty:'solo',turn:'together',time:120,mode:'high',unit:'صحيح',prep:true,needs:'phrases',card:'خمّن من في العائلة صاحب كل عبارة من العبارات المعروضة.',kids:'نفس المهمة للجميع.',host:'يكتب كل لاعب إجاباته على ورقة. الإجابات الصحيحة في جوالك.',gen:'phrases',gear:['ورق وأقلام']},
+{n:33,t:'أغرب شيء',ty:'solo',turn:'together',time:180,mode:'points',card:'أحضر أغرب شيء تجده في البيت خلال 3 دقائق، ثم أقنعنا بغرابته.',kids:'نفس المهمة للجميع.',host:'الإقناع جزء من التقييم.',gear:[]},
+{n:34,t:'قوس قزح',ty:'solo',turn:'together',time:180,mode:'watch',card:'رتّب على الأرض أغراضًا بألوان قوس قزح السبعة بالترتيب، بأسرع وقت.',kids:'4 ألوان فقط للصغار.',host:'اضغط اسم كل لاعب عند انتهائه، وتحقق من الترتيب: أحمر، برتقالي، أصفر، أخضر، أزرق، نيلي، بنفسجي.',gear:[]},
+{n:35,t:'صيد الحرف',ty:'solo',turn:'together',time:120,mode:'high',unit:'غرض',card:'أحضر أكبر عدد من الأشياء التي يبدأ اسمها بالحرف المعروض.',kids:'نفس المهمة للجميع.',host:'كل غرض صحيح بنقطة في العدّ.',gen:'letter',gear:[]},
+{n:36,t:'أقدم منك',ty:'solo',turn:'together',time:120,mode:'points',card:'أحضر شيئًا أقدم منك عمرًا.',kids:'نفس المهمة للجميع.',host:'رتّب الأغراض من الأقدم، وتحقق من قصة كل غرض.',gear:[]},
+{n:37,t:'الأثقل بيد واحدة',ty:'solo',turn:'together',time:120,mode:'high',unit:'كغ',card:'أحضر أثقل شيء تستطيع حمله بيد واحدة، دون أن يلمس جسمك.',kids:'تنبيه السلامة: لا شيء قابل للكسر أو حاد.',host:'زِن كل غرض بالميزان.',gear:['ميزان']},
+{n:38,t:'الكيس الممتلئ',ty:'solo',turn:'together',time:60,mode:'high',unit:'غرض',card:'أدخل أكبر عدد من الأغراض المختلفة في كيس واحد خلال دقيقة.',kids:'نفس المهمة للجميع.',host:'الأغراض المتطابقة تُحسب مرة واحدة.',gear:['كيس لكل لاعب']},
+{n:43,any:1,t:'الصف الصامت',ty:'team',turn:'turns',time:120,mode:'watch',card:'رتّبوا أنفسكم حسب تاريخ الميلاد من الأكبر إلى الأصغر، دون أي كلام. الإشارات مسموحة.',kids:'نفس المهمة للجميع.',host:'كل خطأ في الترتيب يضيف 10 ثوانٍ على وقت الفريق.',gear:[]},
+{n:44,any:1,t:'قصة الكلمة الواحدة',ty:'team',turn:'turns',time:120,mode:'points',card:'احكوا قصة كاملة لها بداية ونهاية، كل لاعب يقول كلمة واحدة فقط بالدور.',kids:'نفس المهمة للجميع.',host:'الأعلى لأكثر قصة مترابطة.',gear:[]},
+{n:45,t:'كوب بلا أيدٍ',ty:'team',turn:'turns',time:90,mode:'points',card:'مرّروا كوب الماء الممتلئ من أول الصف إلى آخره، دون استخدام الأيدي.',kids:'نفس المهمة للجميع.',host:'الأعلى للفريق الذي يبقى في كوبه ماء أكثر.',gear:['كوب بلاستيك','ماء','مكان يتحمّل البلل']},
+{n:46,any:1,t:'الآلة البشرية',ty:'team',turn:'turns',time:90,mode:'watch',card:'مثّلوا بأجسامكم الآلة المكتوبة لكم، ليخمّنها الفريق الآخر.',kids:'نفس المهمة للجميع.',host:'مرّر الجوال لكل فريق ليرى آلته. اضغط اسم الفريق عند التخمين الصحيح.',gen:'machine',gear:[]},
+{n:47,t:'الصورة المعادة',ty:'team',turn:'together',time:180,mode:'points',prep:true,card:'أعيدوا تمثيل الصورة العائلية القديمة بأدق تفاصيلها.',kids:'نفس المهمة للجميع.',host:'اعرض الصورة القديمة من جوالك، ثم قارن.',gear:['صورة عائلية قديمة على جوال المقدّم']},
+{n:48,t:'سلسلة التعليمات',ty:'team',turn:'together',time:120,mode:'points',card:'يصف أحدكم الشكل السري بالكلام فقط، وبقية الفريق يرسمونه. لا يُسمح بالأسئلة.',kids:'نفس المهمة للجميع.',host:'الواصف هو أول اسم في الفريق.',gen:'describeShape',gear:['ورق وأقلام']},
+{n:49,any:1,t:'فئة في 30 ثانية',ty:'final',turn:'turns',time:30,mode:'high',unit:'إجابة',card:'اذكر أكبر عدد ممكن من عناصر الفئة المعروضة، في 30 ثانية.',kids:'نفس المهمة للجميع.',host:'لا يُحتسب التكرار.',gen:'category',gear:[]},
+{n:50,t:'الجورب بيد واحدة',ty:'final',turn:'together',time:60,mode:'watch',card:'البس الجورب بيد واحدة، والأسرع يفوز.',kids:'نفس المهمة للجميع.',host:'اضغط اسم كل لاعب عند انتهائه.',gear:['جورب لكل لاعب']},
+{n:51,t:'الكرة الورقية',ty:'final',turn:'turns',time:30,mode:'points',card:'ارمِ كرة الورق لتستقر أقرب ما يمكن من الصندوق في وسط الغرفة. إن دخلت الصندوق فهي الأفضل.',kids:'يرمي الصغار من مسافة أقرب.',host:'رتّب اللاعبين حسب القرب.',gear:['كرة ورق','صندوق أو سلة']},
+{n:52,any:1,t:'لا تضحك',ty:'final',turn:'turns',time:60,mode:'points',card:'انظر في عيني خصمك، وأول من يضحك يخسر.',kids:'نفس المهمة للجميع.',host:'مواجهات ثنائية متتالية حتى يبقى فائز واحد.',gear:[]},
+{n:53,any:1,t:'الرقم الفريد',ty:'final',turn:'together',time:30,mode:'unique',unit:'رقم',card:'عند العدّ إلى 3 يرفع الجميع أصابعهم معًا بعدد من 1 إلى 10. أعلى رقم لم يرفعه أحد غيرك يفوز.',kids:'نفس المهمة للجميع.',host:'أدخل رقم كل لاعب، والتطبيق يحدد الفائز. يمكن إعادتها 3 جولات وجمع النقاط.',gear:[]},
+{n:54,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'أعلى صوت',ty:'solo',turn:'turns',time:20,mode:'points',card:'أصدر أعلى صوت تستطيع إصداره بدون أي أداة.',kids:'نفس المهمة للجميع.',host:'قيّم بالأذن. الصراخ في أذن أحد ممنوع.',gear:[]},
+{n:55,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'التقليد المتقن',ty:'solo',turn:'turns',time:45,mode:'points',card:'قلّد صوت ومشية وحركات الشخص المكتوب لك، حتى يعرفه الآخرون.',kids:'يُسمح للصغار بتلميح واحد.',host:'مرّر الجوال ليرى كل لاعب من سيقلّد. الأعلى لأسرع تخمين وأتقن تقليد.',gen:'imitate',gear:[]},
+{n:56,any:1,src:'بريطانيا',add:'2026-10-14',t:'الصوت المجهول',ty:'solo',turn:'together',time:120,mode:'points',card:'أغمضوا أعينكم. من يلمس المقدّم كتفه يصدر صوتًا، والبقية يخمّنون صاحبه.',kids:'نفس المهمة للجميع.',host:'المس كتف لاعب ليصدر صوتًا، ثم يخمّن الآخرون. من لا يُعرف صوته يأخذ الأعلى. كرّر لكل لاعب.',gear:[]},
+{n:57,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'سلسلة الحرف الأخير',ty:'final',turn:'turns',time:10,mode:'points',card:'اذكر كلمة من الفئة المعروضة تبدأ بآخر حرف من كلمة اللاعب الذي قبلك. لديك 10 ثوانٍ.',kids:'15 ثانية للصغار.',host:'من يتأخر أو يكرر يخرج. آخر من يبقى يأخذ الأعلى، وأول الخارجين الأقل.',gen:'category1',kt:15,gear:[]},
+{n:58,src:'نيوزيلندا',add:'2026-10-14',t:'لاحظ التغيير',ty:'solo',turn:'turns',time:60,mode:'high',unit:'تغيير',card:'اخرج من المكان، وسيغيّر الآخرون 5 أشياء. عند عودتك اكتشف أكبر عدد منها.',kids:'3 تغييرات فقط للصغار.',host:'البقية يتفقون على التغييرات أثناء غياب اللاعب.',gear:[]},
+{n:59,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'دويتو مع نفسك',ty:'solo',turn:'turns',time:60,mode:'points',card:'أدِّ حوارًا أو أنشودة بين شخصيتين، بصوتين مختلفين، وحدك.',kids:'30 ثانية تكفي الصغار.',host:'الأعلى لأوضح فرق بين الصوتين وأطرف أداء.',kt:30,gear:[]},
+{n:60,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'الأروع بلا يدين',ty:'solo',turn:'turns',time:60,mode:'points',card:'افعل أروع شيء تستطيعه دون استخدام يديك.',kids:'نفس المهمة للجميع.',host:'ممنوع أي حركة خطرة. الإبداع أهم من الصعوبة.',gear:[]},
+{n:61,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'البطل الخارق',ty:'solo',turn:'turns',time:60,mode:'points',card:'اخترع بطلًا خارقًا بقوة غريبة، ومثّل كيف ينقذ أحد أفراد العائلة.',kids:'نفس المهمة للجميع.',host:'دقيقة لكل لاعب. الأعلى لأغرب قوة وأطرف إنقاذ.',gear:[]},
+{n:62,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'لحظة تاريخية بطيئة',ty:'team',turn:'turns',time:180,mode:'points',card:'أعيدوا تمثيل اللحظة التاريخية المكتوبة لكم بالحركة البطيئة جدًا.',kids:'نفس المهمة للجميع.',host:'3 دقائق للتحضير، ثم يعرض كل فريق.',gen:'history',gear:[]},
+{n:63,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'قصة المثل',ty:'team',turn:'turns',time:180,mode:'points',card:'مثّلوا قصة درامية تشرح كيف وُلد المثل المكتوب لكم.',kids:'نفس المهمة للجميع.',host:'3 دقائق للتحضير، ثم يعرض كل فريق قصته.',gen:'proverb',gear:[]},
+{n:64,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'دقيقة بلا توقف',ty:'solo',turn:'turns',time:60,mode:'watchHigh',unit:'ثانية',card:'تحدّث عن الموضوع المكتوب لك دون توقف أو تكرار أو «ممم».',kids:'الصغار يُسمح لهم بالتكرار.',host:'ابدأ المؤقت، واضغط اسم اللاعب لحظة توقفه أو تكراره. الأطول يفوز.',gen:'topic',gear:[]},
+{n:65,any:1,src:'بريطانيا',add:'2026-10-14',t:'كلمات الخمسة حروف',ty:'solo',turn:'turns',time:60,kt:60,mode:'high',unit:'كلمة',card:'اذكر أكبر عدد من الكلمات المكوّنة من خمسة حروف خلال دقيقة.',kids:'الصغار يذكرون كلمات من ثلاثة حروف.',host:'عُدّ الكلمات الصحيحة على أصابعك.',gear:[]},
+{n:66,any:1,src:'بريطانيا',add:'2026-10-14',t:'كلمة صادقة',ty:'solo',turn:'turns',time:60,mode:'points',card:'قل لأحد أفراد العائلة كلمة شكر صادقة تجعله يتأثر.',kids:'نفس المهمة للجميع.',host:'الأعلى لأصدق كلمة وأكثرها تأثيرًا.',gear:[]},
+{n:67,any:1,src:'نيوزيلندا',add:'2026-10-14',t:'المفاجأة',ty:'solo',turn:'together',time:600,mode:'points',card:'خلال الدقائق العشر القادمة، افعل أغرب شيء غير متوقع، في أي لحظة ودون إنذار.',kids:'نفس المهمة للجميع.',host:'شغّل المؤقت وانتقل للمهمة التالية، ثم ارجع لتقييمها. لا شيء خطر أو مزعج.',gear:[]},
+{n:68,any:1,src:'بريطانيا',add:'2026-10-14',t:'الثالث بالضبط',ty:'final',turn:'together',time:30,mode:'points',card:'عند إشارة المقدّم المسوا يده. الفائز من يلمسها ثالثًا بالضبط.',kids:'نفس المهمة للجميع.',host:'الثالث يأخذ الأعلى، ثم الرابع والثاني، وهكذا ابتعادًا عن الثالث.',gear:[]},
+{n:69,any:1,src:'بريطانيا',add:'2026-10-14',t:'أغنية الفريق',ty:'team',turn:'turns',time:180,mode:'points',card:'ألّفوا أنشودة قصيرة عن فريقكم وأدّوها بأصواتكم فقط.',kids:'نفس المهمة للجميع.',host:'3 دقائق للتحضير، ثم يؤدي كل فريق.',gear:[]},
+{n:70,any:1,src:'بريطانيا',add:'2026-10-14',t:'أبطأ رحلة',ty:'solo',turn:'turns',time:120,mode:'watchHigh',unit:'ثانية',card:'تحرّك من نقطة البداية إلى نقطة قريبة بأبطأ سرعة ممكنة، دون أن تتوقف لحظة واحدة.',kids:'مسافة أقصر للصغار.',host:'حدد نقطتين بينهما خطوتان. من يتوقف تمامًا يُستبعد. اضغط اسم اللاعب عند وصوله.',gear:[]},
+{n:71,any:1,src:'بريطانيا',add:'2026-10-14',t:'أوامر الثلاث كلمات',ty:'pair',turn:'turns',time:90,mode:'watch',card:'شريكك مغمض العينين. أوصله إلى النقطة المحددة بأوامر من ثلاث كلمات فقط في كل مرة.',kids:'مسافة أقصر للصغار.',host:'الموجّه هو أول اسم في الثنائي. كل أمر بأكثر من ثلاث كلمات يضيف 5 ثوانٍ.',gear:[]},
+{n:72,any:1,src:'بريطانيا',add:'2026-10-15',t:'الحروف بالمقلوب',ty:'solo',turn:'turns',time:60,mode:'watch',card:'قل الحروف الهجائية كاملة من الياء إلى الألف بأسرع ما يمكن. كل حرف تنساه أو تخطئ ترتيبه يضيف 3 ثوانٍ.',kids:'الصغار يقولونها بالترتيب العادي من الألف إلى الياء.',host:'ابدأ ساعة الإيقاف مع أول حرف، واضغط اسم اللاعب عند وصوله للألف، ثم أضف ثواني الأخطاء يدويًا.',gear:[]},
+{n:73,src:'بريطانيا',add:'2026-10-15',t:'الرقم المخفي',ty:'solo',turn:'together',time:90,mode:'target',unit:'رقم',askTarget:true,card:'كتب المقدّم رقمًا سريًا بين 1 و99. لكل لاعب سؤال واحد جوابه نعم أو لا، ثم يكتب تخمينه. الأقرب يفوز.',kids:'يُسمح للصغار بسؤالين بدل سؤال واحد.',host:'اكتب الرقم على ورقة مطوية قبل البدء، وأدخله في خانة الهدف، ثم أدخل تخمين كل لاعب.',gear:['ورقة وقلم للمقدّم']},
+{n:74,any:1,src:'بريطانيا',add:'2026-10-15',t:'مصافحة سرية',ty:'pair',turn:'turns',time:120,mode:'points',card:'اخترعا معًا مصافحة سرية جديدة من خمس حركات على الأقل، ثم أدّياها أمام الجميع مرتين متتاليتين بلا خطأ.',kids:'ثلاث حركات تكفي إن كان في الثنائي صغير.',host:'دقيقتان للتحضير لكل الثنائيات معًا، ثم يعرض كل ثنائي. الأعلى لأطرف مصافحة وأدق تكرار.',gear:[]},
+{n:75,any:1,src:'بريطانيا',add:'2026-10-15',t:'على قدم واحدة',ty:'solo',turn:'together',time:180,mode:'watchHigh',unit:'ثانية',card:'قف على قدم واحدة أطول وقت ممكن. لا يُسمح بلمس أي شيء أو أي أحد.',kids:'الصغار يُسمح لهم بفتح ذراعيهم والاستناد بإصبع على الجدار.',host:'ابدأ ساعة الإيقاف للجميع معًا، واضغط اسم كل لاعب لحظة نزول قدمه. أبعدوهم عن الأثاث.',gear:[]},
+{n:76,src:'بريطانيا',add:'2026-10-15',t:'شيء يشبهك',ty:'solo',turn:'together',time:180,mode:'points',card:'ابحث في البيت عن شيء جامد يشبهك أكثر من أي شيء آخر، ثم أقنعنا بالشبه.',kids:'نفس المهمة للجميع.',host:'3 دقائق للبحث، ثم يقف كل لاعب بجانب غرضه ويشرح الشبه.',gear:[]},
+{n:77,src:'بريطانيا',add:'2026-10-15',t:'جوارب في يد واحدة',ty:'solo',turn:'together',time:90,mode:'high',unit:'جورب',card:'البس أكبر عدد من الجوارب فوق يد واحدة خلال 90 ثانية، مستخدمًا يدك الأخرى فقط.',kids:'30 ثانية إضافية للصغار.',host:'جهّز كومة جوارب لكل لاعب. يُحسب الجورب الذي يغطي الأصابع كلها فقط.',kt:120,gear:['جوارب نظيفة كثيرة']},
+{n:78,any:1,src:'بريطانيا',add:'2026-11-01',t:'المعلّق الرياضي',ty:'solo',turn:'turns',time:45,mode:'points',card:'سيقوم المقدّم بعمل ممل جدًا لمدة 45 ثانية، مثل الجلوس والوقوف أو المشي إلى الباب. علّق عليه بحماس كأنه نهائي كأس العالم.',kids:'نفس المهمة للجميع.',host:'اختر عملًا مملًا مختلفًا لكل لاعب. الأعلى لأكثر تعليق حماسًا وطرافة.',gear:[]},
+{n:79,any:1,src:'نيوزيلندا',add:'2026-11-01',t:'خطاب الجائزة',ty:'solo',turn:'turns',time:45,kt:30,mode:'points',card:'فزت بجائزة «الأفضل في العالم» في الموضوع المكتوب لك. ألقِ خطاب قبول الجائزة في 45 ثانية.',kids:'30 ثانية تكفي الصغار.',host:'موضوع كل لاعب يظهر على الشاشة. صفّقوا بعد كل خطاب، والأعلى لأطرف خطاب وأكثره تأثيرًا.',gen:'topic',gear:[]},
+{n:80,any:1,src:'نيوزيلندا',add:'2026-11-01',t:'علّم المقدّم',ty:'solo',turn:'turns',time:60,mode:'points',card:'علّم المقدّم مهارة صغيرة في دقيقة واحدة بالكلام والحركة فقط، ثم يجرّبها أمام الجميع.',kids:'يُسمح للصغار بتعليم حركة أو كلمة جديدة.',host:'الأعلى لمن تعلّمت منه فعلًا. ممنوع تعليم شيء يحتاج أدوات أو فيه خطر.',gear:[]},
+{n:81,src:'نيوزيلندا',add:'2026-11-01',t:'البالونة الطائرة',ty:'solo',turn:'turns',time:60,mode:'high',unit:'ضربة',card:'أبقِ البالونة في الهواء. كل ضربة يجب أن تكون بشيء مختلف: يد، رأس، كتف، كتاب، وسادة. تنتهي محاولتك إذا سقطت أو كررت شيئًا.',kids:'يُسمح للصغار بتكرار اليد مرة واحدة.',host:'عُدّ الضربات بصوت عالٍ. أجزاء الجسم المختلفة تُحسب أشياء مختلفة.',gear:['بالونة منفوخة']},
+{n:82,src:'نيوزيلندا',add:'2026-11-01',t:'خيال الظل',ty:'solo',turn:'together',time:300,mode:'points',card:'امشِ خلف الشرشف المعلّق وغيّر شكل ظلك قدر ما تستطيع. إن لم يعرفك أحد فأنت الأفضل.',kids:'نفس المهمة للجميع.',host:'علّق شرشفًا بين كرسيين وضع ضوء الجوال خلفه. نادِ اللاعبين بإشارة سرية بترتيب عشوائي، والبقية يخمّنون. الأعلى لمن عرفه أقل عدد.',gear:['شرشف فاتح اللون','ضوء جوال أو مصباح']},
+{n:83,any:1,src:'نيوزيلندا',add:'2026-11-01',t:'ذاكرة العشر كلمات',ty:'solo',turn:'turns',time:30,mode:'high',unit:'كلمة',card:'سيقرأ المقدّم عليك 10 كلمات مرة واحدة فقط. ردّد أكبر عدد منها خلال 30 ثانية، بأي ترتيب.',kids:'5 كلمات فقط للصغار.',host:'جهّز كلمات مختلفة لكل لاعب، مثل حيوانات أو أغراض البيت. لا تُعاد القراءة.',gear:[]}
+];
+/*TASKS:END*/
+const TASKS_UPDATED='2026-11-01';
+const SECRETS=[
+{id:1,k:1,t:'اجعل 3 أشخاص يقولون كلمة «تمام».'},
+{id:2,k:1,t:'امدح المقدّم 3 مرات خلال اللعبة.'},
+{id:3,k:1,t:'اجعل أحدهم يحضر لك شيئًا من مكان آخر.'},
+{id:4,k:1,t:'اسأل 3 أشخاص مختلفين: كم الساعة؟'},
+{id:5,k:1,t:'شجّع خصمك بحماس مرتين.'},
+{id:6,k:1,t:'تثاءب حتى يتثاءب شخص آخر بعدك.'},
+{id:7,k:1,t:'اجعل أحدهم يقول اسمك 5 مرات.'},
+{id:8,k:1,t:'ضع قلمًا بجانب شخص آخر دون أن يلاحظ.'},
+{id:9,k:0,t:'قل كلمة «بطيخ» في 3 جمل مختلفة بشكل طبيعي.'},
+{id:10,k:0,t:'ابدأ 3 جمل بكلمة «بصراحة».'},
+{id:11,k:0,t:'اذكر اسم حيوان في 4 جمل مختلفة.'},
+{id:12,k:0,t:'اعترض بأدب على قرار المقدّم مرتين.'},
+{id:13,k:0,t:'غيّر مكان جلوسك 3 مرات دون أن يسألك أحد عن السبب.'},
+{id:14,k:0,t:'اجعل لاعبين يتبادلان أماكن جلوسهما.'},
+{id:15,k:0,t:'اجعل أحدهم يسألك: «وش فيك؟»'},
+{id:16,k:0,t:'اجعل شخصين يقولان: «صدق؟»'},
+{id:17,k:0,t:'اجعل أحدهم يدندن أو يغنّي ولو مقطعًا قصيرًا.'},
+{id:18,k:0,t:'ضع عملة أمام المقدّم دون أن يلاحظ.'},
+{id:19,k:0,t:'المس أذنك كلما انتهى وقت مهمة، 4 مرات على الأقل.'},
+{id:20,k:0,t:'اجعل أحدهم يقدّم لك ماء أو مشروبًا.'},
+{id:21,k:0,t:'البس شيئًا إضافيًا خلال اللعب، كنظارة أو شماغ، دون أن يسألك أحد عنه.'},
+{id:22,k:0,t:'اجعل شخصًا يضحك أثناء تنفيذه مهمته.'},
+{id:23,k:0,t:'قل «أنا متأكد أني بفوز» 3 مرات في أوقات مختلفة.'},
+{id:24,k:0,t:'اجعل أحدهم يكرر كلمة قلتها قبله مباشرة.'}
+];
+const L={
+items:['وسادة','شمّاعة ملابس','جورب','مشط','منشفة','كتاب','ريموت التلفاز','شاحن جوال','قلم','دفتر','علبة مناديل','نظارة شمسية','شماغ','حذاء','كرة','لعبة أطفال','سمّاعة','مفتاح','ساعة','مشبك غسيل','شريط لاصق','سلة غسيل','بطانية','مسطرة','قبعة','حقيبة ظهر','علبة كرتون','فرشاة شعر'],
+rooms:['صالة الجلوس','المجلس','غرفة النوم','دورة المياه','الحوش','الممر','غرفة الأطفال','مدخل البيت'],
+animalsE:['قطة','كلب','أسد','فيل','قرد','أرنب','بطة','حصان','دجاجة','سمكة','ثعبان','ضفدع'],
+animalsH:['زرافة','بطريق','كنغر','تمساح','أخطبوط','حرباء','نعامة','سلحفاة','خفاش','نحلة','طاووس','قنفذ','جمل','نسر'],
+wordsE:['شمس','سيارة','مدرسة','كرة','تلفاز','بحر','طيارة','قمر','ساعة','شجرة'],
+wordsH:['مطار','عيد','مستشفى','برتقال','كمبيوتر','خيمة','صحراء','ملعب','فندق','بركان','مكتبة','حديقة'],
+forbid:['ر','ل','م','ن','س','ت','ب','ع'],
+shapesE:['بيت','شمس','شجرة','قلب','نجمة','سمكة','وجه مبتسم','مظلة'],
+shapesH:['مثلث داخل دائرة وفوقه نجمة','بيت له نافذتان وباب ودخان يخرج من المدخنة','سمكة تخرج من فمها ثلاث فقاعات','شخص يحمل مظلة تحت سحابة ماطرة','قارب عليه علم ويطير فوقه طائر','ساعة تشير إلى الثالثة وبجانبها كوب','شجرة عليها ثلاث تفاحات وتحتها قطة','سيارة فوقها صندوق وأمامها إشارة مرور'],
+machines:['غسالة','مكنسة كهربائية','مروحة','مكيّف','طابعة','سيارة','مصعد','ساعة حائط','مجفف شعر','دراجة','صرّاف آلي','جرس الباب'],
+categories:['فواكه','دول','أسماء أولاد','أسماء بنات','حيوانات','مدن سعودية','ألوان','رياضات','مهن','خضار','أشياء في المدرسة','أشياء في السيارة'],
+letters:['ب','ت','ج','ح','د','ر','س','ش','ع','ف','ق','ك','ل','م','ن','ه'],
+charsE:['أسد','زرافة','شرطي مرور','طبيب','مدرّس','رائد فضاء','حارس مرمى','قطة','خبّاز','إطفائي'],
+topics:['المدرسة','السفر','القهوة','الصيف','الألعاب','الجوال','الرياضة','المطر','الحيوانات الأليفة','العيد','البحر','الأكل الصحي','الشتاء','الجيران'],
+proverbs:['من جدّ وجد','الصبر مفتاح الفرج','الوقت كالسيف إن لم تقطعه قطعك','في التأني السلامة وفي العجلة الندامة','اللي ما يعرف الصقر يشويه','القرش الأبيض ينفع في اليوم الأسود','من حفر حفرة لأخيه وقع فيها','يا غريب كن أديب'],
+history:['أول هبوط على القمر','اكتشاف النار','أول رحلة طيران','اختراع العجلة','سقوط التفاحة واكتشاف الجاذبية','أول مكالمة هاتفية','بناء الأهرامات'],
+charsH:['طيار','طبيب أسنان','صياد سمك','مهندس','عالم آثار','مذيع','حكم مباراة','ساعي بريد','نحّال','بائع ورد']
+};
+const TYPE_LABEL={solo:'فردية',pair:'ثنائية',team:'فرق',final:'نهائية'};
+const MODE_LABEL={points:'تقدير المقدّم',high:'الأعلى يفوز',low:'الأقل يفوز',target:'الأقرب للهدف',watch:'الأسرع يفوز',watchHigh:'الأطول يفوز',watchTarget:'الأقرب للهدف',unique:'أعلى رقم فريد'};
+
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60),r=s%60;return m+':'+String(r).padStart(2,'0')};
+const fmtSw=ms=>(ms/1000).toFixed(1);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const taskBy=n=>TASKS.find(t=>t.n===n);
+function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ================= SOUND ================= */
+/* Synthesized in the browser: a master compressor + room reverb, a shared noise buffer,
+   applause built from ~20 individual clappers, a snare roll with crash and kick, bell partials, brass fanfare. */
+let AC=null,MASTER=null,REV=null,NOISE=null;
+function ac(){
+  if(!AC){try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.25;
+    MASTER=AC.createGain();MASTER.gain.value=.95;MASTER.connect(comp).connect(AC.destination);
+    REV=AC.createConvolver();REV.buffer=impulse(1.8,2.6);const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg).connect(MASTER);
+    NOISE=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume();return AC}
+function impulse(sec,decay){const r=AC.sampleRate,n=Math.floor(r*sec),b=AC.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)}return b}
+function out(node,wet=.25,pan=0){let n=node;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;node.connect(p);n=p}n.connect(MASTER);if(wet){const g=AC.createGain();g.gain.value=wet;n.connect(g).connect(REV)}}
+function nsrc(t,dur){const s=AC.createBufferSource();s.buffer=NOISE;s.start(t,Math.random()*1.6,dur);return s}
+function env(g,t,peak,att,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+function osc(type,f,t,dur){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.start(t);o.stop(t+dur+.05);return o}
+/* one hand clap: 1–3 micro-bursts through a band-pass, like real palms */
+function clapAt(t,gain,center,pan){
+  const bursts=Math.random()<.6?3:1;
+  for(let k=0;k<bursts;k++){const tt=t+k*.008;
+    const s=nsrc(tt,.09),hp=AC.createBiquadFilter(),bp=AC.createBiquadFilter(),g=AC.createGain();
+    hp.type='highpass';hp.frequency.value=700;bp.type='bandpass';bp.frequency.value=center*(0.92+Math.random()*.16);bp.Q.value=1.1;
+    env(g,tt,gain*(k===bursts-1?1:.55),.0015,k===bursts-1?.045+Math.random()*.04:.008);
+    s.connect(hp).connect(bp).connect(g);out(g,.32,pan)}
+}
+function snareAt(t,gain){
+  const s=nsrc(t,.2),hp=AC.createBiquadFilter(),bp=AC.createBiquadFilter(),g=AC.createGain();
+  hp.type='highpass';hp.frequency.value=1400;bp.type='peaking';bp.frequency.value=3200;bp.gain.value=6;
+  env(g,t,gain,.001,.11);s.connect(hp).connect(bp).connect(g);out(g,.2);
+  const o=osc('triangle',210,t,.1),og=AC.createGain();o.frequency.exponentialRampToValueAtTime(150,t+.08);env(og,t,gain*.5,.001,.07);o.connect(og);out(og,.1);
+}
+function kickAt(t,gain){const o=osc('sine',130,t,.7),g=AC.createGain();o.frequency.exponentialRampToValueAtTime(42,t+.35);env(g,t,gain,.002,.6);o.connect(g);out(g,.15)}
+function crashAt(t,gain,dur){
+  const s=nsrc(t,dur+.1),hp=AC.createBiquadFilter(),g=AC.createGain();hp.type='highpass';hp.frequency.value=4500;env(g,t,gain,.003,dur);s.connect(hp).connect(g);out(g,.45,-.2);
+  const s2=nsrc(t,dur+.1),bp=AC.createBiquadFilter(),g2=AC.createGain();bp.type='bandpass';bp.frequency.value=9000;bp.Q.value=.8;env(g2,t,gain*.6,.003,dur*.8);s2.connect(bp).connect(g2);out(g2,.45,.2);
+}
+function bellAt(t,f,gain){[[1,1,1.8],[2.76,.45,.9],[5.4,.22,.45],[8.93,.1,.25]].forEach(([r,a,d])=>{const o=osc('sine',f*r,t,d),g=AC.createGain();env(g,t,gain*a,.002,d);o.connect(g);out(g,.35)})}
+function brassAt(t,f,dur,gain){
+  const lp=AC.createBiquadFilter(),g=AC.createGain();lp.type='lowpass';lp.Q.value=2;
+  lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(3200,t+.06);lp.frequency.exponentialRampToValueAtTime(1400,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.04);g.gain.setValueAtTime(gain,t+dur-.08);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+.25);
+  [-7,0,7].forEach(c=>{const o=osc('sawtooth',f,t,dur+.3);o.detune.value=c;o.connect(lp)});lp.connect(g);out(g,.3);
+}
+const FX={
+  clap(len=3.4){const a=ac();if(!a)return;const t0=a.currentTime+.03;
+    for(let c=0;c<20;c++){const rate=3.4+Math.random()*2.4,gain=.05+Math.random()*.11,center=900+Math.random()*1700,pan=Math.random()*1.6-.8;
+      let t=t0+Math.random()*.35;
+      while(t<t0+len){const prog=(t-t0)/len;const swell=prog<.12?prog/.12:(prog>.7?Math.max(0,(1-prog)/.3):1);
+        if(Math.random()>.06)clapAt(t,gain*(.35+.65*swell),center,pan);t+=1/rate*(0.85+Math.random()*.3)}}},
+  drum(){const a=ac();if(!a)return;const t0=a.currentTime+.03,len=2.4;
+    for(let t=0;t<len;t+=1/19){const p=t/len;snareAt(t0+t+(Math.random()-.5)*.006,.12+.45*p*p+(Math.round(t*19)%2?0:.04))}
+    crashAt(t0+len+.02,.55,2.4);kickAt(t0+len+.02,.9);snareAt(t0+len+.02,.6)},
+  bell(){const a=ac();if(!a)return;const t=a.currentTime+.02;bellAt(t,1318,.28);bellAt(t+.2,1047,.3)},
+  tick(){const a=ac();if(!a)return;const t=a.currentTime+.01;const o=osc('sine',1900,t,.08),g=AC.createGain();o.frequency.exponentialRampToValueAtTime(1150,t+.03);env(g,t,.35,.001,.06);o.connect(g);out(g,.08)},
+  end(){const a=ac();if(!a)return;const t=a.currentTime+.02;const lp=AC.createBiquadFilter(),g=AC.createGain();lp.type='lowpass';lp.frequency.value=1700;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.02);g.gain.setValueAtTime(.32,t+.85);g.gain.exponentialRampToValueAtTime(0.0001,t+1);
+    [148,151.5,296].forEach(f=>osc(f>200?'square':'sawtooth',f,t,1).connect(lp));lp.connect(g);out(g,.15)},
+  win(){const a=ac();if(!a)return;const t=a.currentTime+.05;
+    [[392,.16],[523,.16],[659,.16],[784,.42]].forEach(([f,d],i)=>brassAt(t+i*.17,f,d,.16));
+    const c=t+.17*3+.45;[523,659,784,1047].forEach(f=>brassAt(c,f,1.3,.11));crashAt(c,.4,2.2);kickAt(c,.8);
+    setTimeout(()=>FX.clap(3.6),1300)}
+};
+
+/* ================= ROOM ================= */
+let room=null,roomOK=false,peersN=0;
+async function initRoom(onReady){
+  try{
+    if(!window.claude||!window.claude.use){onReady(null);return}
+    room=await window.claude.use('room');
+    roomOK=!!room;onReady(room);
+  }catch(e){room=null;roomOK=false;onReady(null)}
+}
+
+/* ================= HOST ================= */
+let S=null; // host state
+const DEF_SETTINGS={count:8,secrets:true,skipPrep:false,noTools:false,phrases:''};
+function newState(){return{v:1,phase:'setup',players:[{id:'p1',name:'',kid:false},{id:'p2',name:'',kid:false},{id:'p3',name:'',kid:false}],settings:{...DEF_SETTINGS},plan:[],idx:0,cur:null,secIdx:0,secShow:false,revIdx:0,show:'card'}}
+function save(){ls.set('tm_state',S)}
+let swTimer=null,tickTimer=null,emitTimer=null;
+
+function hostPlayers(){return S.players.filter(p=>p.name.trim())}
+function pname(id){if(id==='host')return 'المقدّم';const p=S.players.find(x=>x.id===id);return p?p.name:''}
+
+function buildPlan(){
+  const ps=hostPlayers();const st=S.settings;
+  const played=new Set(ls.get('tm_played',[]));
+  const phrasesOk=parsePhrases().length>=3;
+  const ok=t=>!(st.noTools&&!t.any)&&!(st.skipPrep&&t.prep)&&!(t.needs==='phrases'&&!phrasesOk)&&!(t.ty==='team'&&ps.length<4&&false);
+  const pool=ty=>{const all=TASKS.filter(t=>(Array.isArray(ty)?ty.includes(t.ty):t.ty===ty)&&ok(t));const fresh=all.filter(t=>!played.has(t.n));return shuffle(fresh).concat(shuffle(all.filter(t=>played.has(t.n))))};
+  const N=st.count;const nGroup=N>=8?2:1;
+  const finals=pool('final').slice(0,1);
+  const groups=pool(['pair','team']).slice(0,nGroup);
+  const solos=pool('solo').slice(0,N-1-groups.length);
+  const mid=shuffle(solos.concat(groups));
+  S.plan=mid.concat(finals).map(t=>t.n);
+}
+function isNew(t){if(!t.add)return false;const d=(Date.now()-new Date(t.add+'T00:00:00').getTime())/864e5;return d>=0&&d<=16}
+function newCount(){return TASKS.filter(isNew).length}
+function parsePhrases(){return (S.settings.phrases||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/\s+[-–—|]\s+/);return {q:m[0],a:m[1]||''}}).filter(x=>x.q).slice(0,8)}
+function swapPlan(i){
+  const cur=taskBy(S.plan[i]);const used=new Set(S.plan);const st=S.settings;
+  const phrasesOk=parsePhrases().length>=3;
+  const kinds=cur.ty==='final'?['final']:(cur.ty==='solo'?['solo']:['pair','team']);
+  const c=TASKS.filter(t=>kinds.includes(t.ty)&&!used.has(t.n)&&!(st.noTools&&!t.any)&&!(st.skipPrep&&t.prep)&&!(t.needs==='phrases'&&!phrasesOk));
+  if(!c.length){toast('لا توجد مهمة بديلة من نفس النوع');return}
+  S.plan[i]=rnd(c).n;
+}
+function assignSecrets(){
+  const last=new Set(ls.get('tm_lastSecrets',[]));
+  const ps=hostPlayers();const used=new Set();
+  const take=(pref)=>{let c=SECRETS.filter(s=>!used.has(s.id)&&!last.has(s.id)&&pref(s));if(!c.length)c=SECRETS.filter(s=>!used.has(s.id)&&pref(s));if(!c.length)c=SECRETS.filter(s=>!used.has(s.id));const s=rnd(c);used.add(s.id);return s};
+  ps.filter(p=>p.kid).forEach(p=>{p.secret=take(s=>s.k)});
+  ps.filter(p=>!p.kid).forEach(p=>{p.secret=take(s=>!s.k)});
+  ps.forEach(p=>{p.exposed=false;p.secretDone=null});
+  ls.set('tm_lastSecrets',[...used]);
+}
+function makeGroups(t){
+  const ps=shuffle(hostPlayers());
+  const kids=ps.filter(p=>p.kid).map(p=>p.id),ad=ps.filter(p=>!p.kid).map(p=>p.id);
+  if(t.ty==='pair'){
+    const pairs=[];
+    while(kids.length&&ad.length)pairs.push([ad.pop(),kids.pop()]);
+    const rest=shuffle(kids.concat(ad));
+    while(rest.length>=2)pairs.push([rest.pop(),rest.pop()]);
+    if(rest.length)pairs.push([rest.pop(),'host']);
+    return pairs.map(p=>shuffle(p.filter(x=>x!=='host')).concat(p.includes('host')?['host']:[]));
+  }
+  const A=[],B=[];
+  shuffle(kids).forEach((id,i)=>(i%2?B:A).push(id));
+  shuffle(ad).forEach(id=>(A.length<=B.length?A:B).push(id));
+  return [shuffle(A),shuffle(B)];
+}
+function rawEntities(){
+  const t=taskBy(S.cur.n);
+  if(t.ty==='pair'||t.ty==='team')return S.cur.groups.map((g,i)=>({key:'g'+i,name:(t.ty==='team'?['الفريق الأول','الفريق الثاني'][i]:'الثنائي '+(i+1)),members:g,kid:false}));
+  return hostPlayers().map(p=>({key:p.id,name:p.name,members:[p.id],kid:p.kid}));
+}
+function entities(){const e=rawEntities();const o=S.cur.order||[];return e.slice().sort((a,b)=>o.indexOf(a.key)-o.indexOf(b.key))}
+/* points scale with the number of players: first place = N, last = 1 */
+const NP=()=>hostPlayers().length;
+const secPts=()=>Math.max(3,Math.ceil(NP()*.6));
+const accPts=()=>NP()>=6?2:1;
+/* fair start order: whoever has gone latest so far (cumulative normalized position) starts first */
+function late(id){const s=(S.stats||{})[id];return s?s.late:0}
+function firsts(id){const s=(S.stats||{})[id];return s?s.first:0}
+function makeOrder(){
+  const e=rawEntities();const ids=m=>m.filter(x=>x!=='host');
+  const avg=(f,m)=>{const a=ids(m);return a.length?a.reduce((s,id)=>s+f(id),0)/a.length:0};
+  /* fewest starts goes first; among equals, whoever has gone latest on average */
+  return shuffle(e).sort((a,b)=>(avg(firsts,a.members)-avg(firsts,b.members))||(avg(late,b.members)-avg(late,a.members))).map(x=>x.key);
+}
+function recordOrder(){
+  S.stats=S.stats||{};const e=entities();const m=e.length;
+  e.forEach((x,i)=>x.members.forEach(id=>{if(id==='host')return;const s=S.stats[id]||(S.stats[id]={late:0,first:0,n:0});s.late+=m>1?i/(m-1):0;s.first+=i===0?1:0;s.n++}));
+}
+function turnEntity(){const e=entities();return e[Math.min(S.cur.turn||0,e.length-1)]}
+/* suggested time per task; the host can adjust it for this round or save it as the task's own time */
+function baseTime(t){const m=ls.get('tm_times',{});return m[t.n]||t.time||60}
+function kidExtra(t){return t.kt?t.kt-t.time:0}
+function resetTimerFor(t,c){if(c.base==null)c.base=baseTime(t);const ent=t.turn==='turns'?turnEntity():null;const kid=(ent&&ent.kid)||(t.turn==='together'&&c.kidsTime);const d=Math.max(10,c.base+(kid?kidExtra(t):0));c.timer={dur:d,remain:d,run:false,end:0}}
+function genDraws(t){
+  const pub=[],priv=[],host=[];const ps=hostPlayers();
+  const groups=S.cur.groups;
+  switch(t.gen){
+    case 'subjectSecret':ps.forEach(p=>{const others=ps.filter(o=>o.id!==p.id);priv.push({to:p.id,label:'الشخص الذي ستصنع تمثاله',v:rnd(others).name})});break;
+    case 'items3':ps.forEach(p=>pub.push({who:p.name,v:pickN(L.items,p.kid?2:3).join('، ')}));break;
+    case 'adItem':{const it=pickN(L.items,ps.length);ps.forEach((p,i)=>pub.push({who:p.name,v:it[i]}));break}
+    case 'room':ps.forEach(p=>pub.push({who:p.name,v:rnd(L.rooms)}));break;
+    case 'mimeAnimal':{const e=shuffle(L.animalsE),h=shuffle(L.animalsH);ps.forEach(p=>priv.push({to:p.id,label:'الحيوان الذي ستمثّله',v:p.kid?e.pop():h.pop()}));break}
+    case 'describeWord':{const f=rnd(L.forbid);pub.push({who:'الحرف الممنوع',v:f});const e=shuffle(L.wordsE),h=shuffle(L.wordsH);groups.forEach(g=>{const d=g[0];const kid=(S.players.find(p=>p.id===d)||{}).kid;priv.push({to:d,label:'الكلمة التي ستصفها',v:kid?e.pop():h.pop()})});break}
+    case 'backShape':{const e=shuffle(L.shapesE);groups.forEach(g=>priv.push({to:g[0],label:'الشكل الذي سترسمه على الظهر',v:e.pop()}));break}
+    case 'machine':{const m=shuffle(L.machines);groups.forEach((g,i)=>priv.push({to:g[0],toLabel:['الفريق الأول','الفريق الثاني'][i],label:'الآلة التي سيمثّلها فريقك',v:m.pop()}));break}
+    case 'describeShape':{const h=shuffle(L.shapesH);groups.forEach((g,i)=>priv.push({to:g[0],label:'الشكل الذي ستصفه لفريقك',v:h.pop()}));break}
+    case 'letter':pub.push({who:'الحرف',v:rnd(L.letters)});break;
+    case 'imitate':ps.forEach(p=>{const others=ps.filter(o=>o.id!==p.id);priv.push({to:p.id,label:'الشخص الذي ستقلّده',v:rnd(others).name})});break;
+    case 'topic':{const tp=pickN(L.topics,ps.length);ps.forEach((p,i)=>pub.push({who:p.name,v:tp[i]}));break}
+    case 'category1':pub.push({who:'الفئة',v:rnd(L.categories)});break;
+    case 'history':{const h=pickN(L.history,groups.length);groups.forEach((g,i)=>pub.push({who:['الفريق الأول','الفريق الثاني'][i],v:h[i]}));break}
+    case 'proverb':{const h=pickN(L.proverbs,groups.length);groups.forEach((g,i)=>pub.push({who:['الفريق الأول','الفريق الثاني'][i],v:h[i]}));break}
+    case 'category':{const c=pickN(L.categories,ps.length);ps.forEach((p,i)=>pub.push({who:p.name,v:c[i]}));break}
+    case 'character':{const e=shuffle(L.charsE),h=shuffle(L.charsH);ps.forEach(p=>host.push({who:p.name,v:p.kid?e.pop():h.pop()}));break}
+    case 'phrases':parsePhrases().forEach((x,i)=>{pub.push({who:'العبارة '+(i+1),v:x.q});host.push({who:'العبارة '+(i+1),v:x.a||'—'})});break;
+  }
+  return {pub,priv,host};
+}
+function openTask(i){
+  S.idx=i;const t=taskBy(S.plan[i]);
+  S.cur={n:t.n,groups:null,draws:null,privIdx:0,privShow:false,values:{},points:{},target:t.target??null,applied:false,timer:{dur:t.time||0,remain:t.time||0,run:false,end:0},sw:{run:false,start:0,el:0},kidsTime:false};
+  if(t.ty==='pair'||t.ty==='team')S.cur.groups=makeGroups(t);
+  S.cur.order=makeOrder();S.cur.turn=0;resetTimerFor(t,S.cur);
+  S.cur.draws=genDraws(t);
+  S.show='card';
+  S.phase='task';
+}
+function autoRank(){
+  const t=taskBy(S.cur.n);const ents=entities();const vals={};
+  ents.forEach(e=>{const v=parseFloat(S.cur.values[e.key]);if(!isNaN(v))vals[e.key]=v});
+  const keys=Object.keys(vals);
+  if(!keys.length){toast('أدخل النتائج أولًا');return}
+  const pts={};
+  if(t.mode==='unique'){
+    const cnt={};keys.forEach(k=>cnt[vals[k]]=(cnt[vals[k]]||0)+1);
+    const uniq=keys.filter(k=>cnt[vals[k]]===1).sort((a,b)=>vals[b]-vals[a]);
+    ents.forEach(e=>pts[e.key]=0);
+    uniq.forEach((k,i)=>pts[k]=Math.max(1,NP()-i));
+  }else{
+    const tgt=e=>{const ent=ents.find(x=>x.key===e);const base=S.cur.target;return (ent&&ent.kid&&t.ktarget!=null)?t.ktarget:base};
+    const score=k=>{const v=vals[k];switch(t.mode){case 'high':case 'watchHigh':return -v;case 'low':case 'watch':return v;case 'target':case 'watchTarget':return Math.abs(v-(tgt(k)??0));default:return -v}};
+    if((t.mode==='target'||t.mode==='watchTarget')&&S.cur.target==null){toast('أدخل الرقم الهدف أولًا');return}
+    const sc={};keys.forEach(k=>sc[k]=score(k));
+    const m=keys.length;
+    ents.forEach(e=>pts[e.key]=0);
+    const N=NP();
+    keys.forEach(k=>{const rank=1+keys.filter(o=>sc[o]<sc[k]).length;pts[k]=m===1?N:Math.round(N-(rank-1)*(N-1)/(m-1))});
+  }
+  S.cur.points=pts;
+}
+function applyPoints(){
+  if(S.cur.applied)return;
+  const ents=entities();
+  S.players.forEach(p=>p.delta=0);
+  ents.forEach(e=>{const pt=+S.cur.points[e.key]||0;e.members.forEach(id=>{const p=S.players.find(x=>x.id===id);if(p){p.score=(p.score||0)+pt;p.delta=(p.delta||0)+pt}})});
+  S.cur.applied=true;recordOrder();
+  const pl=ls.get('tm_played',[]);if(!pl.includes(S.cur.n))pl.push(S.cur.n);ls.set('tm_played',pl);
+  S.show='scores';
+}
+function timerRemain(){const tm=S.cur.timer;return tm.run?Math.max(0,(tm.end-Date.now())/1000):tm.remain}
+function swEl(){const sw=S.cur.sw;return sw.run?Date.now()-sw.start:sw.el}
+
+/* ---- display payload (public only) ---- */
+function payload(){
+  const p={v:1,view:'logo'};
+  if(!S)return p;
+  const ps=hostPlayers();
+  p.players=ps.map(x=>x.name);
+  if(S.phase==='setup'||S.phase==='plan'){p.view='lobby';return p}
+  if(S.phase==='secrets'){p.view='secrets';p.done=S.secIdx;p.total=ps.length;p.next=ps[S.secIdx]?ps[S.secIdx].name:'';return p}
+  if(S.phase==='task'&&S.show!=='scores'){
+    const t=taskBy(S.cur.n);
+    p.view='task';p.no=S.idx+1;p.total=S.plan.length;p.ty=TYPE_LABEL[t.ty];p.title=t.t;p.card=t.card;p.kids=t.kids;p.mode=MODE_LABEL[t.mode];
+    p.draws=S.cur.draws.pub.map(d=>[d.who,d.v]);
+    if(S.cur.groups)p.groups=entities().map(e=>[e.name,e.members.map(pname).join('، ')]);
+    else p.order=entities().map(e=>e.name);
+    p.turn=t.turn==='turns'?(S.cur.turn||0):-1;
+    if(t.time)p.timer={dur:S.cur.timer.dur,remain:timerRemain(),run:S.cur.timer.run};
+    if(['watch','watchTarget','watchHigh'].includes(t.mode))p.sw={el:swEl(),run:S.cur.sw.run};
+    if(S.cur.privShowing)p.priv=S.cur.privShowing;
+    return trim(p);
+  }
+  if(S.phase==='task'||S.phase==='scores'){p.view='scores';p.title=S.phase==='task'?('بعد المهمة '+(S.idx+1)):'الترتيب';p.rows=rows();return p}
+  if(S.phase==='reveal'){const pl=ps[S.revIdx];p.view='reveal';p.name=pl?pl.name:'';p.text=(pl&&S.revShow)?pl.secret.t:'';p.res=pl?pl.secretDone:null;p.exposed=pl?pl.exposed:false;return p}
+  if(S.phase==='final'){p.view='final';p.rows=rows();return p}
+  return p;
+}
+function rows(){return hostPlayers().slice().sort((a,b)=>(b.score||0)-(a.score||0)).map(x=>[x.name,x.score||0,x.delta||0])}
+function trim(p){let s=JSON.stringify(p);if(new Blob([s]).size>3800){delete p.kids;p.draws=(p.draws||[]).slice(0,7).map(d=>[d[0],String(d[1]).slice(0,40)]);s=JSON.stringify(p);if(new Blob([s]).size>3800){p.card=p.card.slice(0,140);p.draws=p.draws.slice(0,4)}}return p}
+function emit(){if(room){room.emit('state',payload()).catch(()=>{})}}
+function fx(name){FX[name]&&FX[name]();if(room)room.emit('fx',{n:name}).catch(()=>{})}
+
+/* ---- host rendering ---- */
+function H(){save();emit();renderHost()}
+function renderHost(){
+  const app=$('#app');
+  const top=`<div class="bar"><div class="in"><span class="logo" style="font-size:1.4rem">تاسك <span>ماستر</span></span><span class="grow"></span><span class="small muted row" style="gap:6px"><span class="dot ${roomOK&&peersN>1?'on':''}"></span>${roomOK?(peersN>1?'الشاشة متصلة':'الشاشة غير متصلة'):'العرض غير متاح'}</span>${['task','reveal'].includes(S.phase)?`<button class="btn" data-a="scores">النقاط</button>${S.settings.secrets?'<button class="btn" data-a="accuse">اتهام</button>':''}`:''}</div></div>`;
+  let body='';
+  if(S.phase==='setup')body=vSetup();
+  else if(S.phase==='plan')body=vPlan();
+  else if(S.phase==='secrets')body=vSecrets();
+  else if(S.phase==='task')body=vTask();
+  else if(S.phase==='reveal')body=vReveal();
+  else if(S.phase==='final')body=vFinal();
+  app.innerHTML=top+`<div class="wrap">${body}</div>`;
+}
+function vSetup(){
+  const pl=S.players.map((p,i)=>`<div class="item"><span class="tag-n">${i+1}</span><input class="grow" id="pn-${p.id}" data-name="${p.id}" value="${esc(p.name)}" placeholder="اسم اللاعب" maxlength="16"><button class="btn ${p.kid?'seal':''}" data-a="kid" data-id="${p.id}">${p.kid?'صغير':'كبير'}</button><button class="btn ghost" data-a="delp" data-id="${p.id}" aria-label="حذف">✕</button></div>`).join('');
+  const played=ls.get('tm_played',[]).length;
+  return `<div><h1>لعبة جديدة</h1><p class="muted">أدخل أسماء اللاعبين وحدّد الصغار منهم، ثم جهّز الخطة.</p></div>
+  <div class="panel"><h3>نوع اللعب</h3><div class="seg"><button class="${S.settings.noTools?'':'on'}" data-a="tools" data-v="0">مع أدوات (البيت)</button><button class="${S.settings.noTools?'on':''}" data-a="tools" data-v="1">بدون أدوات (أي مكان)</button></div><p class="small muted">${S.settings.noTools?'مهام لا تحتاج أي أداة أو تجهيز، تصلح في السيارة أو الاستراحة أو أي مكان: '+TASKS.filter(t=>t.any).length+' مهمة.':'كل المهام ('+TASKS.length+' مهمة)، وبعضها يحتاج أغراضًا من البيت.'}</p><p class="small muted">آخر تحديث لقائمة المهام: ${TASKS_UPDATED}${newCount()?' · '+newCount()+' مهمة جديدة':''}</p></div>
+  <div class="panel"><h3>اللاعبون (${hostPlayers().length})</h3><div class="list">${pl}</div>${S.players.length<10?'<button class="btn" data-a="addp">+ إضافة لاعب</button>':''}</div>
+  <div class="panel"><h3>عدد المهام</h3><div class="seg">${[6,8,10,12].map(n=>`<button class="${S.settings.count===n?'on':''}" data-a="count" data-v="${n}">${n}</button>`).join('')}</div><p class="small muted">آخر مهمة دائمًا نهائية حية، ومعها مهمة جماعية أو مهمتان.</p><p class="small">النقاط حسب عدد اللاعبين (${hostPlayers().length}): الأول يأخذ ${Math.max(hostPlayers().length,1)} والأخير 1. المهمة السرية ${hostPlayers().length?secPts():3} نقاط.</p></div>
+  <div class="panel"><div class="row"><div class="grow"><h3>المهام السرية</h3><p class="small muted">مهمة سرية مختلفة لكل لاعب طوال اللعبة.</p></div><button class="btn ${S.settings.secrets?'primary':''}" data-a="tog" data-k="secrets">${S.settings.secrets?'مفعّلة':'متوقفة'}</button></div>
+  <div class="row"><div class="grow"><h3>استبعاد مهام التجهيز المسبق</h3><p class="small muted">مثل ترتيب الأعمار والصورة العائلية.</p></div><button class="btn ${S.settings.skipPrep?'primary':''}" data-a="tog" data-k="skipPrep">${S.settings.skipPrep?'نعم':'لا'}</button></div></div>
+  <details class="panel"><summary>عبارات العائلة لمهمة «من قالها؟» (اختياري)</summary><p class="small muted">سطر لكل عبارة بهذا الشكل: العبارة - صاحبها. تحتاج 3 عبارات على الأقل لتدخل المهمة في الخطة.</p><textarea id="phrases" data-phr placeholder="يلا بسرعة تأخرنا - أبو عبدالرحمن">${esc(S.settings.phrases)}</textarea></details>
+  <button class="btn primary big" data-a="mkplan">جهّز خطة اللعبة</button>
+  ${played?`<button class="btn ghost small" data-a="resetPlayed">إعادة كل المهام للسحب (لُعبت ${played} مهمة سابقًا)</button>`:''}
+`;
+}
+function vPlan(){
+  const items=S.plan.map((n,i)=>{const t=taskBy(n);return `<div class="item"><span class="tag-n">${i+1}</span><div class="grow"><b>${esc(t.t)}</b><div class="row" style="gap:6px"><span class="chip ${t.ty}">${TYPE_LABEL[t.ty]}</span><span class="chip">${t.turn==='together'?'للجميع معًا':'بالدور'}</span><span class="chip">${fmt(baseTime(t))}</span>${isNew(t)?'<span class="chip final">جديدة</span>':''}</div></div><button class="btn" data-a="swap" data-i="${i}">تبديل</button></div>`}).join('');
+  const gear={};S.plan.forEach((n,i)=>taskBy(n).gear.forEach(g=>{(gear[g]=gear[g]||[]).push(i+1)}));
+  const gl=Object.keys(gear).map(g=>`<li>${esc(g)} <span class="muted small">(المهمة ${gear[g].join('، ')})</span></li>`).join('');
+  return `<div><h1>خطة اللعبة</h1><p class="muted">${S.plan.length} مهام. بدّل أي مهمة لا تناسبكم.</p></div>
+  <div class="list">${items}</div>
+  <div class="panel"><h3>جهّز قبل البدء</h3>${S.settings.noTools?'<p>لا شيء. كل مهام هذه الخطة بدون أدوات.</p>':gl?`<ul style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:4px">${gl}<li>ورق وأقلام لكل لاعب</li></ul>`:'<p>ورق وأقلام فقط.</p>'}</div>
+  <div class="panel"><h3>شاشة العرض</h3><p class="small muted">افتح هذه الصفحة نفسها على جهاز العرض (لابتوب أو تلفاز ذكي بحسابك في Claude)، واختر «شاشة العرض».</p></div>
+  <div class="row"><button class="btn" data-a="back">رجوع</button><button class="btn" data-a="mkplan">خطة جديدة</button><button class="btn primary grow" data-a="start">ابدأ اللعبة</button></div>`;
+}
+function vSecrets(){
+  const ps=hostPlayers();
+  if(S.secIdx>=ps.length)return `<div class="panel"><h2>وُزّعت المهام السرية</h2><p>ذكّر الجميع: يمكن لأي لاعب أن يتهم غيره في أي وقت. الاتهام الصحيح يمنح ${accPts()} ${accPts()>1?'نقطتين':'نقطة'}، ويخسر المتَّهَم نقاط مهمته (${secPts()}).</p></div><button class="btn primary big" data-a="firstTask">ابدأ المهمة الأولى</button>`;
+  const p=ps[S.secIdx];
+  return `<div><h1>المهام السرية</h1><p class="muted">${S.secIdx+1} من ${ps.length}</p></div>
+  ${S.secShow?`<div class="secretbox">${esc(p.secret.t)}</div><p class="small muted">نفّذها دون أن يكشفك أحد حتى نهاية اللعبة: ${secPts()} نقاط.</p><button class="btn primary big" data-a="secHide">حفظتها، أخفِ</button>`
+  :`<div class="panel" style="text-align:center"><p class="muted">سلّم الجوال إلى</p><h1>${esc(p.name)}</h1></div><button class="btn seal big" data-a="secShow">أنا ${esc(p.name)}، اكشف مهمتي</button>`}`;
+}
+function vTask(){
+  const t=taskBy(S.cur.n);const c=S.cur;const ents=entities();
+  if(c.base==null)c.base=baseTime(t);if(!c.sw)c.sw={run:false,start:0,el:0};
+  const card=`<div class="card" style="margin-top:10px"><div class="seal">${t.n}</div><div class="label">المهمة ${S.idx+1} من ${S.plan.length}</div><h2 style="color:var(--ink)">${esc(t.t)}</h2><p class="text">${esc(t.card)}</p></div>
+  <div class="row" style="gap:6px"><span class="chip ${t.ty}">${TYPE_LABEL[t.ty]}</span><span class="chip">${t.turn==='together'?'للجميع معًا':'بالدور'}</span><span class="chip">${MODE_LABEL[t.mode]}</span></div>
+  <p class="note small">${esc(t.host)}</p>${t.src?`<p class="small muted">مستوحاة من نسخة ${esc(t.src)}${isNew(t)?' · جديدة':''}</p>`:''}${t.kids?`<p class="note kid small">${esc(t.kids)}</p>`:''}${t.gear.length?`<p class="small muted">الأدوات: ${t.gear.map(esc).join('، ')}</p>`:''}`;
+  const show=`<div class="seg"><button class="${S.show==='card'?'on':''}" data-a="show" data-v="card">الشاشة: البطاقة</button><button class="${S.show==='scores'?'on':''}" data-a="show" data-v="scores">الشاشة: النقاط</button></div>`;
+  let groups='';
+  if(c.groups)groups=`<div class="panel"><div class="row"><h3 class="grow">${t.ty==='team'?'الفرق':'الثنائيات'}</h3><button class="btn" data-a="regroup" ${c.privIdx>0?'disabled':''}>إعادة التوزيع</button></div>${ents.map(e=>`<div class="item"><b>${esc(e.name)}</b><span class="grow">${e.members.map(pname).map(esc).join('، ')}</span></div>`).join('')}${t.ty==='pair'?'<p class="small muted">أول اسم في كل ثنائي هو من يبدأ (يصف أو يرسم).</p>':'<p class="small muted">أول اسم في الفريق هو الواصف عند الحاجة.</p>'}</div>`;
+  const tn=c.turn||0;
+  const turnCtl=t.turn==='turns'?`<div class="row"><button class="btn" data-a="turnPrev" ${tn<=0?'disabled':''}>السابق</button><span class="grow small" style="text-align:center">الدور الآن: <b style="color:var(--brass)">${esc(ents[Math.min(tn,ents.length-1)].name)}</b></span><button class="btn primary" data-a="turnNext" ${tn>=ents.length-1?'disabled':''}>التالي</button></div>`:'<p class="small muted">مهمة للجميع معًا. الترتيب لعرض النتائج والتقديم.</p>';
+  const order=`<div class="panel"><h3>ترتيب البدء</h3><div class="list">${ents.map((e,i)=>`<div class="item" style="${t.turn==='turns'&&i===tn?'border-color:var(--brass)':''}"><span class="tag-n">${i+1}</span><span class="grow">${esc(e.name)}${e.members.length>1?` <span class="small muted">(${e.members.map(pname).map(esc).join('، ')})</span>`:''}${e.kid?' <span class="chip kid">صغير</span>':''}</span></div>`).join('')}</div>${turnCtl}<p class="small muted">يتوزع البدء بإنصاف: من تأخر دوره في المهام السابقة يبدأ أولًا.</p></div>`;
+  if(c.groups)groups=groups.replace(/<\/div>$/,'')+`${turnCtl}</div>`;
+  let draws=c.groups?'':order;
+  const d=c.draws;
+  if(d.pub.length)draws+=`<div class="panel"><h3>على الشاشة</h3>${d.pub.map(x=>`<div class="item"><b>${esc(x.who)}</b><span class="grow">${esc(x.v)}</span></div>`).join('')}<button class="btn" data-a="redraw">سحب جديد</button></div>`;
+  if(d.host.length)draws+=`<details class="panel"><summary>للمقدّم فقط</summary>${d.host.map(x=>`<div class="item"><b>${esc(x.who)}</b><span class="grow">${esc(x.v)}</span></div>`).join('')}</details>`;
+  if(d.priv.length){
+    if(c.privIdx<d.priv.length){const x=d.priv[c.privIdx];const to=x.toLabel?`${x.toLabel} (${pname(x.to)})`:pname(x.to);
+      draws+=`<div class="panel"><h3>أسرار المهمة ${c.privIdx+1} من ${d.priv.length}</h3>${c.privShow?`<p class="muted small">${esc(x.label)}</p><div class="secretbox">${esc(x.v)}</div><button class="btn primary" data-a="privNext">حفظتها، أخفِ</button>`:`<p class="muted">سلّم الجوال إلى</p><h2>${esc(to)}</h2><button class="btn seal" data-a="privShow">اكشف السر</button>`}</div>`;
+    }else draws+=`<div class="panel row"><span class="grow">وُزّعت أسرار المهمة.</span><button class="btn" data-a="privAgain">إعادة العرض</button></div>`;
+  }
+  let timer='';
+  {const r=timerRemain();const saved=ls.get('tm_times',{})[t.n];const ke=kidExtra(t);
+    timer=`<div class="panel"><div class="row"><h3 class="grow">الوقت</h3>${ke&&t.turn==='together'?`<button class="btn ${c.kidsTime?'seal':''}" data-a="kidsTime">${c.kidsTime?'وقت الصغار مفعّل':'وقت الصغار'}</button>`:''}</div>
+    <p class="small muted">المقترح ${fmt(t.time)}${saved?` · محفوظ لديك ${fmt(saved)}`:''} · المعتمد الآن <b style="color:var(--fg)">${fmt(c.base)}</b>${ke?` · الصغار ${ke>0?'+':'−'}${fmt(Math.abs(ke))}`:''}${t.turn==='turns'?' · لكل دور':''}</p>
+    <div class="timer ${r<=5&&c.timer.run?'low':''}" id="hostTimer">${fmt(r)}</div>
+    <div class="row"><button class="btn primary grow" data-a="tStart">${c.timer.run?'إيقاف مؤقت':(r<c.timer.dur&&r>0?'استئناف':'ابدأ')}</button><button class="btn" data-a="tReset">إعادة</button></div>
+    <div class="row" role="group" aria-label="تعديل الوقت">${[-60,-30,-15,15,30,60].map(v=>`<button class="btn grow" data-a="tAdj" data-v="${v}">${v>0?'+':'−'}${Math.abs(v)<60?Math.abs(v)+'ث':'1د'}</button>`).join('')}</div>
+    <div class="row"><button class="btn grow" data-a="tSave" ${c.base===saved?'disabled':''}>احفظه كوقت دائم لهذه المهمة</button>${saved||c.base!==t.time?'<button class="btn" data-a="tDefault">المقترح</button>':''}</div></div>`}
+  let sw='';
+  if(['watch','watchTarget','watchHigh'].includes(t.mode)){sw=`<div class="panel"><h3>ساعة الإيقاف</h3><div class="timer" id="hostSw">${fmtSw(swEl())}</div><p class="small muted">تعمل مع المؤقت تلقائيًا. اضغط على اسم اللاعب أو الفريق لتسجيل وقته بالثواني.</p><div class="row">${ents.map(e=>`<button class="btn" data-a="swMark" data-k="${e.key}">${esc(e.name)}${c.values[e.key]!=null&&c.values[e.key]!==''?' · '+c.values[e.key]:''}</button>`).join('')}</div></div>`}
+  const fxs=`<div class="row"><button class="btn" data-a="fx" data-v="drum">طبول</button><button class="btn" data-a="fx" data-v="clap">تصفيق</button><button class="btn" data-a="fx" data-v="bell">جرس</button></div>`;
+  const measured=t.mode!=='points';
+  const tgt=(t.mode==='target'||t.mode==='watchTarget')?`<div class="row"><label for="tgt" class="grow">الرقم الهدف${t.ktarget!=null?' (للكبار، وللصغار '+t.ktarget+')':''}</label><input id="tgt" data-tgt inputmode="decimal" style="max-width:130px" value="${c.target??''}"></div>`:'';
+  const score=`<div class="panel"><h3>النقاط</h3>${tgt}${ents.map(e=>`<div class="ent"><div class="row"><b class="grow">${esc(e.name)}${e.kid?' <span class="chip kid">صغير</span>':''}</b>${measured?`<input id="v-${e.key}" data-val="${e.key}" inputmode="decimal" placeholder="${esc(t.unit||'النتيجة')}" value="${esc(c.values[e.key]??'')}">`:''}</div>${e.members.length>1?`<span class="small muted">${e.members.map(pname).map(esc).join('، ')}</span>`:''}<div class="pts">${Array.from({length:NP()+1},(_,i)=>i).map(n=>`<button class="${(+c.points[e.key]===n&&c.points[e.key]!=null)?'on':''}" data-a="pt" data-k="${e.key}" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('')}
+  ${measured?'<button class="btn" data-a="auto">احسب النقاط تلقائيًا</button>':''}
+  ${c.applied?`<p class="small" style="color:var(--good)">اعتُمدت النقاط.</p>`:'<button class="btn primary big" data-a="apply">اعتمد النقاط وأظهر الترتيب</button>'}</div>`;
+  const nav=c.applied?(S.idx<S.plan.length-1?'<button class="btn seal big" data-a="next">المهمة التالية</button>':'<button class="btn seal big" data-a="finish">إنهاء اللعبة</button>'):`<button class="btn ghost small" data-a="swapCur">تبديل هذه المهمة</button>`;
+  return card+show+groups+draws+timer+sw+fxs+score+nav;
+}
+function vReveal(){
+  const ps=hostPlayers();
+  if(S.revIdx>=ps.length)return `<div class="panel"><h2>انتهى كشف الأسرار</h2></div><button class="btn primary big" data-a="final">أظهر الفائز</button>`;
+  const p=ps[S.revIdx];
+  return `<div><h1>كشف المهام السرية</h1><p class="muted">${S.revIdx+1} من ${ps.length}</p></div>
+  <div class="panel" style="text-align:center"><h2>${esc(p.name)}</h2>${S.revShow?`<div class="secretbox">${esc(p.secret.t)}</div>${p.exposed?'<p style="color:var(--bad)">انكشفت مهمته باتهام صحيح.</p>':''}`:'<p class="muted">اطلب منه أن يخبر الجميع بما كان يحاول فعله.</p>'}</div>
+  ${S.revShow?(p.exposed?`<button class="btn primary big" data-a="revNext" data-r="0">التالي</button>`:`<div class="row"><button class="btn primary grow" data-a="revNext" data-r="1">نفّذها: +${secPts()}</button><button class="btn grow" data-a="revNext" data-r="0">لم ينفّذها</button></div>`):`<button class="btn seal big" data-a="revShow">اكشف على الشاشة</button>`}`;
+}
+function vFinal(){
+  const r=rows();
+  return `<div><h1>النتيجة النهائية</h1></div><div class="panel">${r.map((x,i)=>`<div class="score-row"><span class="tag-n">${i+1}</span><span class="grow">${esc(x[0])}</span><span class="s">${x[1]}</span></div>`).join('')}</div><button class="btn primary big" data-a="again">لعبة جديدة بنفس اللاعبين</button><button class="btn" data-a="home">العودة للإعداد</button>`;
+}
+function modalScores(){
+  const ps=hostPlayers();
+  $('#modal').innerHTML=`<div class="modal-bg" data-a="closeM"><div class="modal" data-stop><div class="row"><h2 class="grow">النقاط</h2><button class="btn" data-a="closeM">إغلاق</button></div>${ps.map(p=>`<div class="score-row"><span class="grow">${esc(p.name)}</span><button class="btn" data-a="adj" data-id="${p.id}" data-v="-1">−</button><span class="s">${p.score||0}</span><button class="btn" data-a="adj" data-id="${p.id}" data-v="1">+</button></div>`).join('')}<button class="btn primary" data-a="showScoresNow">اعرض الترتيب على الشاشة</button><button class="btn ghost small" data-a="quit">إنهاء اللعبة الآن</button></div></div>`;
+}
+let acc={step:0,a:null,b:null};
+function modalAccuse(){
+  const ps=hostPlayers();let inner='';
+  if(acc.step===0)inner=`<h3>من يتّهم؟</h3><div class="row">${ps.map(p=>`<button class="btn" data-a="accA" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`;
+  else if(acc.step===1)inner=`<h3>${esc(pname(acc.a))} يتّهم من؟</h3><div class="row">${ps.filter(p=>p.id!==acc.a).map(p=>`<button class="btn" data-a="accB" data-id="${p.id}" ${p.exposed?'disabled':''}>${esc(p.name)}${p.exposed?' (انكشف)':''}</button>`).join('')}</div>`;
+  else{const b=S.players.find(p=>p.id===acc.b);inner=`<p class="muted">اسمع اتهام ${esc(pname(acc.a))} أولًا، ثم قارنه بالمهمة الحقيقية (لا تُظهرها لأحد):</p><div class="secretbox">${esc(b.secret.t)}</div><div class="row"><button class="btn primary grow" data-a="accRes" data-v="1">اتهام صحيح</button><button class="btn grow" data-a="accRes" data-v="0">اتهام خاطئ</button></div>`}
+  $('#modal').innerHTML=`<div class="modal-bg" data-a="closeM"><div class="modal" data-stop><div class="row"><h2 class="grow">اتهام</h2><button class="btn" data-a="closeM">إلغاء</button></div><p class="small muted">الاتهام الصحيح: +${accPts()} للمتّهِم، ويخسر المتَّهَم نقاط مهمته السرية (${secPts()}).</p>${inner}</div></div>`;
+}
+function closeM(){$('#modal').innerHTML='';acc={step:0,a:null,b:null}}
+
+function hostClick(e){
+  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-a]'))return;
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(b.matches('.modal-bg')&&e.target!==b)return;
+  const a=b.dataset.a;ac();
+  const c=S.cur;const t=c?taskBy(c.n):null;
+  switch(a){
+    case 'addp':S.players.push({id:'p'+Date.now(),name:'',kid:false});break;
+    case 'delp':S.players=S.players.filter(p=>p.id!==b.dataset.id);break;
+    case 'kid':{const p=S.players.find(p=>p.id===b.dataset.id);p.kid=!p.kid;break}
+    case 'count':S.settings.count=+b.dataset.v;break;
+    case 'tools':S.settings.noTools=b.dataset.v==='1';break;
+    case 'tog':S.settings[b.dataset.k]=!S.settings[b.dataset.k];break;
+    case 'resetPlayed':ls.set('tm_played',[]);toast('أُعيدت كل المهام');break;
+    case 'mkplan':{const ps=hostPlayers();if(ps.length<3){toast('أدخل أسماء 3 لاعبين على الأقل');return}S.players=ps;buildPlan();S.phase='plan';break}
+    case 'swap':swapPlan(+b.dataset.i);break;
+    case 'back':S.phase='setup';break;
+    case 'start':S.players.forEach(p=>{p.score=0;p.delta=0});S.stats={};if(S.settings.secrets){assignSecrets();S.secIdx=0;S.secShow=false;S.phase='secrets'}else openTask(0);break;
+    case 'secShow':S.secShow=true;break;
+    case 'secHide':S.secShow=false;S.secIdx++;break;
+    case 'firstTask':openTask(0);break;
+    case 'show':S.show=b.dataset.v;break;
+    case 'turnNext':c.turn=Math.min((c.turn||0)+1,entities().length-1);resetTimerFor(t,c);c.sw={run:false,start:0,el:0};break;
+    case 'turnPrev':c.turn=Math.max((c.turn||0)-1,0);resetTimerFor(t,c);c.sw={run:false,start:0,el:0};break;
+    case 'regroup':c.groups=makeGroups(t);c.order=makeOrder();c.turn=0;c.draws=genDraws(t);c.privIdx=0;c.privShow=false;c.privShowing=null;c.values={};c.points={};break;
+    case 'redraw':{const priv=c.draws.priv;c.draws=genDraws(t);if(c.privIdx>0)c.draws.priv=priv;break}
+    case 'privShow':c.privShow=true;c.privShowing='سرّ خاص بـ '+pname(c.draws.priv[c.privIdx].to);break;
+    case 'privNext':c.privShow=false;c.privShowing=null;c.privIdx++;break;
+    case 'privAgain':c.privIdx=0;c.privShow=false;break;
+    case 'kidsTime':c.kidsTime=!c.kidsTime;resetTimerFor(t,c);break;
+    case 'tStart':if(c.timer.run){c.timer.remain=timerRemain();c.timer.run=false;if(c.sw.run){c.sw.el=Date.now()-c.sw.start;c.sw.run=false}}
+      else{if(c.timer.remain<=0){c.timer.remain=c.timer.dur;c.sw={run:false,start:0,el:0}}c.timer.end=Date.now()+c.timer.remain*1000;c.timer.run=true;c.sw.start=Date.now()-c.sw.el;c.sw.run=true}break;
+    case 'tReset':resetTimerFor(t,c);c.sw={run:false,start:0,el:0};break;
+    case 'tAdj':{const v=+b.dataset.v;const nb=Math.max(10,c.base+v);const dv=nb-c.base;c.base=nb;
+      if(c.timer.run){c.timer.end+=dv*1000;c.timer.dur=Math.max(10,c.timer.dur+dv)}
+      else if(c.timer.remain===c.timer.dur){resetTimerFor(t,c)}
+      else{c.timer.remain=Math.max(0,c.timer.remain+dv);c.timer.dur=Math.max(10,c.timer.dur+dv)}break}
+    case 'tSave':{const m=ls.get('tm_times',{});m[t.n]=c.base;ls.set('tm_times',m);toast('حُفظ '+fmt(c.base)+' وقتًا دائمًا لهذه المهمة');break}
+    case 'tDefault':{const m=ls.get('tm_times',{});delete m[t.n];ls.set('tm_times',m);c.base=t.time;resetTimerFor(t,c);break}
+    case 'swStart':if(c.sw.run){c.sw.el=Date.now()-c.sw.start;c.sw.run=false}else{c.sw.start=Date.now()-c.sw.el;c.sw.run=true}break;
+    case 'swReset':c.sw={run:false,start:0,el:0};break;
+    case 'swMark':{if(!c.sw.run&&!c.sw.el){toast('ابدأ ساعة الإيقاف أولًا');return}c.values[b.dataset.k]=+(swEl()/1000).toFixed(1);FX.tick();break}
+    case 'fx':fx(b.dataset.v);return;
+    case 'pt':if(c.applied)return;c.points[b.dataset.k]=+b.dataset.v;break;
+    case 'auto':if(c.applied)return;autoRank();break;
+    case 'apply':{const ents=entities();const missing=ents.filter(e=>c.points[e.key]==null);if(missing.length){toast('حدّد نقاط: '+missing.map(e=>e.name).join('، '));return}applyPoints();FX.bell();break}
+    case 'next':openTask(S.idx+1);break;
+    case 'swapCur':{swapPlan(S.idx);openTask(S.idx);break}
+    case 'finish':if(S.settings.secrets){S.phase='reveal';S.revIdx=0;S.revShow=false}else{S.phase='final';fx('win')}break;
+    case 'revShow':S.revShow=true;break;
+    case 'revNext':{const p=hostPlayers()[S.revIdx];p.delta=0;if(b.dataset.r==='1'){p.secretDone=true;p.score=(p.score||0)+secPts();fx('clap')}else p.secretDone=false;S.revIdx++;S.revShow=false;break}
+    case 'final':S.phase='final';fx('win');break;
+    case 'again':{const keep=S.players.map(p=>({id:p.id,name:p.name,kid:p.kid}));const st=S.settings;S=newState();S.players=keep;S.settings=st;buildPlan();S.phase='plan';break}
+    case 'home':{const keep=S.players.map(p=>({id:p.id,name:p.name,kid:p.kid}));const st=S.settings;S=newState();S.players=keep;S.settings=st;break}
+    case 'scores':modalScores();return;
+    case 'accuse':acc={step:0};modalAccuse();return;
+    case 'closeM':if(e.target===b||b.tagName==='BUTTON')closeM();return;
+    case 'adj':{const p=S.players.find(p=>p.id===b.dataset.id);p.score=(p.score||0)+(+b.dataset.v);save();emit();modalScores();return}
+    case 'showScoresNow':S.show='scores';closeM();if(S.phase!=='task'){}break;
+    case 'quit':closeM();S.phase=S.settings.secrets?'reveal':'final';S.revIdx=0;S.revShow=false;break;
+    case 'accA':acc.a=b.dataset.id;acc.step=1;modalAccuse();return;
+    case 'accB':acc.b=b.dataset.id;acc.step=2;modalAccuse();return;
+    case 'accRes':{if(b.dataset.v==='1'){const A=S.players.find(p=>p.id===acc.a),B=S.players.find(p=>p.id===acc.b);A.score=(A.score||0)+accPts();B.exposed=true;toast('اتهام صحيح: +'+accPts()+' لـ '+A.name);fx('drum')}else toast('اتهام خاطئ');closeM();break}
+    default:return;
+  }
+  H();
+}
+function hostInput(e){
+  const el=e.target;
+  if(el.dataset.name){const p=S.players.find(p=>p.id===el.dataset.name);if(p)p.name=el.value;save();return}
+  if(el.hasAttribute('data-phr')){S.settings.phrases=el.value;save();return}
+  if(el.dataset.val){S.cur.values[el.dataset.val]=el.value;save();return}
+  if(el.hasAttribute('data-tgt')){const v=parseFloat(el.value);S.cur.target=isNaN(v)?null:v;save();return}
+}
+function hostTick(){
+  if(!S||S.phase!=='task'||!S.cur)return;
+  const c=S.cur;
+  if(c.timer.run){const r=timerRemain();const el=$('#hostTimer');if(el){el.textContent=fmt(r);el.classList.toggle('low',r<=5)}
+    if(r<=0){c.timer.run=false;c.timer.remain=0;if(c.sw.run){c.sw.el=Date.now()-c.sw.start;c.sw.run=false}FX.end();try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}H()}}
+  if(c.sw.run){const el=$('#hostSw');if(el)el.textContent=fmtSw(swEl())}
+}
+function startHost(){
+  S=ls.get('tm_state',null);
+  if(!S||S.v!==1)S=newState();
+  if(S.cur&&S.cur.timer&&S.cur.timer.run&&S.cur.timer.end<Date.now()){S.cur.timer.run=false;S.cur.timer.remain=0}
+  document.body.onclick=hostClick;document.body.oninput=hostInput;
+  renderHost();
+  tickTimer=setInterval(hostTick,200);
+  emitTimer=setInterval(()=>emit(),3000);
+  wake();
+  initRoom(r=>{
+    if(!r){renderHost();return}
+    r.onPeers(ch=>{peersN=ch.peers.length;if(ch.joined.length)emit();renderHost()},()=>{roomOK=false;renderHost()});
+    emit();renderHost();
+  });
+}
+
+/* ================= DISPLAY ================= */
+let D={state:null,recv:0,soundOn:false,lastBeep:-1,ended:false};
+function startDisplay(){
+  document.body.onclick=e=>{const b=e.target.closest('[data-a]');if(b&&b.dataset.a==='sound'){ac();D.soundOn=true;FX.bell();renderDisplay()}if(b&&b.dataset.a==='fs'){try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}};
+  renderDisplay();wake();
+  initRoom(r=>{
+    if(!r){renderDisplay();return}
+    r.on('state',m=>{const prev=D.state;D.state=m.data;D.recv=Date.now();
+      if(!m.data)return;
+      if(prev&&m.data.view==='final'&&prev.view!=='final'){if(D.soundOn)FX.win();confetti()}
+      const k=stateKey(m.data);if(k===D.key)return;D.key=k;
+      renderDisplay(prev)});
+    r.on('fx',m=>{if(D.soundOn&&m.data&&FX[m.data.n])FX[m.data.n]()});
+    r.onPeers(ch=>{peersN=ch.peers.length;if(!D.state)renderDisplay()});
+    renderDisplay();
+  });
+  setInterval(dispTick,200);
+}
+function stateKey(s){try{const c=JSON.parse(JSON.stringify(s));if(c.timer){delete c.timer.remain}if(c.sw){delete c.sw.el}return JSON.stringify(c)}catch(e){return Math.random()+''}}
+function ringSVG(frac){const R=45,C=2*Math.PI*R;return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="ringArc" cx="50" cy="50" r="${R}" fill="none" stroke="var(--brass)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>`}
+function dRemain(){const s=D.state;if(!s||!s.timer)return 0;return s.timer.run?Math.max(0,s.timer.remain-(Date.now()-D.recv)/1000):s.timer.remain}
+function dSw(){const s=D.state;if(!s||!s.sw)return 0;return s.sw.run?s.sw.el+(Date.now()-D.recv):s.sw.el}
+function dispTick(){
+  const s=D.state;if(!s||s.view!=='task')return;
+  if(s.timer){const r=dRemain();const el=$('#tvTimer');if(el){el.textContent=fmt(r);el.classList.toggle('low',r<=5&&s.timer.run)}
+    const arc=$('#ringArc');if(arc){const C=2*Math.PI*45;arc.setAttribute('stroke-dashoffset',C*(1-(s.timer.dur?r/s.timer.dur:0)))}
+    if(s.timer.run&&D.soundOn){const sec=Math.ceil(r);if(sec<=5&&sec>0&&sec!==D.lastBeep){D.lastBeep=sec;FX.tick()}if(r<=0&&!D.ended){D.ended=true;FX.end()}}
+    if(r>0.5)D.ended=false;}
+  if(s.sw){const el=$('#tvSw');if(el)el.textContent=fmtSw(dSw())}
+}
+function renderDisplay(prev){
+  const s=D.state;const app=$('#app');
+  const brand=`<div class="tv-brand">تاسك <span>ماستر</span></div>`;
+  const ctrls=`<div class="row">${D.soundOn?'':'<button class="btn" data-a="sound">تفعيل الصوت</button>'}<button class="btn ghost" data-a="fs">ملء الشاشة</button></div>`;
+  let main='';let meta='';
+  if(!s){
+    main=`<div class="tv-center" style="flex:1"><div class="tv-big">تاسك <span style="color:var(--brass)">ماستر</span></div><div class="tv-mid muted">${room?'بانتظار جوال المقدّم… افتح الصفحة نفسها على الجوال واختر «المقدّم».':'تعذّر الاتصال. تأكد أن هذا الجهاز مسجّل الدخول بحسابك في Claude.'}</div></div>`;
+  }else if(s.view==='lobby'||s.view==='logo'){
+    main=`<div class="tv-center tv-anim" style="flex:1"><div class="tv-big">تاسك <span style="color:var(--brass)">ماستر</span></div><div class="tv-mid">${(s.players||[]).map(esc).join(' · ')}</div><div class="tv-mid muted">المقدّم يجهّز اللعبة</div></div>`;
+  }else if(s.view==='secrets'){
+    main=`<div class="tv-center tv-anim" style="flex:1"><div class="tv-big">المهام السرية</div><div class="tv-mid">${s.done<s.total?`دور <b style="color:var(--brass)">${esc(s.next)}</b> لاستلام مهمته. الباقون لا ينظرون!`:'وُزّعت كل المهام. احذروا بعضكم.'}</div><div class="tv-mid muted num">${Math.min(s.done,s.total)} / ${s.total}</div></div>`;
+  }else if(s.view==='task'){
+    meta=`المهمة ${s.no} من ${s.total} · ${esc(s.ty)} · ${esc(s.mode)}`;
+    const draws=(s.draws||[]).length?`<div class="tv-draws">${s.draws.map(d=>`<div><b>${esc(d[0])}:</b> ${esc(d[1])}</div>`).join('')}</div>`:'';
+    const card=`<div class="tv-card tv-anim"><div class="seal">${s.no}</div><h2>${esc(s.title)}</h2><div class="t">${esc(s.card)}</div>${draws}${s.kids?`<div class="k">الصغار: ${esc(s.kids)}</div>`:''}</div>`;
+    let side='';
+    if(s.priv)side+=`<div class="tv-mid" style="text-align:center;color:var(--brass)">${esc(s.priv)}<br><span class="muted">لا تنظروا لجوال المقدّم</span></div>`;
+    if(s.timer){const r=dRemain();side+=`<div class="tv-ring">${ringSVG(s.timer.dur?r/s.timer.dur:0)}<div class="center"><div class="tv-timer" id="tvTimer">${fmt(r)}</div></div></div>`}
+    else if(s.sw){side+=`<div class="tv-timer" id="tvSw">${fmtSw(dSw())}</div><div class="tv-mid muted">ثانية</div>`}
+    if(s.groups)side+=`<div class="tv-teams">${s.groups.map((g,i)=>`<div class="${s.turn===i?'now':''}"><h3>${i+1}. ${esc(g[0])}</h3><p>${esc(g[1])}</p></div>`).join('')}</div>`;
+    if(s.order)side+=`<div class="tv-order"><div class="h">ترتيب البدء</div><ol>${s.order.map((n,i)=>`<li class="${s.turn===i?'now':(s.turn>i?'done':'')}">${esc(n)}</li>`).join('')}</ol></div>`;
+    main=`<div class="tv-main ${side?'':'one'}">${card}${side?`<div class="tv-side">${side}</div>`:''}</div>`;
+  }else if(s.view==='scores'||s.view==='final'){
+    const r=s.rows||[];
+    const head=s.view==='final'?`<div class="tv-center"><div class="tv-mid muted">الفائز</div><div class="tv-big">${esc(r[0]?r[0][0]:'')}</div></div>`:`<div class="tv-center"><div class="tv-big" style="font-size:clamp(30px,4.5vw,90px)">${esc(s.title||'الترتيب')}</div></div>`;
+    main=`<div class="tv-anim" style="flex:1;display:flex;flex-direction:column;gap:3vh;justify-content:center;min-height:0">${head}<div class="tv-scores">${r.slice(0,10).map((x,i)=>`<div class="tv-score ${i===0?'first':''}"><span class="r">${i+1}</span><span class="n">${esc(x[0])}</span>${x[2]&&s.view!=='final'?`<span class="d">+${x[2]}</span>`:''}<span class="s">${x[1]}</span></div>`).join('')}</div></div>`;
+  }else if(s.view==='reveal'){
+    main=`<div class="tv-center tv-anim" style="flex:1"><div class="tv-mid muted">المهمة السرية لـ</div><div class="tv-big">${esc(s.name)}</div>${s.text?`<div class="tv-card" style="max-width:min(80vw,1200px)"><div class="t">${esc(s.text)}</div></div>${s.exposed?'<div class="tv-mid" style="color:var(--bad)">انكشف باتهام صحيح</div>':''}`:'<div class="tv-mid">ما الذي كان يحاول فعله؟</div>'}</div>`;
+  }
+  app.innerHTML=`<div class="tv"><div class="tv-top">${brand}<div class="tv-meta">${meta}</div>${ctrls}</div>${main}</div>`;
+}
+let confettiRun=false;
+function confetti(){
+  if(confettiRun||matchMedia('(prefers-reduced-motion: reduce)').matches)return;confettiRun=true;
+  const cv=$('#confetti');cv.hidden=false;const x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#E2B54A','#C4302B','#F6EFE2','#4CC38A','#8F7BE0'];
+  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,r:4+Math.random()*6,c:rnd(cols),vy:2+Math.random()*3,vx:-1+Math.random()*2,a:Math.random()*6}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});if(++f<360)requestAnimationFrame(loop);else{cv.hidden=true;confettiRun=false}})();
+}
+
+/* ================= COMMON ================= */
+async function wake(){try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+function landing(){
+  const saved=ls.get('tm_state',null);
+  $('#app').innerHTML=`<div class="landing"><div class="box"><div class="logo">تاسك <span>ماستر</span></div><p class="muted">مسابقة المهام العائلية. اختر دور هذا الجهاز.</p>
+  <button class="btn primary big" data-role="host">${saved&&saved.phase&&saved.phase!=='setup'?'المقدّم (متابعة اللعبة)':'المقدّم'}</button>
+  <button class="btn big" data-role="display">شاشة العرض (التلفاز)</button>
+  ${saved&&saved.phase&&saved.phase!=='setup'?'<button class="btn ghost small" data-role="fresh">بدء لعبة جديدة من الصفر</button>':''}
+  <p class="small muted">افتح الصفحة نفسها على جهازين: الجوال للمقدّم، وجهاز آخر متصل بالتلفاز للعرض. يجب أن يكون الجهازان مسجّلين بحسابك.</p></div></div>`;
+  document.body.onclick=e=>{const b=e.target.closest('[data-role]');if(!b)return;ac();const r=b.dataset.role;
+    if(r==='fresh'){const st=ls.get('tm_state',null);ls.del('tm_state');S=newState();if(st&&st.players)S.players=st.players.map(p=>({id:p.id,name:p.name,kid:p.kid}));save();startHost();return}
+    if(r==='display'){try{history.replaceState(null,'','#display')}catch(e){}startDisplay()}else startHost()};
+}
+if(location.hash==='#display')startDisplay();else landing();
+</script>
+
+</body></html>

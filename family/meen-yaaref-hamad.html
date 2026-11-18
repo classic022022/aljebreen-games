@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مين يعرف حمد؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d1f;--card:#1f1733;--card2:#2a2045;--gold:#e9c46a;--gold2:#f4a261;--txt:#f6f1ff;--mut:#b6a9d1;--ok:#2ec4b6;--bad:#e76f51;--line:#3a2f5a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Tajawal',system-ui,sans-serif;background:radial-gradient(circle at 50% -10%,#3b2667 0%,var(--bg) 60%);color:var(--txt);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:14px;font-weight:700;font-size:17px;padding:12px 18px;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.96)}
+input,textarea,select{font-family:inherit;font-size:17px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 120px}
+.hide{display:none!important}
+h1{font-size:clamp(34px,7vw,64px);font-weight:900;text-align:center;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 4px}
+.sub{text-align:center;color:var(--mut);margin-bottom:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.box h3{font-size:19px;margin-bottom:12px;color:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-gold{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#2b1a00}
+.btn-dark{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-ok{background:var(--ok);color:#06302c}
+.btn-bad{background:var(--bad);color:#fff}
+.big{font-size:22px;padding:16px 26px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:1px solid var(--line);padding:9px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:700}
+.chip .x{background:none;padding:0 4px;color:var(--bad);font-size:18px}
+.cat{background:var(--card2);border:2px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:14px;font-weight:700}
+.cat.on{border-color:var(--gold);background:#3a2c1a}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;background:none;color:var(--mut);padding:10px;min-width:110px}
+.seg button.on{background:var(--gold);color:#2b1a00}
+.note{color:var(--mut);font-size:14px;margin-top:8px;line-height:1.6}
+/* game */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.badge{background:var(--card2);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;color:var(--gold)}
+.qcard{background:linear-gradient(160deg,#2c2050,#1b1430);border:2px solid var(--gold);border-radius:28px;padding:30px 22px;text-align:center;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:16px;box-shadow:0 10px 40px #0008;position:relative;overflow:hidden}
+.qcard.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.85) rotate(-2deg);opacity:0}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.qicon{font-size:46px}
+.qtext{font-size:clamp(26px,5vw,48px);font-weight:900;line-height:1.45}
+.opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.opt{background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:14px 22px;font-size:clamp(20px,3.5vw,32px);font-weight:900;min-width:140px}
+.opt.a{border-color:#4cc9f0}.opt.b{border-color:#f72585}
+.vs{align-self:center;color:var(--gold);font-weight:900;font-size:22px}
+.target{font-size:clamp(20px,3.5vw,30px);font-weight:900;text-align:center;margin:14px 0 4px}
+.target span{color:var(--gold)}
+.spin{animation:flick .08s infinite}
+@keyframes flick{50%{opacity:.4}}
+.timer{height:14px;background:var(--card2);border-radius:999px;overflow:hidden;margin:14px 0}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width 1s linear}
+.timer.low i{background:var(--bad)}
+.tnum{text-align:center;font-size:30px;font-weight:900;margin-top:-6px}
+.reveal{background:#16302d;border:2px solid var(--ok);border-radius:20px;padding:18px;text-align:center;font-size:clamp(20px,3.5vw,32px);font-weight:900;margin-top:14px;animation:pop .45s}
+.mark{margin-top:14px}
+.mark .pl{background:var(--card2);border:2px solid var(--line);color:var(--txt);padding:12px 16px;border-radius:14px;font-size:18px}
+.mark .pl.on{background:var(--ok);color:#06302c;border-color:var(--ok)}
+.mark .pl.tg{box-shadow:0 0 0 3px var(--gold) inset}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.board{position:fixed;bottom:0;left:0;right:0;background:#0d0918ee;border-top:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px);z-index:5}
+.board .in{max-width:980px;margin:0 auto;display:flex;gap:8px;overflow-x:auto}
+.sc{background:var(--card2);border-radius:14px;padding:8px 14px;white-space:nowrap;font-weight:700;display:flex;gap:8px;align-items:center}
+.sc b{color:var(--gold);font-size:20px}
+.sc.lead{border:2px solid var(--gold)}
+.plus{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:60px;font-weight:900;color:var(--gold);pointer-events:none;animation:up 1s forwards;z-index:9;text-shadow:0 4px 20px #000}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+/* end */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:26px 0}
+.pod{text-align:center;width:30%;max-width:200px}
+.pod .bar{border-radius:16px 16px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:34px;font-weight:900}
+.pod .nm{font-weight:900;font-size:20px;margin-bottom:6px}
+.p1 .bar{height:190px;background:linear-gradient(var(--gold),#a77b19)}
+.p2 .bar{height:140px;background:linear-gradient(#cfd8dc,#78909c)}
+.p3 .bar{height:100px;background:linear-gradient(#e0a370,#8d5524)}
+.rank{display:flex;justify-content:space-between;padding:10px 6px;border-bottom:1px solid var(--line);font-size:19px}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{max-width:620px;width:100%;max-height:90vh;overflow:auto}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:560px){.actions{grid-template-columns:1fr}.qcard{padding:24px 14px;min-height:220px}}
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<section id="setup" class="wrap">
+  <h1 id="titleSetup">مين يعرف حمد؟</h1>
+  <p class="sub">مسابقة العريس 💍 — مين أكثر واحد فينا يعرف <span class="nmx">حمد</span>؟</p>
+
+  <div class="box">
+    <h3>👑 اسم العريس</h3>
+    <input id="groom" value="حمد" maxlength="20">
+  </div>
+
+  <div class="box">
+    <h3>👥 المتسابقين</h3>
+    <div class="row" style="flex-wrap:nowrap">
+      <input id="pname" placeholder="اكتب اسم المتسابق" maxlength="16">
+      <button class="btn-gold" id="addP" style="white-space:nowrap">إضافة</button>
+    </div>
+    <div class="chips" id="plist" style="margin-top:12px"></div>
+    <p class="note">ممكن تضيف أفراد أو فرق (مثلاً: فريق الإخوان، فريق العيال).<br>العريس هو الحكم: بعد كل سؤال يقول الجواب الصحيح، والمقدم يحدد مين جاوب صح.</p>
+  </div>
+
+  <div class="box">
+    <h3>📚 الأقسام</h3>
+    <div class="chips" id="cats"></div>
+    <p class="note" id="qcount"></p>
+  </div>
+
+  <div class="box">
+    <h3>🎯 طريقة الجواب</h3>
+    <div class="seg" id="modeSeg">
+      <button data-v="all" class="on">الكل يجاوب</button>
+      <button data-v="turn">سؤال لشخص عشوائي</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+    <h3 style="margin-top:16px">⏱️ الوقت لكل سؤال</h3>
+    <div class="seg" id="timeSeg">
+      <button data-v="0">بدون</button>
+      <button data-v="20">٢٠ ث</button>
+      <button data-v="30" class="on">٣٠ ث</button>
+      <button data-v="45">٤٥ ث</button>
+    </div>
+    <h3 style="margin-top:16px">🔢 عدد الأسئلة</h3>
+    <div class="seg" id="lenSeg">
+      <button data-v="10">١٠</button>
+      <button data-v="20" class="on">٢٠</button>
+      <button data-v="30">٣٠</button>
+      <button data-v="999">مفتوح</button>
+    </div>
+  </div>
+
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn-dark" id="openEdit" style="flex:1">✍️ أضف أسئلتك الخاصة</button>
+    <button class="btn-dark" id="resetUsed" style="flex:1">♻️ تصفير الأسئلة المستخدمة</button>
+  </div>
+  <button class="btn-gold big" id="start">ابدأ المسابقة 🎉</button>
+</section>
+
+<!-- GAME -->
+<section id="game" class="wrap hide">
+  <div class="top">
+    <span class="badge" id="qnum"></span>
+    <span class="badge" id="qcat"></span>
+    <div class="row">
+      <button class="btn-dark" id="undo" style="padding:8px 12px">↩️ تراجع</button>
+      <button class="btn-dark" id="snd" style="padding:8px 12px">🔊</button>
+      <button class="btn-bad" id="endBtn" style="padding:8px 12px">إنهاء</button>
+    </div>
+  </div>
+
+  <div class="qcard" id="qcard">
+    <div class="qicon" id="qicon"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="opts hide" id="opts"></div>
+  </div>
+
+  <div class="target hide" id="target"></div>
+
+  <div id="timerWrap" class="hide">
+    <div class="timer" id="timer"><i id="tbar"></i></div>
+    <div class="tnum" id="tnum"></div>
+  </div>
+
+  <div class="actions" id="act1">
+    <button class="btn-dark big" id="timeBtn">▶️ ابدأ الوقت</button>
+    <button class="btn-gold big" id="revealBtn">🎤 يا حمد، وش الجواب؟</button>
+  </div>
+
+  <div id="after" class="hide">
+    <div class="reveal" id="reveal"></div>
+    <div class="box mark">
+      <h3>✅ مين جاوب صح؟ (اضغط على الأسماء)</h3>
+      <div class="chips" id="markList"></div>
+      <p class="note" id="markNote"></p>
+    </div>
+    <div class="actions">
+      <button class="btn-ok big" id="nextBtn">اعتمد والسؤال اللي بعده ⬅️</button>
+      <button class="btn-dark big" id="noneBtn">ولا أحد جابها 😅</button>
+    </div>
+  </div>
+  <div class="row" style="margin-top:10px;justify-content:center">
+    <button class="btn-dark" id="skipBtn">⏭️ تخطي السؤال</button>
+  </div>
+</section>
+
+<!-- END -->
+<section id="end" class="wrap hide">
+  <h1>🏆 النتيجة</h1>
+  <p class="sub" id="endSub"></p>
+  <div class="podium" id="podium"></div>
+  <div class="box" id="ranks"></div>
+  <div class="actions">
+    <button class="btn-gold big" id="again">جولة ثانية بنفس المتسابقين</button>
+    <button class="btn-dark big" id="home">الصفحة الرئيسية</button>
+  </div>
+</section>
+
+<div class="board hide" id="board"><div class="in" id="boardIn"></div></div>
+
+<!-- EDIT MODAL -->
+<div class="modal hide" id="editModal">
+  <div class="box">
+    <h3>✍️ أسئلتكم الخاصة</h3>
+    <p class="note" style="margin-bottom:10px">اكتب كل سؤال في سطر. ولو تبي تحط الجواب الصحيح، اكتبه بعد علامة = <br>مثال:<br>وش اسم أول سيارة اشتراها حمد؟ = كامري ٢٠١٥<br>وين راح حمد أول سفرة له؟</p>
+    <textarea id="customTxt" rows="10" placeholder="سؤال في كل سطر..."></textarea>
+    <p class="note">هذي الأسئلة تظهر في قسم «أسئلتكم» وتنحفظ على هذا الجهاز.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-gold" id="saveEdit" style="flex:1">حفظ</button>
+      <button class="btn-dark" id="closeEdit" style="flex:1">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal hide" id="confirmModal">
+  <div class="box" style="text-align:center">
+    <h3 id="confirmTxt"></h3>
+    <div class="row" style="margin-top:12px">
+      <button class="btn-bad" id="confirmYes" style="flex:1">نعم</button>
+      <button class="btn-dark" id="confirmNo" style="flex:1">لا</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== بنك الأسئلة ({n} = اسم العريس) =====
+const BANK = {
+  child:{name:"الطفولة والمدرسة",icon:"🧒",q:[
+    "وش كان لقب {n} وهو صغير؟",
+    "وش كانت أول مدرسة درس فيها {n}؟",
+    "وش كانت مادة {n} المفضلة في المدرسة؟",
+    "وش المادة اللي كان {n} ما يطيقها؟",
+    "مين كان أعز صديق لـ{n} أيام الطفولة؟",
+    "{n} وهو صغير، وش كان يبي يصير لما يكبر؟",
+    "وش أكثر شي كان {n} يتهاوش عليه مع إخوانه وهو صغير؟",
+    "وش كانت لعبة {n} المفضلة وهو صغير؟",
+    "وش أول جوال امتلكه {n}؟",
+    "كم كان عمر {n} لما ساق السيارة أول مرة؟",
+    "وش كانت أول سيارة لـ{n}؟",
+    "وش الكرتون اللي كان {n} ما يفوّته؟",
+    "مين أكثر واحد في العايلة يشبه {n}؟",
+    "وش أطرف موقف صار لـ{n} في المدرسة؟",
+    "{n} كان شاطر بالمدرسة ولا كان يحوس؟",
+    "وش التخصص اللي درسه {n}؟"
+  ]},
+  food:{name:"الأكل والمشروبات",icon:"🍽️",q:[
+    "وش أكلة {n} المفضلة؟",
+    "وش الأكلة اللي {n} ما يطيقها أبد؟",
+    "وش مطعم {n} المفضل؟",
+    "وش طلب {n} الثابت إذا طلب وجبة سريعة؟",
+    "وش حلا {n} المفضل؟",
+    "كم ملعقة سكر يحط {n} في الشاي؟",
+    "{n} يحب الأكل الحار ولا لا؟",
+    "لو انطلب من {n} يطبخ، وش بيطبخ؟",
+    "وش مشروب {n} المفضل من الكوفي؟",
+    "{n} يفطر الصبح ولا يطوّف الفطور؟",
+    "وش أكثر شي يطلبه {n} من البقالة؟",
+    "كم فنجال قهوة يشرب {n} في اليوم؟",
+    "وش الفاكهة اللي يحبها {n}؟"
+  ]},
+  habits:{name:"الطباع والعادات",icon:"😎",q:[
+    "كم ساعة ينام {n} عادة؟",
+    "متى ينام {n} في الإجازة؟",
+    "وش أكثر كلمة يرددها {n}؟",
+    "إذا عصب {n}، وش يسوي؟",
+    "وش أكثر شي يزعّل {n}؟",
+    "وش أول شي يسويه {n} أول ما يصحى؟",
+    "{n} مرتب ولا فوضوي؟",
+    "{n} يجي على الموعد ولا يتأخر؟ وكم يتأخر؟",
+    "وش أكثر تطبيق يستخدمه {n} في جواله؟",
+    "وش لون {n} المفضل؟",
+    "كم دقيقة ياخذ {n} عشان يتجهز للطلعة؟",
+    "وش العطر اللي يستخدمه {n}؟",
+    "{n} اجتماعي ولا يحب الهدوء؟",
+    "وش خلفية جوال {n}؟",
+    "وش أكثر شي يخاف منه {n}؟",
+    "{n} يرد على الجوال بسرعة ولا يطنّش؟",
+    "وش الشي اللي {n} ما يطلع من البيت بدونه؟",
+    "{n} يحب يمدح نفسه في وش؟"
+  ]},
+  hobby:{name:"الهوايات والاهتمامات",icon:"⚽",q:[
+    "وش نادي {n} المفضل؟",
+    "مين لاعب {n} المفضل؟",
+    "وش رياضة {n} المفضلة؟",
+    "{n} يحب البر ولا البحر؟",
+    "وش أكثر دولة سافر لها {n}؟",
+    "وين الدولة اللي يحلم {n} يسافر لها؟",
+    "وش آخر مسلسل تابعه {n}؟",
+    "{n} يلعب بلايستيشن؟ وش لعبته؟",
+    "وش هواية {n} اللي ما يعرفها أحد؟",
+    "وش الشيلة أو القصيدة اللي يرددها {n}؟",
+    "وش أهم شي ياخذه {n} معه للكشتة؟",
+    "وش السيارة اللي يحلم فيها {n}؟",
+    "وش القناة أو الحساب اللي يتابعه {n} دايم؟",
+    "لو عند {n} يوم فاضي كامل، وش بيسوي فيه؟"
+  ]},
+  memory:{name:"مواقف وذكريات",icon:"📸",q:[
+    "وش أطرف موقف صار لـ{n} مع أحد من الموجودين؟",
+    "وش أكبر مقلب انسوى في {n}؟",
+    "وش أكبر مقلب سواه {n} بأحد؟",
+    "وش أجمل سفرة سافرها {n} مع العايلة؟",
+    "وش سوّى {n} بأول راتب استلمه؟",
+    "وش أحرج موقف صار لـ{n}؟",
+    "مين أكثر واحد يتصل عليه {n}؟",
+    "وش أكثر شي يفتخر فيه {n}؟",
+    "وين أول وظيفة اشتغل فيها {n}؟",
+    "وش أغرب هدية جت {n}؟",
+    "متى آخر مرة شفنا {n} يضحك من قلب؟ وليش؟",
+    "وش أكثر سالفة يعيدها {n} في الجلسات؟",
+    "مين أكثر واحد يطقطق عليه {n}؟",
+    "وش أكثر موقف {n} تعب فيه وطلع منه بطل؟"
+  ]},
+  wedding:{name:"العرس والعروس",icon:"💍",q:[
+    "مين أول واحد عرف إن {n} بيخطب؟",
+    "وين بيروح {n} شهر العسل؟",
+    "وش أكثر شي متوتر منه {n} في العرس؟",
+    "مين بيكون أكثر واحد يعرض في عرس {n}؟",
+    "وش الشيلة اللي يبيها {n} في الزفة؟",
+    "وش لون البشت اللي بيلبسه {n}؟",
+    "وين بيسكن {n} بعد الزواج؟",
+    "كم ولد يبي {n}؟",
+    "وش بيسمي {n} أول ولد له؟",
+    "وش بيسمي {n} أول بنت له؟",
+    "كم مرة بيزورنا {n} بالأسبوع بعد الزواج؟",
+    "متى كانت ملكة {n}؟",
+    "مين ساعد {n} أكثر شي في تجهيزات العرس؟",
+    "وش أول شي اشتراه {n} للبيت الجديد؟",
+    "وش النصيحة اللي يحتاجها {n} قبل الزواج؟ (كل واحد يقول نصيحته)"
+  ]},
+  future:{name:"توقعات",icon:"🔮",q:[
+    "بعد ٥ سنين، وين بيكون {n}؟",
+    "وش أول شي بيتغير في {n} بعد الزواج؟",
+    "{n} بيصير أب حازم ولا حنون؟",
+    "كم شهر بيصبر {n} قبل ما يرجع للاستراحة والشلة؟",
+    "مين بيتصل على {n} أكثر بعد العرس؟",
+    "{n} بيتعلم الطبخ ولا بيعتمد على المطاعم؟",
+    "وش أول سفرة بيسافرها {n} بعد شهر العسل؟",
+    "مين بيمسك ريموت التلفزيون في بيت {n}؟",
+    "مين بيصحى الأول في بيت {n}؟",
+    "{n} بيصير يرد على الجوال أسرع ولا أبطأ بعد الزواج؟"
+  ]},
+  choice:{name:"{n} ولا…؟",icon:"⚖️",q:[
+    "كبسة|برقر","البر|السفر","الصيف|الشتاء","قهوة سعودية|قهوة مختصة","السهر|النوم بدري",
+    "آيفون|أندرويد","سيارة عائلية|سيارة رياضية","يرسل فويس|يكتب رسالة","يتمشى للبقالة|يروح بالسيارة",
+    "يطلب من التطبيق|يروح بنفسه","رز|خبز","عصير|مشروب غازي","ثوب وشماغ|لبس كاجوال",
+    "يصوّر|يتصوّر","يرد على الرسائل فوراً|يطنّش","مباراة في الملعب|مباراة في البيت",
+    "شاي أحمر|شاي حليب","فيلم أكشن|فيلم كوميدي","جلسة استراحة|جلسة كوفي","يسافر بالطيارة|يسافر بالسيارة"
+  ]},
+  kids:{name:"للصغار",icon:"🧸",q:[
+    "وش لون سيارة {n}؟",
+    "مين أطول: {n} ولا أبوك؟",
+    "وش الحلاوة اللي يحبها {n}؟",
+    "{n} يحب القطاوة ولا يخاف منها؟",
+    "مين أكثر واحد يلعب معه {n} من الصغار؟",
+    "وش الأكلة اللي يطلبها {n} دايم؟",
+    "{n} يعرف يسبح؟",
+    "وش أكثر كلمة يقولها {n} للصغار؟",
+    "وين أكثر مكان يحب {n} يروح له؟",
+    "{n} يعطي عيدية كثيرة ولا شوي؟",
+    "وش الشي اللي يضحّك {n}؟",
+    "{n} يحب الآيس كريم بأي نكهة؟"
+  ]}
+};
+const CUSTOM_KEY="hamadQuiz.custom", USED_KEY="hamadQuiz.used";
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+const S={name:"حمد",players:[],cats:new Set(["child","food","habits","hobby","memory","wedding","future","choice"]),
+  mode:"all",time:30,len:20,sound:true,custom:lsGet(CUSTOM_KEY,""),used:new Set(lsGet(USED_KEY,[])),
+  queue:[],idx:0,asked:0,cur:null,target:null,marked:new Set(),scores:{},history:[],timer:null,left:0};
+
+const $=id=>document.getElementById(id);
+const fill=t=>t.replace(/\{n\}/g,S.name);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+
+function customList(){
+  return S.custom.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const i=l.indexOf("=");return i>0?{t:l.slice(0,i).trim(),a:l.slice(i+1).trim()}:{t:l,a:""};
+  });
+}
+function allCats(){
+  const c=Object.assign({},BANK);
+  const cl=customList();
+  if(cl.length) c.custom={name:"أسئلتكم",icon:"⭐",q:cl};
+  return c;
+}
+
+// ===== Setup UI =====
+function renderPlayers(){
+  $("plist").innerHTML=S.players.length?S.players.map((p,i)=>`<span class="chip">${esc(p)}<button class="x" data-i="${i}">✕</button></span>`).join(""):'<span class="note">ما فيه متسابقين للحين</span>';
+  $("plist").querySelectorAll(".x").forEach(b=>b.onclick=()=>{S.players.splice(+b.dataset.i,1);renderPlayers()});
+}
+function addPlayer(){
+  const v=$("pname").value.trim();
+  if(!v)return;
+  if(S.players.includes(v)){$("pname").value="";return}
+  if(S.players.length>=15)return;
+  S.players.push(v);$("pname").value="";renderPlayers();$("pname").focus();
+}
+function renderCats(){
+  const c=allCats();
+  if(c.custom && !S._customAdded){S.cats.add("custom");S._customAdded=true}
+  $("cats").innerHTML=Object.entries(c).map(([k,v])=>`<button class="cat ${S.cats.has(k)?'on':''}" data-k="${k}">${v.icon} ${esc(fill(v.name))} <small style="color:var(--mut)">(${ar(v.q.length)})</small></button>`).join("");
+  $("cats").querySelectorAll(".cat").forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.cats.has(k)?S.cats.delete(k):S.cats.add(k);renderCats()});
+  let total=0,fresh=0;
+  Object.entries(c).forEach(([k,v])=>{if(!S.cats.has(k))return;v.q.forEach((q,i)=>{total++;if(!S.used.has(qid(k,q,i)))fresh++})});
+  $("qcount").textContent=`المختار: ${ar(total)} سؤال — منها ${ar(fresh)} ما انسألت قبل.`;
+}
+function qid(k,q,i){return k+":"+(typeof q==="string"?q:q.t)}
+function seg(id,key,num){
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    S[key]=num?+b.dataset.v:b.dataset.v;if(key==="mode")modeNote();
+  });
+}
+function modeNote(){
+  $("modeNote").textContent=S.mode==="all"
+    ?"الكل يجاوب بصوت عالي أو يكتب جوابه بجواله، وكل واحد جابها صح ياخذ نقطة."
+    :"كل سؤال يطلع لشخص عشوائي: لو جابها صح ياخذ نقطتين، ولو غلط يفتح السؤال للباقين بنقطة.";
+}
+function updName(){
+  S.name=$("groom").value.trim()||"حمد";
+  document.title="مين يعرف "+S.name+"؟";
+  $("titleSetup").textContent="مين يعرف "+S.name+"؟";
+  document.querySelectorAll(".nmx").forEach(e=>e.textContent=S.name);
+  $("revealBtn").textContent="🎤 يا "+S.name+"، وش الجواب؟";
+  renderCats();
+}
+
+// ===== Sound =====
+let AC=null;
+function beep(f=880,d=.12,type="sine",v=.15){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;
+    o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02);
+  }catch(e){}
+}
+const tada=()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.18),i*110))};
+
+// ===== Game =====
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildQueue(){
+  const c=allCats();let fresh=[],old=[];
+  Object.entries(c).forEach(([k,v])=>{if(!S.cats.has(k))return;
+    v.q.forEach((q,i)=>{const it={k,cat:v,raw:q,id:qid(k,q,i)};(S.used.has(it.id)?old:fresh).push(it)})});
+  // نوزع الأقسام: نخلط ثم نمنع تكرار نفس القسم ورا بعض قدر الإمكان
+  fresh=spread(shuffle(fresh));old=spread(shuffle(old));
+  S.queue=fresh.concat(old);
+}
+function spread(a){
+  const out=[];const pool=a.slice();
+  while(pool.length){
+    const last=out.length?out[out.length-1].k:null;
+    let i=pool.findIndex(x=>x.k!==last);if(i<0)i=0;out.push(pool.splice(i,1)[0]);
+  }return out;
+}
+function startGame(keepScores){
+  if(S.players.length<1){showConfirm("أضف متسابق واحد على الأقل 🙂",null,true);return}
+  if(!S.cats.size){showConfirm("اختر قسم واحد على الأقل",null,true);return}
+  buildQueue();
+  if(!S.queue.length){showConfirm("ما فيه أسئلة في الأقسام المختارة",null,true);return}
+  S.idx=0;S.asked=0;S.history=[];
+  if(!keepScores){S.scores={};}
+  S.players.forEach(p=>{S.scores[p]=0});
+  show("game");$("board").classList.remove("hide");renderBoard();nextQ();
+}
+function show(id){["setup","game","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+function nextQ(){
+  stopTimer();
+  if(S.asked>=S.len||S.idx>=S.queue.length){endGame();return}
+  S.cur=S.queue[S.idx++];S.asked++;
+  S.used.add(S.cur.id);lsSet(USED_KEY,[...S.used]);
+  S.marked=new Set();S.target=null;
+  const c=S.cur;
+  $("qnum").textContent="سؤال "+ar(S.asked)+(S.len<999?" / "+ar(Math.min(S.len,S.queue.length)):"");
+  $("qcat").textContent=c.cat.icon+" "+fill(c.cat.name);
+  $("qicon").textContent=c.cat.icon;
+  if(c.k==="choice"){
+    const [a,b]=c.raw.split("|");
+    $("qtext").textContent=S.name+" يفضّل وش؟";
+    $("opts").innerHTML=`<div class="opt a">${esc(a)}</div><div class="vs">ولا</div><div class="opt b">${esc(b)}</div>`;
+    $("opts").classList.remove("hide");
+  }else{
+    $("qtext").textContent=fill(typeof c.raw==="string"?c.raw:c.raw.t);
+    $("opts").classList.add("hide");
+  }
+  const qc=$("qcard");qc.classList.remove("pop");void qc.offsetWidth;qc.classList.add("pop");
+  $("after").classList.add("hide");$("act1").classList.remove("hide");$("skipBtn").parentNode.classList.remove("hide");
+  $("timerWrap").classList.toggle("hide",!S.time);$("timeBtn").classList.toggle("hide",!S.time);
+  $("act1").style.gridTemplateColumns=S.time?"":"1fr";
+  if(S.time){$("tbar").style.width="100%";$("timer").classList.remove("low");$("tnum").textContent=ar(S.time);$("timeBtn").textContent="▶️ ابدأ الوقت"}
+  beep(660,.1);
+  if(S.mode==="turn") pickTarget(); else $("target").classList.add("hide");
+}
+function pickTarget(){
+  const t=$("target");t.classList.remove("hide");
+  const ps=S.players;let n=0;const final=ps[Math.floor(Math.random()*ps.length)];
+  t.classList.add("spin");
+  const iv=setInterval(()=>{t.innerHTML="السؤال لـ: <span>"+esc(ps[n++%ps.length])+"</span>";beep(400+n*20,.04,"square",.05);
+    if(n>12){clearInterval(iv);t.classList.remove("spin");S.target=final;t.innerHTML="السؤال لـ: <span>"+esc(final)+"</span> 🎯";beep(990,.2,"triangle")}},90);
+}
+function startTimer(){
+  if(S.timer){stopTimer();$("timeBtn").textContent="▶️ كمّل الوقت";return}
+  if(S.left<=0||S.left>S.time)S.left=S.time;
+  $("timeBtn").textContent="⏸️ وقّف";
+  tick();S.timer=setInterval(()=>{S.left--;tick();if(S.left<=0){stopTimer();beep(220,.6,"sawtooth",.2);$("timeBtn").textContent="⌛ خلص الوقت";S.left=0}},1000);
+}
+function tick(){
+  $("tnum").textContent=ar(Math.max(0,S.left));
+  $("tbar").style.width=(Math.max(0,S.left)/S.time*100)+"%";
+  $("timer").classList.toggle("low",S.left<=5);
+  if(S.left<=5&&S.left>0)beep(880,.08);
+}
+function stopTimer(){clearInterval(S.timer);S.timer=null}
+function reveal(){
+  stopTimer();S.left=0;
+  const a=S.cur.raw&&S.cur.raw.a;
+  $("reveal").innerHTML=a?("✅ الجواب: "+esc(a)):("🎤 الكلمة الحين لـ"+esc(S.name)+": وش الجواب الصحيح؟");
+  $("act1").classList.add("hide");$("after").classList.remove("hide");
+  renderMark();beep(520,.15,"triangle");
+  setTimeout(()=>$("after").scrollIntoView({behavior:"smooth",block:"start"}),50);
+}
+function renderMark(){
+  $("markList").innerHTML=S.players.map(p=>`<button class="pl ${S.marked.has(p)?'on':''} ${S.target===p?'tg':''}" data-p="${esc(p)}">${S.target===p?'🎯 ':''}${esc(p)}</button>`).join("");
+  $("markList").querySelectorAll(".pl").forEach(b=>b.onclick=()=>{const p=b.dataset.p;S.marked.has(p)?S.marked.delete(p):S.marked.add(p);beep(S.marked.has(p)?760:300,.07);renderMark()});
+  $("markNote").textContent=S.mode==="turn"&&S.target?("لو "+S.target+" جابها صح ياخذ نقطتين 🎯 — والباقين نقطة."):"كل واحد جابها صح ياخذ نقطة.";
+}
+function commit(none){
+  const gains={};
+  if(!none)S.marked.forEach(p=>{gains[p]=(S.mode==="turn"&&p===S.target)?2:1});
+  Object.entries(gains).forEach(([p,g])=>S.scores[p]+=g);
+  S.history.push({gains,idx:S.idx,asked:S.asked,cur:S.cur});
+  const tot=Object.values(gains).reduce((a,b)=>a+b,0);
+  if(tot){floatPlus("+"+ar(tot));tada()}else beep(200,.3,"sawtooth",.12);
+  renderBoard();nextQ();
+}
+function undo(){
+  const h=S.history.pop();if(!h){return}
+  Object.entries(h.gains).forEach(([p,g])=>S.scores[p]-=g);
+  // نرجع للسؤال السابق
+  stopTimer();S.idx=h.idx-1;S.asked=h.asked-1;renderBoard();nextQ();
+}
+function skip(){
+  // نرجع السؤال لآخر القائمة ونعتبره غير محسوب
+  S.asked--;nextQ();
+}
+function renderBoard(){
+  const max=Math.max(0,...Object.values(S.scores));
+  $("boardIn").innerHTML=S.players.slice().sort((a,b)=>S.scores[b]-S.scores[a]).map(p=>`<div class="sc ${max>0&&S.scores[p]===max?'lead':''}">${max>0&&S.scores[p]===max?'👑 ':''}${esc(p)} <b>${ar(S.scores[p])}</b></div>`).join("");
+}
+function floatPlus(t){const d=document.createElement("div");d.className="plus";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function confetti(){
+  const cols=["#e9c46a","#f4a261","#2ec4b6","#f72585","#4cc9f0","#fff"];
+  for(let i=0;i<120;i++){const c=document.createElement("div");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];c.style.animationDuration=(2+Math.random()*2.5)+"s";c.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}
+}
+function endGame(){
+  stopTimer();$("board").classList.add("hide");show("end");
+  const r=S.players.slice().sort((a,b)=>S.scores[b]-S.scores[a]);
+  const top=S.scores[r[0]];const winners=r.filter(p=>S.scores[p]===top);
+  $("endSub").innerHTML=top>0?(winners.length>1?"تعادل! 🤝 "+winners.map(esc).join(" و ")+" يعرفون "+esc(S.name)+" بنفس الدرجة":"أكثر واحد يعرف "+esc(S.name)+" هو <b style='color:var(--gold)'>"+esc(winners[0])+"</b> 🏆"):"ما أحد جاب ولا نقطة… "+esc(S.name)+" لغز! 😂";
+  const order=[r[1],r[0],r[2]],cls=["p2","p1","p3"],med=["🥈","🥇","🥉"];
+  $("podium").innerHTML=order.map((p,i)=>p===undefined?"":`<div class="pod ${cls[i]}"><div class="nm">${esc(p)}</div><div class="bar">${med[i]}<br>${ar(S.scores[p])}</div></div>`).join("");
+  $("ranks").innerHTML=r.map((p,i)=>`<div class="rank"><span>${ar(i+1)}. ${esc(p)}</span><b style="color:var(--gold)">${ar(S.scores[p])} نقطة</b></div>`).join("");
+  if(top>0){confetti();tada()}
+}
+
+// ===== Modals =====
+let confirmCb=null;
+function showConfirm(txt,cb,info){
+  $("confirmTxt").textContent=txt;confirmCb=cb;
+  $("confirmYes").textContent=info?"تمام":"نعم";$("confirmNo").classList.toggle("hide",!!info);
+  $("confirmModal").classList.remove("hide");
+}
+$("confirmYes").onclick=()=>{$("confirmModal").classList.add("hide");if(confirmCb)confirmCb()};
+$("confirmNo").onclick=()=>$("confirmModal").classList.add("hide");
+
+// ===== Wire =====
+$("addP").onclick=addPlayer;
+$("pname").addEventListener("keydown",e=>{if(e.key==="Enter")addPlayer()});
+$("groom").addEventListener("input",updName);
+seg("modeSeg","mode");seg("timeSeg","time",true);seg("lenSeg","len",true);
+$("openEdit").onclick=()=>{$("customTxt").value=S.custom;$("editModal").classList.remove("hide")};
+$("closeEdit").onclick=()=>$("editModal").classList.add("hide");
+$("saveEdit").onclick=()=>{S.custom=$("customTxt").value;lsSet(CUSTOM_KEY,S.custom);S._customAdded=false;$("editModal").classList.add("hide");renderCats()};
+$("resetUsed").onclick=()=>showConfirm("تبي ترجع كل الأسئلة كأنها جديدة؟",()=>{S.used=new Set();lsSet(USED_KEY,[]);renderCats()});
+$("start").onclick=()=>{beep(1,.01);startGame(false)};
+$("timeBtn").onclick=startTimer;
+$("revealBtn").onclick=reveal;
+$("nextBtn").onclick=()=>commit(false);
+$("noneBtn").onclick=()=>commit(true);
+$("skipBtn").onclick=skip;
+$("undo").onclick=undo;
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"🔊":"🔇"};
+$("endBtn").onclick=()=>showConfirm("تبي تنهي المسابقة وتشوف النتيجة؟",endGame);
+$("again").onclick=()=>startGame(false);
+$("home").onclick=()=>show("setup");
+
+renderPlayers();modeNote();updName();
+</script>
+</body>
+</html>
