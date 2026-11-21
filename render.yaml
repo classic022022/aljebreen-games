@@ -1,0 +1,11 @@
+# نشر «وش قالوا؟» على Render (خدمة ويب مجانية). البوابة نفسها تبقى على GitHub Pages.
+services:
+  - type: web
+    name: wesh-galo
+    runtime: node
+    plan: free
+    rootDir: wesh-galo
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /health
+    autoDeploy: true
