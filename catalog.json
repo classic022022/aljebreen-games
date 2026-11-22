@@ -36,11 +36,11 @@
   "id": "F04",
   "title": "وش قالوا؟",
   "cat": "family",
-  "file": "family/wesh-galo.html",
+  "file": "https://wesh-galo.onrender.com/",
   "kind": "لعبة",
   "subject": "فريقين",
-  "mode": "مضيف + تلفزيون",
-  "note": "",
+  "mode": "تلفزيون + جوالات",
+  "note": "النسخة الأونلاين على Render (نسخة احتياطية بدون إنترنت: family/wesh-galo.html)",
   "source": "https://claude.ai/artifact/UaR9tuQ76cBqEpBEyfwsj6"
  },
  {
