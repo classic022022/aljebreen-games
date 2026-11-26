@@ -1,0 +1,31 @@
+// يجلب صورة رئيسية لكل مقالة ويكيبيديا من ويكيميديا كومنز مع بيانات الرخصة
+// يعمل داخل GitHub Actions. التشغيل: node the-floor/tools/fetch-photos.mjs
+import fs from 'node:fs'; import path from 'node:path';
+const ROOT=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
+const list=JSON.parse(fs.readFileSync(path.join(ROOT,'tools/photos-list.json'),'utf8'));
+const UA='AljebreenGames/1.0 (family quiz game; https://github.com/classic022022/aljebreen-games)';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const get=async u=>{ for(let i=0;i<3;i++){ const r=await fetch(u,{headers:{'User-Agent':UA}}); if(r.ok) return r; await sleep(1500*(i+1)); } throw new Error('HTTP fail '+u); };
+const strip=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+fs.mkdirSync(path.join(ROOT,'img'),{recursive:true}); fs.mkdirSync(path.join(ROOT,'data'),{recursive:true});
+const credits={}, fails=[];
+for(const [id,title,fileOverride] of list){
+  try{
+    let file=fileOverride;
+    if(!file){ const j=await (await get('https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages&piprop=name&titles='+encodeURIComponent(title))).json();
+      const pg=Object.values(j.query.pages)[0]; file=pg.pageimage; if(!file) throw new Error('no page image'); }
+    const k=await (await get('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=800&titles='+encodeURIComponent('File:'+file))).json();
+    const p=Object.values(k.query.pages)[0]; if(!p.imageinfo) throw new Error('not on Commons (maybe non-free): '+file);
+    const ii=p.imageinfo[0], md=ii.extmetadata||{};
+    const url=ii.thumburl||ii.url; const r=await get(url); const ct=r.headers.get('content-type')||'';
+    const ext=ct.includes('png')?'png':ct.includes('svg')?'svg':ct.includes('webp')?'webp':'jpg';
+    const buf=Buffer.from(await r.arrayBuffer()); for(const e of ['jpg','png','svg','webp']){ const f=path.join(ROOT,'img',id+'.'+e); if(fs.existsSync(f)) fs.unlinkSync(f); }
+    fs.writeFileSync(path.join(ROOT,'img',id+'.'+ext),buf);
+    credits[id]={title,file,img:'img/'+id+'.'+ext,w:ii.thumbwidth||ii.width,h:ii.thumbheight||ii.height,bytes:buf.length,
+      license:strip(md.LicenseShortName&&md.LicenseShortName.value),artist:strip(md.Artist&&md.Artist.value).slice(0,120),page:ii.descriptionurl};
+    console.log('OK',id,title,'→',file,credits[id].license,buf.length);
+  }catch(e){ fails.push([id,title,String(e.message||e)]); console.log('FAIL',id,title,e.message); }
+  await sleep(300);
+}
+fs.writeFileSync(path.join(ROOT,'data/photo-credits.json'),JSON.stringify({generated:new Date().toISOString(),credits,fails},null,1));
+console.log('done',Object.keys(credits).length,'ok,',fails.length,'failed');

@@ -1,0 +1,24 @@
+# يجلب صور «الأرض لك» من ويكيميديا كومنز عند تعديل قائمة الصور
+name: floor-photos
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['the-floor/tools/photos-list.json','the-floor/tools/fetch-photos.mjs']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node the-floor/tools/fetch-photos.mjs
+      - name: commit
+        run: |
+          git config user.name "floor-photos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add the-floor/img the-floor/data
+          git diff --cached --quiet || git commit -m "الأرض لك: تحديث الصور من ويكيميديا كومنز"
+          git pull --rebase origin main && git push
