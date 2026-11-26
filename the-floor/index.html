@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأرض لك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family game-show night, loud but readable from the sofa
+   IDEA the studio floor itself: a lit tile floor that changes colour as territory is won
+   PICTURE the board fills the screen; the duel is a split stage with a big timer bar
+   COLOUR fixed night palette: deep indigo stage, white ink, twelve lit player hues, gold for the winner
+   TYPE Lalezar for names and big numbers, Cairo for everything else
+   LAYOUT laptop/TV: board left of a ranking column; phone: board, then actions, then ranking */
+:root{color-scheme:dark;--bg:#0d0b26;--stage:#15123a;--panel:#1d1a4a;--line:#34306e;--ink:#f4f2ff;--mute:#a9a5d6;--gold:#ffd23f;--ok:#3ddc97;--bad:#ff4d6d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 90% at 50% 0%,#221d5c 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Cairo,Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button:hover{border-color:#6b64d8}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:active{transform:translateY(1px)}
+button.main{background:var(--gold);color:#1a1300;border:0;font-weight:800}
+button:disabled{opacity:.45;cursor:default}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%;padding:12px max(16px,2vw) 16px;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.brand{font-family:Lalezar,Cairo,sans-serif;font-size:34px;line-height:1;margin-inline-end:auto;letter-spacing:0}
+.brand b{color:var(--gold);font-weight:400}
+.chip{padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.chip strong{font-family:Lalezar,Cairo;font-weight:400;font-size:18px}
+.view{display:none;min-height:0}
+.view.on{display:grid}
+/* الإعداد */
+#setup{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-content:start;overflow:auto}
+.card{background:var(--stage);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{margin:0 0 10px;font-size:22px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+textarea,input,select{width:100%;font-size:16px;background:#0f0d2e;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:220px;resize:vertical;line-height:1.7}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0 12px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cats label{display:flex;gap:6px;align-items:center;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;cursor:pointer}
+.cats input{width:auto}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+/* الأرضية */
+#floor{grid-template-columns:minmax(0,1fr) 270px;gap:14px}
+.stagebox{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;min-height:0}
+.boardwrap{display:grid;place-items:center;min-height:0}
+.board{position:relative;direction:ltr;display:grid;gap:3px;padding:6px;background:#07061a;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 20px 60px #0008;width:100%;max-height:100%}
+.cell{aspect-ratio:1;border-radius:3px;background:var(--c);box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff4;transition:background .35s,filter .3s,opacity .3s}
+.board.picking .cell{opacity:.35}
+.board.picking .cell.me{opacity:1;filter:brightness(1.15)}
+.board.picking .cell.can{opacity:1;cursor:pointer;animation:pulse 1.1s ease-in-out infinite}
+.cell.flip{animation:flip .55s ease-out both}
+.cell.dead{opacity:.25}
+@keyframes pulse{50%{filter:brightness(1.45)}}
+@keyframes flip{0%{transform:scale(.3) rotateY(90deg)}100%{transform:none}}
+.tag{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#0b0a1f;line-height:1.1;white-space:nowrap;background:var(--c);padding:3px 10px 4px;border-radius:10px;box-shadow:0 4px 14px #0007,inset 0 1px 0 #fff6}
+.tag b{display:block;font-family:Lalezar,Cairo;font-weight:400;font-size:var(--fs,22px);line-height:1.15}
+.tag span{display:block;font-size:max(11px,calc(var(--fs,22px)*.5));font-weight:800;opacity:.8}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--stage);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.actions .msg{margin-inline-end:auto;font-size:17px;font-weight:600}
+.opps{display:flex;flex-wrap:wrap;gap:6px}
+.opps button{border-color:var(--c);box-shadow:inset 6px 0 0 var(--c)}
+aside{background:var(--stage);border:1px solid var(--line);border-radius:18px;padding:14px;overflow:auto}
+aside h3{margin:0 0 8px;font-size:16px;color:var(--mute);font-weight:600}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#0f0d2e}
+.rank li.out{opacity:.4;text-decoration:line-through}
+.rank li.cur{outline:2px solid var(--gold)}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.rank .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .ct{font-size:12px;color:var(--mute);display:block;font-weight:400}
+.rank .n{font-family:Lalezar,Cairo;font-size:20px;white-space:nowrap}
+/* المواجهة */
+.overlay{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0%,#221d5c 0%,#0b0a22 60%);display:none;z-index:5;padding:16px max(16px,3vw)}
+.overlay.on{display:grid}
+#duel{grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.side{border-radius:16px;padding:12px 16px;background:var(--panel);border:2px solid transparent;display:grid;gap:4px;transition:border-color .2s,transform .2s}
+.side.act{border-color:var(--c);transform:translateY(-2px);box-shadow:0 0 30px color-mix(in srgb,var(--c) 45%,transparent)}
+.side .who{font-family:Lalezar,Cairo;font-size:clamp(24px,3.4vw,40px);line-height:1.1;color:var(--c)}
+.side .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.lives{display:flex;gap:5px}
+.lives i{width:16px;height:16px;border-radius:50%;background:var(--ok)}
+.lives i.x{background:var(--bad)}
+.clk{font-family:Lalezar,Cairo;font-size:clamp(28px,4vw,46px);line-height:1;color:var(--ink)}
+.vsmid{display:grid;place-items:center;font-family:Lalezar,Cairo;font-size:30px;color:var(--gold)}
+.qbox{display:grid;place-items:center;text-align:center;background:var(--stage);border:1px solid var(--line);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.qcat{position:absolute;top:12px;inset-inline-start:16px;font-weight:800;color:var(--gold)}
+.fb{color:var(--mute);font-weight:600;font-size:14px}
+.qnum{position:absolute;top:12px;inset-inline-end:16px;color:var(--mute);font-size:14px}
+.qe{font-size:clamp(90px,18vh,200px);line-height:1.1}
+.qt{font-family:Lalezar,Cairo;font-size:clamp(30px,5vw,64px);line-height:1.2;text-wrap:balance}
+.qin{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;justify-items:center;align-items:center;padding:34px 16px 18px}
+.qin.txt{grid-template-rows:auto;align-content:center}
+.qt.sm{font-size:clamp(20px,2.8vw,36px);line-height:1.2}
+.qmedia{position:relative;width:100%;height:100%;min-height:0}
+.qmedia img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:14px;box-shadow:0 12px 34px #000a}
+.qmedia.flag img{border-radius:6px;box-shadow:0 0 0 2px #fff3,0 12px 34px #000a;max-height:min(100%,60vh)}
+.qbox{min-height:0}
+.qbot{display:grid;justify-items:center;gap:2px}
+.cr{font-size:12px;color:var(--mute);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loading{color:var(--mute);font-size:22px}
+.reveal{font-size:clamp(20px,2.6vw,32px);font-weight:800;min-height:1.4em;line-height:1.3}
+.reveal.ok{color:var(--ok)}.reveal.bad{color:var(--bad)}
+.bar{position:absolute;bottom:0;inset-inline:0;height:10px;background:#0006}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#ff7b00);transition:width .1s linear}
+.count{font-family:Lalezar,Cairo;font-size:min(40vh,240px);color:var(--gold);line-height:1}
+.host{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.host .okb{background:var(--ok);color:#03210f;border:0;font-weight:800;min-width:130px}
+.host .badb{background:var(--bad);color:#2a0009;border:0;font-weight:800;min-width:130px}
+.host .ans{font-size:14px;color:var(--mute);padding:0 8px}
+.host kbd{font-size:12px;opacity:.7;margin-inline-start:6px}
+/* النتيجة والنهاية */
+#result,#endv{place-items:center;text-align:center}
+.big{font-family:Lalezar,Cairo;font-size:clamp(44px,8vw,96px);line-height:1.05;margin:0}
+.sub{font-size:20px;color:var(--mute);margin:8px 0 20px}
+.endgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;width:min(1000px,100%);text-align:start}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
+td.num,th.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.facts li{background:#0f0d2e;border-radius:10px;padding:8px 12px}
+.facts b{color:var(--gold)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){#floor{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.app{height:auto;min-height:100%}#setup{grid-template-columns:minmax(0,1fr)}.endgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand{font-size:28px}.vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vsmid{display:none}.host button{flex:1 1 40%}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.cell,.cell.flip,.board.picking .cell.can{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">الأرض <b>لك</b></div>
+    <span class="chip" id="cPlayers"></span>
+    <span class="chip" id="cRound"></span>
+    <span class="chip" id="cCtrl"></span>
+    <button id="bMute" aria-pressed="false">الصوت: يعمل</button>
+    <button id="bNew">مباراة جديدة</button>
+  </header>
+
+  <section class="view on" id="setup">
+    <div class="card">
+      <h2>اللاعبون</h2>
+      <label for="names">اسم في كل سطر (2 إلى 30)</label>
+      <textarea id="names">نايف
+عبدالعزيز
+عبدالرحمن
+نجلاء
+جبرين</textarea>
+      <p class="hint" id="autoInfo"></p>
+      <label>الفئات المشاركة (أزل ما لا تريده)</label>
+      <div class="cats" id="catBox"></div>
+    </div>
+    <div class="card">
+      <h2>قواعد المواجهة</h2>
+      <div class="row2">
+        <div><label for="mode">النمط</label>
+          <select id="mode"><option value="speed">السرعة (افتراضي)</option><option value="clock">ساعة الوقت</option><option value="rot">التناوب</option><option value="buzz">الضغط أولاً</option></select></div>
+        <div><label for="catRule">فئة المواجهة</label>
+          <select id="catRule"><option value="def">فئة المدافع</option><option value="chal">فئة المتحدي</option><option value="rand">عشوائية</option></select></div>
+        <div><label for="secs">ثوانٍ لكل سؤال</label><input id="secs" type="number" min="3" max="60" value="10"></div>
+        <div><label for="errs">الأخطاء المسموحة</label><input id="errs" type="number" min="1" max="9" value="3"></div>
+        <div><label for="clock">رصيد ساعة الوقت (ثانية)</label><input id="clock" type="number" min="10" max="120" value="30"></div>
+        <div><label for="target">نقاط الفوز (الضغط أولاً)</label><input id="target" type="number" min="1" max="15" value="5"></div>
+        <div><label for="lvl">مستوى الأسئلة</label>
+          <select id="lvl"><option value="mix">مختلط (سهل ومتوسط)</option><option value="e">سهل</option><option value="m">متوسط</option></select></div>
+        <div><label for="capture">الاستحواذ</label>
+          <select id="capture"><option value="auto">تلقائي حسب العدد</option><option value="full">كامل مع إقصاء</option><option value="partial">جزئي بلا إقصاء</option></select></div>
+        <div><label for="cont">بعد الفوز</label>
+          <select id="cont"><option value="ask">يسأل: أواصل أم أرجع</option><option value="back">يرجع دائماً للعجلة</option></select></div>
+      </div>
+      <p class="hint">مفاتيح المدير: 1 صحيح · 2 خطأ · 3 تمرير · P إيقاف · في «الضغط أولاً»: A للاعب اليمين و L لليسار.</p>
+      <p style="margin-top:16px"><button class="main" id="bStart">ابنِ الأرضية وابدأ</button></p>
+      <p class="note">جهاز واحد · <span id="bankInfo"></span> · <a href="credits.html" style="color:var(--gold)">مصادر الصور وتراخيصها</a></p>
+    </div>
+  </section>
+
+  <section class="view" id="floor">
+    <div class="stagebox">
+      <div class="boardwrap" id="bw"><div class="board" id="board"></div></div>
+      <div class="actions">
+        <div class="msg" id="msg"></div>
+        <div class="opps" id="opps"></div>
+        <button class="main" id="bAct"></button>
+        <button id="bAlt" hidden></button>
+      </div>
+    </div>
+    <aside><h3>الترتيب</h3><ul class="rank" id="rank"></ul></aside>
+  </section>
+</div>
+
+<div class="overlay" id="duel">
+  <div class="vs"><div class="side" id="sA"></div><div class="vsmid">ضد</div><div class="side" id="sB"></div></div>
+  <div class="qbox" id="qbox"></div>
+  <div class="host" id="host"></div>
+</div>
+<div class="overlay" id="result"><div><p class="big" id="rBig"></p><p class="sub" id="rSub"></p></div></div>
+<div class="overlay" id="endv"><div style="width:100%;display:grid;justify-items:center;gap:8px;overflow:auto;max-height:100%">
+  <p class="big" id="eBig"></p><p class="sub" id="eSub"></p>
+  <div class="endgrid"><div class="card"><h2>الترتيب النهائي</h2><div style="overflow-x:auto"><table id="eTab"></table></div></div>
+  <div class="card"><h2>لحظات المباراة</h2><ul class="facts" id="eFacts"></ul></div></div>
+  <p><button class="main" id="bAgain">إعادة بنفس اللاعبين</button> <button id="bNew2">مباراة جديدة</button></p>
+</div></div>
+
+<script>
+const CATS=[{"id":"geo","name":"الجغرافيا والدول","e":[["عاصمة فرنسا؟","باريس"],["عاصمة اليابان؟","طوكيو"],["عاصمة مصر؟","القاهرة"],["عاصمة الأردن؟","عمّان"],["عاصمة تركيا؟","أنقرة"],["عاصمة إيطاليا؟","روما"],["عاصمة المغرب؟","الرباط"],["عاصمة المملكة المتحدة؟","لندن"],["عاصمة إسبانيا؟","مدريد"],["عاصمة ألمانيا؟","برلين"],["عاصمة الصين؟","بكين"],["عاصمة روسيا؟","موسكو"],["عاصمة العراق؟","بغداد"],["عاصمة سوريا؟","دمشق"],["عاصمة لبنان؟","بيروت"],["عاصمة اليمن؟","صنعاء"],["عاصمة السودان؟","الخرطوم"],["عاصمة ليبيا؟","طرابلس"],["عاصمة الهند؟","نيودلهي",["دلهي"]],["عاصمة النمسا؟","فيينا"]],"m":[["عاصمة كندا؟","أوتاوا"],["عاصمة أستراليا؟","كانبرا"],["عاصمة البرازيل؟","برازيليا"],["عاصمة الأرجنتين؟","بوينس آيرس"],["عاصمة كوريا الجنوبية؟","سيول"],["عاصمة باكستان؟","إسلام آباد"],["عاصمة ماليزيا؟","كوالالمبور",["كوالا لمبور"]],["عاصمة تايلاند؟","بانكوك"],["عاصمة اليونان؟","أثينا"],["عاصمة البرتغال؟","لشبونة"],["عاصمة السويد؟","ستوكهولم"],["عاصمة النرويج؟","أوسلو"],["عاصمة نيجيريا؟","أبوجا"],["عاصمة كينيا؟","نيروبي"],["عاصمة إثيوبيا؟","أديس أبابا"],["عاصمة المكسيك؟","مكسيكو سيتي",["مكسيكو"]],["أكبر قارة في العالم مساحة؟","آسيا"],["أكبر محيط في العالم؟","المحيط الهادئ",["الهادي","الباسيفيكي"]],["أعلى جبل في العالم؟","إيفرست",["افرست"]],["أكبر دولة في العالم مساحة؟","روسيا"],["أكبر صحراء حارة في العالم؟","الصحراء الكبرى"],["أطول نهر في أفريقيا؟","النيل"]]},{"id":"flag","name":"أعلام الدول","e":[["لمن هذا العلم؟","السعودية",["المملكة العربية السعودية"],"",{"k":"flag","src":"flags/sa.svg"}],["لمن هذا العلم؟","الإمارات",["الامارات العربية المتحدة"],"",{"k":"flag","src":"flags/ae.svg"}],["لمن هذا العلم؟","الكويت",[],"",{"k":"flag","src":"flags/kw.svg"}],["لمن هذا العلم؟","قطر",[],"",{"k":"flag","src":"flags/qa.svg"}],["لمن هذا العلم؟","البحرين",[],"",{"k":"flag","src":"flags/bh.svg"}],["لمن هذا العلم؟","عمان",["سلطنة عمان"],"",{"k":"flag","src":"flags/om.svg"}],["لمن هذا العلم؟","مصر",[],"",{"k":"flag","src":"flags/eg.svg"}],["لمن هذا العلم؟","الأردن",[],"",{"k":"flag","src":"flags/jo.svg"}],["لمن هذا العلم؟","العراق",[],"",{"k":"flag","src":"flags/iq.svg"}],["لمن هذا العلم؟","سوريا",[],"",{"k":"flag","src":"flags/sy.svg"}],["لمن هذا العلم؟","لبنان",[],"",{"k":"flag","src":"flags/lb.svg"}],["لمن هذا العلم؟","اليمن",[],"",{"k":"flag","src":"flags/ye.svg"}],["لمن هذا العلم؟","المغرب",[],"",{"k":"flag","src":"flags/ma.svg"}],["لمن هذا العلم؟","الجزائر",[],"",{"k":"flag","src":"flags/dz.svg"}],["لمن هذا العلم؟","تونس",[],"",{"k":"flag","src":"flags/tn.svg"}],["لمن هذا العلم؟","ليبيا",[],"",{"k":"flag","src":"flags/ly.svg"}],["لمن هذا العلم؟","السودان",[],"",{"k":"flag","src":"flags/sd.svg"}],["لمن هذا العلم؟","فلسطين",[],"",{"k":"flag","src":"flags/ps.svg"}],["لمن هذا العلم؟","تركيا",[],"",{"k":"flag","src":"flags/tr.svg"}],["لمن هذا العلم؟","اليابان",[],"",{"k":"flag","src":"flags/jp.svg"}],["لمن هذا العلم؟","أمريكا",["الولايات المتحدة","امريكا"],"",{"k":"flag","src":"flags/us.svg"}],["لمن هذا العلم؟","بريطانيا",["المملكة المتحدة"],"",{"k":"flag","src":"flags/gb.svg"}],["لمن هذا العلم؟","فرنسا",[],"",{"k":"flag","src":"flags/fr.svg"}],["لمن هذا العلم؟","ألمانيا",[],"",{"k":"flag","src":"flags/de.svg"}],["لمن هذا العلم؟","إيطاليا",[],"",{"k":"flag","src":"flags/it.svg"}],["لمن هذا العلم؟","إسبانيا",[],"",{"k":"flag","src":"flags/es.svg"}],["لمن هذا العلم؟","الصين",[],"",{"k":"flag","src":"flags/cn.svg"}],["لمن هذا العلم؟","البرازيل",[],"",{"k":"flag","src":"flags/br.svg"}],["لمن هذا العلم؟","كندا",[],"",{"k":"flag","src":"flags/ca.svg"}],["لمن هذا العلم؟","الهند",[],"",{"k":"flag","src":"flags/in.svg"}]],"m":[["لمن هذا العلم؟","الأرجنتين",[],"",{"k":"flag","src":"flags/ar.svg"}],["لمن هذا العلم؟","المكسيك",[],"",{"k":"flag","src":"flags/mx.svg"}],["لمن هذا العلم؟","كوريا الجنوبية",["كوريا"],"",{"k":"flag","src":"flags/kr.svg"}],["لمن هذا العلم؟","باكستان",[],"",{"k":"flag","src":"flags/pk.svg"}],["لمن هذا العلم؟","ماليزيا",[],"",{"k":"flag","src":"flags/my.svg"}],["لمن هذا العلم؟","إندونيسيا",[],"",{"k":"flag","src":"flags/id.svg"}],["لمن هذا العلم؟","اليونان",[],"",{"k":"flag","src":"flags/gr.svg"}],["لمن هذا العلم؟","البرتغال",[],"",{"k":"flag","src":"flags/pt.svg"}],["لمن هذا العلم؟","هولندا",[],"",{"k":"flag","src":"flags/nl.svg"}],["لمن هذا العلم؟","السويد",[],"",{"k":"flag","src":"flags/se.svg"}],["لمن هذا العلم؟","النرويج",[],"",{"k":"flag","src":"flags/no.svg"}],["لمن هذا العلم؟","سويسرا",[],"",{"k":"flag","src":"flags/ch.svg"}],["لمن هذا العلم؟","أستراليا",[],"",{"k":"flag","src":"flags/au.svg"}],["لمن هذا العلم؟","جنوب أفريقيا",[],"",{"k":"flag","src":"flags/za.svg"}],["لمن هذا العلم؟","نيجيريا",[],"",{"k":"flag","src":"flags/ng.svg"}],["لمن هذا العلم؟","روسيا",[],"",{"k":"flag","src":"flags/ru.svg"}],["لمن هذا العلم؟","موريتانيا",[],"",{"k":"flag","src":"flags/mr.svg"}],["لمن هذا العلم؟","الصومال",[],"",{"k":"flag","src":"flags/so.svg"}],["لمن هذا العلم؟","جيبوتي",[],"",{"k":"flag","src":"flags/dj.svg"}],["لمن هذا العلم؟","جزر القمر",["القمر"],"",{"k":"flag","src":"flags/km.svg"}],["لمن هذا العلم؟","إيران",[],"",{"k":"flag","src":"flags/ir.svg"}],["لمن هذا العلم؟","نيوزيلندا",[],"",{"k":"flag","src":"flags/nz.svg"}],["لمن هذا العلم؟","بلجيكا",[],"",{"k":"flag","src":"flags/be.svg"}],["لمن هذا العلم؟","أيرلندا",["ايرلندا"],"",{"k":"flag","src":"flags/ie.svg"}],["لمن هذا العلم؟","بولندا",[],"",{"k":"flag","src":"flags/pl.svg"}],["لمن هذا العلم؟","أوكرانيا",[],"",{"k":"flag","src":"flags/ua.svg"}],["لمن هذا العلم؟","تايلاند",[],"",{"k":"flag","src":"flags/th.svg"}],["لمن هذا العلم؟","الفلبين",[],"",{"k":"flag","src":"flags/ph.svg"}],["لمن هذا العلم؟","بنغلاديش",["بنجلاديش"],"",{"k":"flag","src":"flags/bd.svg"}],["لمن هذا العلم؟","إثيوبيا",[],"",{"k":"flag","src":"flags/et.svg"}],["لمن هذا العلم؟","كينيا",[],"",{"k":"flag","src":"flags/ke.svg"}]]},{"id":"map","name":"خرائط الدول","e":[["ما اسم الدولة المظللة بالأصفر؟","السعودية",["المملكة العربية السعودية"],"",{"k":"map","src":"maps/682.svg"}],["ما اسم الدولة المظللة بالأصفر؟","مصر",[],"",{"k":"map","src":"maps/818.svg"}],["ما اسم الدولة المظللة بالأصفر؟","إيطاليا",[],"",{"k":"map","src":"maps/380.svg"}],["ما اسم الدولة المظللة بالأصفر؟","اليابان",[],"",{"k":"map","src":"maps/392.svg"}],["ما اسم الدولة المظللة بالأصفر؟","البرازيل",[],"",{"k":"map","src":"maps/076.svg"}],["ما اسم الدولة المظللة بالأصفر؟","أستراليا",[],"",{"k":"map","src":"maps/036.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الهند",[],"",{"k":"map","src":"maps/356.svg"}],["ما اسم الدولة المظللة بالأصفر؟","أمريكا",["الولايات المتحدة","امريكا"],"",{"k":"map","src":"maps/840.svg"}],["ما اسم الدولة المظللة بالأصفر؟","كندا",[],"",{"k":"map","src":"maps/124.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الصين",[],"",{"k":"map","src":"maps/156.svg"}],["ما اسم الدولة المظللة بالأصفر؟","روسيا",[],"",{"k":"map","src":"maps/643.svg"}],["ما اسم الدولة المظللة بالأصفر؟","المكسيك",[],"",{"k":"map","src":"maps/484.svg"}],["ما اسم الدولة المظللة بالأصفر؟","بريطانيا",["المملكة المتحدة"],"",{"k":"map","src":"maps/826.svg"}],["ما اسم الدولة المظللة بالأصفر؟","فرنسا",[],"",{"k":"map","src":"maps/250.svg"}],["ما اسم الدولة المظللة بالأصفر؟","إسبانيا",[],"",{"k":"map","src":"maps/724.svg"}],["ما اسم الدولة المظللة بالأصفر؟","تركيا",[],"",{"k":"map","src":"maps/792.svg"}],["ما اسم الدولة المظللة بالأصفر؟","اليمن",[],"",{"k":"map","src":"maps/887.svg"}],["ما اسم الدولة المظللة بالأصفر؟","عمان",["سلطنة عمان"],"",{"k":"map","src":"maps/512.svg"}],["ما اسم الدولة المظللة بالأصفر؟","العراق",[],"",{"k":"map","src":"maps/368.svg"}],["ما اسم الدولة المظللة بالأصفر؟","المغرب",[],"",{"k":"map","src":"maps/504.svg"}]],"m":[["ما اسم الدولة المظللة بالأصفر؟","الإمارات",[],"",{"k":"map","src":"maps/784.svg"}],["ما اسم الدولة المظللة بالأصفر؟","قطر",[],"",{"k":"map","src":"maps/634.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الكويت",[],"",{"k":"map","src":"maps/414.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الأردن",[],"",{"k":"map","src":"maps/400.svg"}],["ما اسم الدولة المظللة بالأصفر؟","سوريا",[],"",{"k":"map","src":"maps/760.svg"}],["ما اسم الدولة المظللة بالأصفر؟","ليبيا",[],"",{"k":"map","src":"maps/434.svg"}],["ما اسم الدولة المظللة بالأصفر؟","السودان",[],"",{"k":"map","src":"maps/729.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الجزائر",[],"",{"k":"map","src":"maps/012.svg"}],["ما اسم الدولة المظللة بالأصفر؟","تونس",[],"",{"k":"map","src":"maps/788.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الصومال",[],"",{"k":"map","src":"maps/706.svg"}],["ما اسم الدولة المظللة بالأصفر؟","تشيلي",["شيلي"],"",{"k":"map","src":"maps/152.svg"}],["ما اسم الدولة المظللة بالأصفر؟","الأرجنتين",[],"",{"k":"map","src":"maps/032.svg"}],["ما اسم الدولة المظللة بالأصفر؟","ألمانيا",[],"",{"k":"map","src":"maps/276.svg"}],["ما اسم الدولة المظللة بالأصفر؟","اليونان",[],"",{"k":"map","src":"maps/300.svg"}],["ما اسم الدولة المظللة بالأصفر؟","البرتغال",[],"",{"k":"map","src":"maps/620.svg"}],["ما اسم الدولة المظللة بالأصفر؟","النرويج",[],"",{"k":"map","src":"maps/578.svg"}],["ما اسم الدولة المظللة بالأصفر؟","السويد",[],"",{"k":"map","src":"maps/752.svg"}],["ما اسم الدولة المظللة بالأصفر؟","إيران",[],"",{"k":"map","src":"maps/364.svg"}],["ما اسم الدولة المظللة بالأصفر؟","باكستان",[],"",{"k":"map","src":"maps/586.svg"}],["ما اسم الدولة المظللة بالأصفر؟","إندونيسيا",[],"",{"k":"map","src":"maps/360.svg"}],["ما اسم الدولة المظللة بالأصفر؟","كوريا الجنوبية",["كوريا"],"",{"k":"map","src":"maps/410.svg"}],["ما اسم الدولة المظللة بالأصفر؟","مدغشقر",[],"",{"k":"map","src":"maps/450.svg"}],["ما اسم الدولة المظللة بالأصفر؟","نيوزيلندا",[],"",{"k":"map","src":"maps/554.svg"}],["ما اسم الدولة المظللة بالأصفر؟","جنوب أفريقيا",[],"",{"k":"map","src":"maps/710.svg"}],["ما اسم الدولة المظللة بالأصفر؟","نيجيريا",[],"",{"k":"map","src":"maps/566.svg"}],["ما اسم الدولة المظللة بالأصفر؟","أوكرانيا",[],"",{"k":"map","src":"maps/804.svg"}]]},{"id":"ani","name":"الحيوانات والطبيعة","e":[["ما اسم هذا الحيوان؟","زرافة",[],"",{"k":"photo","src":"img/a01.jpg","cr":"Muhammad Mahdi Karim Facebook The making of this document was supported by Wikimedia CH. (Submit your project!) For all  · GFDL 1.2"}],["ما اسم هذا الحيوان؟","فيل",[],"",{"k":"photo","src":"img/a02.jpg","cr":"Giles Laurent · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","حمار وحشي",["حمار الوحش"],"",{"k":"photo","src":"img/a03.jpg","cr":"Yathin S Krishnappa · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","جمل",["ناقة","بعير","إبل"],"",{"k":"photo","src":"img/a04.jpg","cr":"Florian Prischl · CC BY-SA 3.0"}],["ما اسم هذا الطائر؟","بومة",["بوم"],"",{"k":"photo","src":"img/a05.jpg","cr":"Charles J. Sharp · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","دولفين",["دلفين"],"",{"k":"photo","src":"img/a06.jpg","cr":"NASA · Public domain"}],["ما اسم هذا الحيوان؟","قرش",["سمك القرش"],"",{"k":"photo","src":"img/a07.jpg","cr":"Pterantula (Terry Goss) at en.wikipedia · CC BY 2.5"}],["ما اسم هذا الحيوان؟","سلحفاة",["سلحفاة بحرية","سلحفاه"],"",{"k":"photo","src":"img/a08.jpg","cr":"Charles J. Sharp · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","قنفذ",[],"",{"k":"photo","src":"img/a10.jpg","cr":"Jörg Hempel · CC BY-SA 2.0 de"}],["ما اسم هذا الحيوان؟","أخطبوط",[],"",{"k":"photo","src":"img/a11.jpg","cr":"albert kok · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","كنغر",["كنغارو"],"",{"k":"photo","src":"img/a12.jpg","cr":"fir0002 flagstaffotos [at] gmail.com Canon 20D + Canon 70-200mm f/2.8 L · GFDL 1.2"}],["ما اسم هذا الطائر؟","بطريق",[],"",{"k":"photo","src":"img/a13.jpg","cr":"Ian Duffy from UK · CC BY 2.0"}],["ما اسم هذا الطائر؟","ببغاء",["مكاو"],"",{"k":"photo","src":"img/a14.jpg","cr":"Charles J. Sharp · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","تمساح",[],"",{"k":"photo","src":"img/a15.jpg","cr":"Dewet · CC BY-SA 2.0"}],["ما اسم هذا الحيوان؟","أسد",[],"",{"k":"photo","src":"img/a16.jpg","cr":"Giles Laurent · CC BY-SA 4.0"}],["ما اسم هذه الحشرة؟","فراشة",[],"",{"k":"photo","src":"img/a17.jpg","cr":"Photo by and (c)2007 Derek Ramsey (Ram-Man) · GFDL 1.2"}],["ما اسم هذه الحشرة؟","نحلة",["نحل"],"",{"k":"photo","src":"img/a18.jpg","cr":"Andreas Trepte · CC BY-SA 2.5"}],["ما اسم هذا الحيوان؟","حلزون",[],"",{"k":"photo","src":"img/a19.jpg","cr":"Waugsberg · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","سنجاب",[],"",{"k":"photo","src":"img/a20.jpg","cr":"Peter Trimming · CC BY 2.0"}],["ما اسم هذا الحيوان؟","ثعلب",["حصني"],"",{"k":"photo","src":"img/a21.jpg","cr":"ClaudiaTen · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","ذئب",["ذيب"],"",{"k":"photo","src":"img/a22.jpg","cr":"User:Mas3cf · CC BY-SA 4.0"}],["ما اسم هذا الطائر؟","صقر",["شاهين"],"",{"k":"photo","src":"img/a24.jpg","cr":"Mykola Swarnyk · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","حصان",["خيل","فرس","حصان عربي"],"",{"k":"photo","src":"img/a25.jpg","cr":"Ealdgyth · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","نمر",["نمر بنغالي"],"",{"k":"photo","src":"img/a26.jpg","cr":"Charles J. Sharp · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","دب قطبي",["دب","الدب القطبي"],"",{"k":"photo","src":"img/a27.jpg","cr":"Alan Wilson · CC BY-SA 3.0"}],["ما اسم هذا الطائر؟","طاووس",[],"",{"k":"photo","src":"img/a28.jpg","cr":"Kandukuru Nagarjun from Bangalore, India · CC BY 2.0"}],["ما اسم هذا الحيوان؟","أرنب",[],"",{"k":"photo","src":"img/a29.jpg","cr":"euqirneto · CC BY 4.0"}],["ما اسم هذا الحيوان؟","باندا",["الباندا العملاقة"],"",{"k":"photo","src":"img/a33.jpg","cr":"J. Patrick Fischer · CC BY-SA 3.0"}],["ما اسم هذا الطائر؟","نعامة",[],"",{"k":"photo","src":"img/a34.jpg","cr":"Yathin S Krishnappa · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","دب",["دب بني"],"",{"k":"photo","src":"img/a35.jpg","cr":"Yathin S Krishnappa · CC BY-SA 3.0"}]],"m":[["أسرع حيوان بري في العالم؟","الفهد",["الفهد الصياد","شيتا"]],["أكبر حيوان على الأرض؟","الحوت الأزرق"],["أطول حيوان في العالم؟","الزرافة"],["الحيوان الملقب بسفينة الصحراء؟","الجمل",["الإبل","الناقة"]],["ماذا يسمى صغير البقرة؟","عجل"],["ماذا يسمى صغير الأسد؟","شبل"],["ماذا يسمى صغير الحصان؟","مهر"],["ماذا يسمى بيت النحل؟","خلية"],["كم قلباً للأخطبوط؟","3",["ثلاثة"]],["كم رجلاً للحشرة؟","6",["ستة","ست"]],["كم رجلاً للعنكبوت؟","8",["ثمانية","ثمان"]],["الحيوان الزاحف الذي يغير لونه ليتخفى؟","الحرباء"],["أكبر طائر في العالم؟","النعامة"],["ما الغذاء الرئيسي لحيوان الباندا؟","الخيزران",["البامبو"]],["الغاز الذي تمتصه النباتات من الهواء لتصنع غذاءها؟","ثاني أكسيد الكربون"],["الجزء من النبات الذي يمتص الماء من التربة؟","الجذور",["الجذر"]],["عملية صنع النبات لغذائه بضوء الشمس؟","البناء الضوئي",["التمثيل الضوئي"]],["الحيوان الذي له خرطوم طويل؟","الفيل"],["الحيوان الذي ينسج شبكة ليصطاد؟","العنكبوت"],["الحيوان الثديي الوحيد الذي يطير؟","الخفاش",["الوطواط"]],["ما اسم هذا الطائر؟","فلامنغو",["فلامنجو","نحام"],"",{"k":"photo","src":"img/a09.jpg","cr":"Giles Laurent · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","المها",["المها العربي","وضيحي"],"",{"k":"photo","src":"img/a23.jpg","cr":"Charles J. Sharp · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","غوريلا",[],"",{"k":"photo","src":"img/a30.jpg","cr":"Brocken Inaglory · CC BY-SA 3.0"}],["ما اسم هذا الحيوان؟","فهد",["الفهد الصياد","شيتا"],"",{"k":"photo","src":"img/a31.jpg","cr":"AfricanConservation · CC BY-SA 4.0"}],["ما اسم هذا الحيوان؟","فرس النهر",["سيد قشطة","هيبو"],"",{"k":"photo","src":"img/a32.jpg","cr":"Muhammad Mahdi Karim · CC BY-SA 4.0"}]]},{"id":"food","name":"الأطعمة والمأكولات","e":[["ماذا ترى في الصورة؟","بطيخ",["حبحب"],"",{"k":"photo","src":"img/f01.jpg","cr":"Fred Hsu (Wikipedia:User:Fred Hsu on en.wikipedia) · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","أناناس",[],"",{"k":"photo","src":"img/f02.jpg","cr":"Suniltg at Malayalam Wikipedia · CC BY 3.0"}],["ماذا ترى في الصورة؟","جزر",[],"",{"k":"photo","src":"img/f03.jpg","cr":"Evan-Amos · Public domain"}],["ماذا ترى في الصورة؟","باذنجان",["بتنجان"],"",{"k":"photo","src":"img/f04.jpg","cr":"Joydeep · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","جوز الهند",[],"",{"k":"photo","src":"img/f05.jpg","cr":"Robert Wetzlmayr · Public domain"}],["ماذا ترى في الصورة؟","ليمون",[],"",{"k":"photo","src":"img/f06.jpg","cr":"Elena Chochkova · CC BY-SA 4.0"}],["ماذا ترى في الصورة؟","عنب",[],"",{"k":"photo","src":"img/f07.jpg","cr":"Vyacheslav Argenberg · CC BY 4.0"}],["ماذا ترى في الصورة؟","بروكلي",["بركلي"],"",{"k":"photo","src":"img/f08.jpg","cr":"Fir0002 · GFDL 1.2"}],["ماذا ترى في الصورة؟","فراولة",[],"",{"k":"photo","src":"img/f09.jpg","cr":"Ivar Leidus · CC BY-SA 4.0"}],["ماذا ترى في الصورة؟","موز",[],"",{"k":"photo","src":"img/f11.jpg","cr":"TimothyPilgrim · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","تفاح",["تفاحة"],"",{"k":"photo","src":"img/f12.jpg","cr":"fir0002 flagstaffotos [at] gmail.com Canon 20D + Sigma 150mm f/2.8 · GFDL 1.2"}],["ماذا ترى في الصورة؟","خوخ",["دراق"],"",{"k":"photo","src":"img/f13.jpg","cr":"Jack Dykinga, USDA · Public domain"}],["ماذا ترى في الصورة؟","كرز",[],"",{"k":"photo","src":"img/f14.jpg","cr":"spurekar · CC BY 2.0"}],["ماذا ترى في الصورة؟","مانجو",["منجا","منقا","مانجا"],"",{"k":"photo","src":"img/f15.jpg","cr":"Ivar Leidus · CC BY-SA 4.0"}],["ماذا ترى في الصورة؟","كيوي",[],"",{"k":"photo","src":"img/f16.jpg","cr":"Luc Viatour · CC BY-SA 2.5"}],["ماذا ترى في الصورة؟","كمثرى",["إجاص","عرموط"],"",{"k":"photo","src":"img/f17.jpg","cr":"Keith Weller · Public domain"}],["ماذا ترى في الصورة؟","بصل",[],"",{"k":"photo","src":"img/f18.jpg","cr":"Colin · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","خيار",[],"",{"k":"photo","src":"img/f19.jpg","cr":"Stephen Ausmus, USDA ARS · Public domain"}],["ماذا ترى في الصورة؟","طماطم",["بندورة","طماط"],"",{"k":"photo","src":"img/f20.jpg","cr":"Softeis · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","رمان",[],"",{"k":"photo","src":"img/f21.jpg","cr":"Augustus Binu : flickr · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","كبسة",["مندي","رز ولحم"],"",{"k":"photo","src":"img/f23.jpg","cr":"Miansari66 · CC0"}],["ماذا ترى في الصورة؟","بيتزا",[],"",{"k":"photo","src":"img/f26.jpg","cr":"igorovsyannykov · CC0"}],["ماذا ترى في الصورة؟","فشار",["بوب كورن"],"",{"k":"photo","src":"img/f34.jpg","cr":"Ziongarage · CC0"}],["ماذا ترى في الصورة؟","دونات",["دونت"],"",{"k":"photo","src":"img/f35.jpg","cr":"Evan-Amos · Public domain"}]],"m":[["الطبق السعودي المشهور من الأرز واللحم والبهارات؟","الكبسة",["كبسه"]],["الأكلة النجدية من رقائق العجين المطبوخة في مرق الخضار واللحم؟","المرقوق"],["الأكلة الشعبية من القمح المجروش المطبوخ مع اللبن أو المرق؟","الجريش"],["ثمرة النخلة؟","التمر",["البلح","الرطب"]],["الأكلة الإيطالية المستديرة بالجبن والصلصة؟","البيتزا"],["الأكلة اليابانية من الأرز والسمك النيء؟","السوشي"],["الحلوى الشرقية من العجين الرقيق والمكسرات والقطر؟","البقلاوة"],["الحبوب التي يصنع منها الخبز غالباً؟","القمح",["البر"]],["ماذا نسمي العنب المجفف؟","الزبيب"],["الطحينة تصنع من حبوب؟","السمسم"],["الحبوب التي تصنع منها الفلافل في بلاد الشام غالباً؟","الحمص"],["الجبن الذي يذوب ويمتد على البيتزا الإيطالية؟","الموزاريلا",["موتزاريلا"]],["البهار الأصفر الذي يلوّن الكاري؟","الكركم"],["المشروب الذي يُصنع من حبوب البن؟","القهوة"],["المشروب الذي يُصنع من أوراق نبات ويقدم أحياناً بالنعناع؟","الشاي"],["الأكلة المكسيكية في خبز ذرة مطوي؟","التاكو"],["ماذا ترى في الصورة؟","أفوكادو",[],"",{"k":"photo","src":"img/f10.jpg","cr":"B.navez · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","تين",[],"",{"k":"photo","src":"img/f22.jpg","cr":"Garitzko · Public domain"}],["ماذا ترى في الصورة؟","حمص",["حمص بطحينة"],"",{"k":"photo","src":"img/f24.jpg","cr":"Beyrouthhh at English Wikipedia · CC BY 3.0"}],["ماذا ترى في الصورة؟","فلافل",["طعمية"],"",{"k":"photo","src":"img/f25.jpg","cr":"Popo le Chien · CC BY-SA 3.0"}],["ماذا ترى في الصورة؟","سوشي",[],"",{"k":"photo","src":"img/f27.jpg","cr":"chidorian from Japan · CC BY-SA 2.0"}],["ماذا ترى في الصورة؟","بقلاوة",[],"",{"k":"photo","src":"img/f28.jpg","cr":"Sakaman · CC BY-SA 4.0"}],["ماذا ترى في الصورة؟","شاورما",[],"",{"k":"photo","src":"img/f29.jpg","cr":"Vis M · CC BY-SA 4.0"}],["ماذا ترى في الصورة؟","كرواسون",["كرواسان"],"",{"k":"photo","src":"img/f30.jpg","cr":"Petr Kratochvil · CC0"}],["ماذا ترى في الصورة؟","كنافة",[],"",{"k":"photo","src":"img/f31.jpg","cr":"elif ayse · CC BY 2.0"}],["ماذا ترى في الصورة؟","لقيمات",["عوامة","لقمة القاضي"],"",{"k":"photo","src":"img/f32.jpg","cr":"elif ayse · CC BY 2.0"}]]},{"id":"ksa","name":"السعودية والخليج","e":[["عاصمة المملكة العربية السعودية؟","الرياض"],["عاصمة الإمارات؟","أبوظبي",["أبو ظبي"]],["عاصمة سلطنة عُمان؟","مسقط"],["عاصمة البحرين؟","المنامة"],["عاصمة قطر؟","الدوحة"],["المدينة السعودية الملقبة بعروس البحر الأحمر؟","جدة"],["عملة السعودية؟","الريال",["ريال سعودي"]],["عملة الإمارات؟","الدرهم"],["عملة الكويت؟","الدينار",["دينار كويتي"]],["الإمارة التي فيها جبل جيس أعلى قمة في الإمارات؟","رأس الخيمة"],["المدينة التي فيها المسجد الحرام؟","مكة المكرمة",["مكة"]],["المدينة التي فيها المسجد النبوي؟","المدينة المنورة",["المدينة"]],["البحر الذي يقع غرب السعودية؟","البحر الأحمر"],["المسطح المائي الذي يقع شرق السعودية؟","الخليج العربي"],["ما لون علم المملكة العربية السعودية؟","الأخضر",["أخضر"]],["في أي يوم من شهر سبتمبر اليوم الوطني السعودي؟","23",["ثلاثة وعشرين"]],["الصحراء الكبرى في جنوب السعودية؟","الربع الخالي"],["مدينة سعودية مشهورة بالورد؟","الطائف"],["اللباس الرجالي التقليدي في السعودية؟","الثوب"],["غطاء الرأس الرجالي الأحمر المنقوش؟","الشماغ"],["الإناء الذي تصب منه القهوة العربية؟","الدلة"],["الرقصة الشعبية السعودية بالسيوف والطبول؟","العرضة"]],"m":[["في أي شهر ميلادي يوم التأسيس السعودي؟","فبراير"],["مؤسس المملكة العربية السعودية؟","الملك عبدالعزيز",["عبدالعزيز آل سعود","ابن سعود","عبدالعزيز"]],["في أي عام ميلادي أُعلن توحيد المملكة العربية السعودية؟","1932"],["الدولة التي ستستضيف كأس العالم 2034؟","السعودية",["المملكة العربية السعودية"]],["المدينة التي ستستضيف معرض إكسبو 2030؟","الرياض"],["الموقع الأثري في العلا المسجل في اليونسكو؟","الحجر",["مدائن صالح"]],["الحي التاريخي في الدرعية المسجل في اليونسكو؟","حي الطريف",["الطريف"]],["المدينة التي فيها برج خليفة؟","دبي"],["المشروع السعودي الضخم في منطقة تبوك؟","نيوم"],["شركة النفط الوطنية السعودية؟","أرامكو",["أرامكو السعودية"]],["اسم الجسر الذي يربط السعودية بالبحرين؟","جسر الملك فهد"],["المنطقة السعودية التي تشتهر بجبلي أجا وسلمى؟","حائل"],["الواحة السعودية الشهيرة بالنخيل في المنطقة الشرقية؟","الأحساء",["الاحساء"]],["الميناء السعودي الرئيسي على البحر الأحمر؟","جدة",["ميناء جدة"]],["المنطقة الجنوبية الشهيرة بالضباب ومدينتها أبها؟","عسير"],["عملة البحرين؟","الدينار",["دينار بحريني"]],["عملة سلطنة عُمان؟","الريال",["ريال عماني"]],["عملة قطر؟","الريال",["ريال قطري"]],["عاصمة الدولة السعودية الأولى؟","الدرعية"]]},{"id":"sci","name":"العلوم والمعرفة","e":[["الكوكب الأحمر؟","المريخ"],["أكبر كواكب المجموعة الشمسية؟","المشتري"],["الغاز الذي نتنفسه لنعيش؟","الأكسجين"],["كم عدد كواكب المجموعة الشمسية؟","8",["ثمانية"]],["درجة غليان الماء بالدرجة المئوية؟","100",["مئة","مية"]],["النجم الأقرب إلى الأرض؟","الشمس"],["العضو الذي يضخ الدم في الجسم؟","القلب"],["أكبر عضو في جسم الإنسان؟","الجلد"],["ماذا يصبح الماء حين يتجمد؟","جليد",["ثلج"]],["القمر يدور حول؟","الأرض"],["ماذا نسمي الصوت الذي يرتد إلينا من الجبل؟","الصدى"],["العضو الذي نفكر به؟","الدماغ",["المخ"]],["العضو الذي نتنفس به؟","الرئتان",["الرئة","الرئتين"]],["كم عدد الحواس الأساسية عند الإنسان؟","5",["خمس","خمسة"]],["ماذا نسمي الماء حين يتحول إلى غاز؟","بخار",["بخار الماء"]],["المعدن الذي يجذبه المغناطيس؟","الحديد"],["القوة التي تجعل الأشياء تسقط على الأرض؟","الجاذبية"],["الكوكب الذي نعيش عليه؟","الأرض"],["الجهاز الذي نرى به الأشياء الصغيرة جداً؟","المجهر",["الميكروسكوب"]]],"m":[["أقرب كوكب إلى الشمس؟","عطارد"],["الكوكب المشهور بحلقاته؟","زحل"],["درجة تجمد الماء بالدرجة المئوية؟","0",["صفر"]],["الماء يتكون من الهيدروجين و؟","الأكسجين"],["الرمز الكيميائي للذهب؟","Au"],["كم عظمة في جسم الإنسان البالغ؟","206"],["وحدة قياس القوة؟","نيوتن"],["العالم الذي وضع قوانين الحركة والجاذبية؟","نيوتن",["إسحاق نيوتن","اسحاق نيوتن"]],["أصغر وحدة بناء في الكائن الحي؟","الخلية"],["العنصر الأكثر وفرة في الكون؟","الهيدروجين"],["سرعة الضوء تقريباً بآلاف الكيلومترات في الثانية؟","300",["ثلاثمائة","ثلاثمية"]],["أكثر كواكب المجموعة الشمسية حرارة؟","الزهرة"],["كم سناً للإنسان البالغ مع ضروس العقل؟","32"],["فصيلة الدم التي تعطي جميع الفصائل؟","O سالب",["O-","او سالب","أو سالب"]],["العالم الأندلسي الملقب بأبي الجراحة؟","الزهراوي",["أبو القاسم الزهراوي"]],["مؤلف كتاب «القانون في الطب»؟","ابن سينا"],["وحدة قياس شدة التيار الكهربائي؟","الأمبير",["أمبير"]],["الطبقة التي تحمي الأرض من الأشعة فوق البنفسجية؟","الأوزون",["طبقة الأوزون"]],["الحالة التي ليس لها شكل ولا حجم ثابت؟","الغاز",["الحالة الغازية"]],["الغاز الذي تطلقه النباتات في النهار؟","الأكسجين"],["العضو الذي ينقي الدم ويكوّن البول؟","الكلية",["الكليتان","الكلى"]],["كم ساعة تقريباً تستغرق الأرض لتدور حول نفسها؟","24"]]},{"id":"spo","name":"الرياضة","e":[["كم لاعباً لفريق كرة القدم في الملعب؟","11",["احد عشر","إحدى عشر"]],["كم لاعباً لفريق كرة السلة في الملعب؟","5",["خمسة"]],["مدة مباراة كرة القدم الأصلية بالدقائق؟","90",["تسعين"]],["كم حلقة في شعار الألعاب الأولمبية؟","5",["خمس"]],["اللعبة التي فيها «كش ملك»؟","الشطرنج"],["الدولة التي استضافت كأس العالم 2022؟","قطر"],["لعبة بمضربين وكرة صغيرة على طاولة؟","تنس الطاولة",["بينج بونج","بينغ بونغ"]],["كم شوطاً في مباراة كرة القدم؟","2",["شوطين","شوطان"]],["سباق الجري الطويل نحو 42 كيلومتراً؟","الماراثون"],["الرياضة التي تلعب بمضرب وريشة؟","الريشة الطائرة",["بادمنتون"]],["كم لاعباً لفريق الكرة الطائرة في الملعب؟","6",["ستة"]],["ما لون البطاقة التي يُطرد بها اللاعب؟","الأحمر",["حمراء","البطاقة الحمراء"]],["كم نقطة للتسديدة من خارج القوس في كرة السلة؟","3",["ثلاث","ثلاثة"]],["الرياضة التي يرتدي فيها اللاعبان قفازات ويتبادلان اللكمات؟","الملاكمة"],["الرياضة التي فيها مصطلح «هول إن ون»؟","الغولف",["جولف","قولف"]],["الحيوان الذي تقام عليه سباقات الهجن في الخليج؟","الإبل",["الجمل","الهجن","البعير"]],["الرياضة على الجليد بعصا وقرص صغير؟","هوكي الجليد",["الهوكي"]],["الركلة التي تُلعب من علامة الجزاء؟","ركلة جزاء",["ضربة جزاء","بلنتي"]],["كل كم سنة تقام الألعاب الأولمبية الصيفية؟","4",["أربع","اربع سنوات"]],["القطعة الأهم في الشطرنج التي تنتهي اللعبة بحصارها؟","الملك",["الشاه"]],["الرياضة التي تمارس فوق الأمواج على لوح؟","ركوب الأمواج",["التزلج على الأمواج"]]],"m":[["الدولة الفائزة بكأس العالم 2022؟","الأرجنتين"],["المنتخب الأكثر فوزاً بكأس العالم؟","البرازيل"],["الدولة التي استضافت أول كأس عالم عام 1930؟","الأوروغواي",["اوروجواي"]],["نتيجة فوز السعودية على الأرجنتين في كأس العالم 2022؟","2-1",["2 1","اثنين واحد"]],["في أي عام كانت أول مشاركة للسعودية في كأس العالم؟","1994"],["كم مرة فاز المنتخب السعودي بكأس آسيا؟","3",["ثلاث","ثلاثة"]],["مدينة نادي الهلال؟","الرياض"],["مدينة نادي الاتحاد؟","جدة"],["مدينة نادي الاتفاق؟","الدمام"],["اللاعب البرتغالي الذي انضم إلى نادي النصر عام 2023؟","كريستيانو رونالدو",["رونالدو","كريستيانو"]],["مدة الربع الواحد في كرة السلة الدولية بالدقائق؟","10",["عشر","عشرة"]],["كم لاعباً لفريق كرة اليد في الملعب؟","7",["سبعة"]],["بطولة التنس الكبرى التي تُلعب على العشب في لندن؟","ويمبلدون"],["قطعة الشطرنج التي تتحرك على شكل حرف L؟","الحصان",["الفرس"]],["كم مربعاً في رقعة الشطرنج؟","64"],["المدينة التي استضافت الألعاب الأولمبية 2024؟","باريس"],["المدينة السعودية التي تستضيف سباق الفورمولا 1؟","جدة"],["كم لاعباً لفريق هوكي الجليد في الملعب مع الحارس؟","6",["ستة"]],["صاحب الرقم القياسي العالمي في سباق 100 متر؟","يوسين بولت",["بولت"]],["قائد منتخب الأرجنتين المتوج بكأس العالم 2022؟","ليونيل ميسي",["ميسي"]]]},{"id":"job","name":"المهن والأدوات","e":[["من يطفئ الحرائق؟","رجل الإطفاء",["إطفائي","الدفاع المدني"]],["من يعالج الأسنان؟","طبيب الأسنان"],["من يقود الطائرة؟","الطيار",["الكابتن"]],["أداة لقياس حرارة الجسم؟","ميزان الحرارة",["ترمومتر","مقياس الحرارة"]],["أداة دق المسامير؟","المطرقة",["شاكوش"]],["من يخبز الخبز؟","الخباز"],["من يصلح السيارات؟","الميكانيكي"],["أداة الطبيب لسماع دقات القلب؟","السماعة",["سماعة الطبيب"]],["من يصطاد السمك؟","الصياد"],["من يعلّم الطلاب في المدرسة؟","المعلم",["الأستاذ","المدرس"]],["من يقص الشعر؟","الحلاق"],["من يزرع الأرض؟","المزارع",["الفلاح"]],["من يوصل الرسائل والطرود؟","ساعي البريد",["البوسطجي","موزع البريد"]],["أداة لقص الورق؟","المقص"],["أداة لقطع الخشب؟","المنشار"],["أداة لشد البراغي وفكها؟","المفك",["مفك براغي","درنفيس"]],["من يطبخ في المطعم؟","الطباخ",["الشيف"]],["من يصنع الأثاث من الخشب؟","النجار"],["من يمدد الأسلاك الكهربائية في البيوت؟","الكهربائي"],["من يصلح أنابيب الماء؟","السباك"],["أداة الرسام لوضع الألوان؟","الفرشاة",["فرشاة"]],["ما اسم هذه الأداة؟","مطرقة",["شاكوش"],"",{"k":"photo","src":"img/t01.jpg","cr":"Jiří Sedláček · CC BY-SA 4.0"}],["ما اسم هذه الأداة؟","منشار",[],"",{"k":"photo","src":"img/t02.jpg","cr":"F. D. Richards · CC BY-SA 2.0"}],["ما اسم هذه الأداة؟","مفك",["مفك براغي","درنفيس"],"",{"k":"photo","src":"img/t03.jpg","cr":"Fcb981 at English Wikipedia · CC BY 2.5"}],["ما اسم هذه الأداة؟","مقص",[],"",{"k":"photo","src":"img/t04.jpg","cr":"Doggerelblogger · CC BY-SA 4.0"}],["ما اسم هذه الأداة؟","سماعة الطبيب",["سماعة"],"",{"k":"photo","src":"img/t05.jpg","cr":"this version: Sonarpulse. origenal:Huji · Public domain"}],["ما اسم هذه الأداة؟","ميزان حرارة",["ترمومتر","مقياس حرارة"],"",{"k":"photo","src":"img/t06.jpg","cr":"Jacek Halicki · CC BY-SA 4.0"}],["ما اسم هذه الأداة؟","فرشاة",["فرشاة رسم","فرشة"],"",{"k":"photo","src":"img/t09.jpg","cr":"Krestavilis at English Wikipedia · Public domain"}],["ما اسم هذه الأداة؟","متر",["شريط قياس","متر قياس"],"",{"k":"photo","src":"img/t11.jpg","cr":"Klein Tools · CC BY-SA 4.0"}],["ما اسم هذه الأداة؟","فأس",["بلطة"],"",{"k":"photo","src":"img/t13.jpg","cr":"タクナワン · CC BY-SA 3.0"}]],"m":[["من يقود السفينة؟","القبطان",["الربان","الكابتن"]],["الطبيب المختص بعلاج الأطفال؟","طبيب الأطفال"],["الطبيب المختص بعلاج العيون؟","طبيب العيون"],["من يحكم بين المتخاصمين في المحكمة؟","القاضي"],["من يدافع عن المتهم في المحكمة؟","المحامي"],["من يصرف الأدوية في الصيدلية؟","الصيدلي"],["من يدرس النجوم والكواكب؟","عالم الفلك",["الفلكي"]],["من يسافر إلى الفضاء؟","رائد الفضاء"],["أداة لقياس استواء السطح بفقاعة هواء؟","ميزان الماء",["ميزان التسوية","الميزان"]],["أداة لقياس الأطوال؟","المتر",["شريط القياس","المسطرة"]],["أداة كهربائية لثقب الجدار أو الخشب؟","المثقاب",["الدريل","الشنيور"]],["من يكتب الأخبار في الصحف؟","الصحفي"],["من يسجل حسابات الشركة وأموالها؟","المحاسب"],["من ينقل الكلام من لغة إلى أخرى؟","المترجم"],["من يعتني بالمرضى في المستشفى مع الطبيب؟","الممرض",["الممرضة"]],["الطبيب الذي يعالج الحيوانات؟","الطبيب البيطري",["البيطري"]],["من يبني الجدران بالطوب؟","البناء",["المعلم البناء"]],["من يقود فرقة الأوركسترا؟","المايسترو",["قائد الأوركسترا"]],["من يصمم الملابس والأزياء؟","مصمم الأزياء"],["من يرسم مخططات المباني ويصممها؟","المهندس المعماري",["المعماري"]],["ما اسم هذه الأداة؟","مفتاح ربط",["مفتاح","مفتاح انجليزي","مفتاح شد"],"",{"k":"photo","src":"img/t07.jpg","cr":"Lucasbosch · CC BY-SA 3.0"}],["ما اسم هذه الأداة؟","ميزان ماء",["ميزان تسوية","ميزان"],"",{"k":"photo","src":"img/t08.jpg","cr":"aTarom · Public domain"}],["ما اسم هذه الأداة؟","دريل",["مثقاب","شنيور"],"",{"k":"photo","src":"img/t10.jpg","cr":"Fructibus · CC0"}],["ما اسم هذه الأداة؟","كماشة",["زرادية","بنسة","كلابة"],"",{"k":"photo","src":"img/t12.jpg","cr":"Evan-Amos · Public domain"}],["ما اسم هذه الأداة؟","مسطرين",["مالج","ملعقة البناء"],"",{"k":"photo","src":"img/t16.jpg","cr":"Mike Lupinacci · CC BY-SA 3.0"}]]},{"id":"gen","name":"معلومات عامة","e":[["كم يوماً في الأسبوع؟","7",["سبعة"]],["كم شهراً في السنة؟","12",["اثنا عشر","اثنعش"]],["كم دقيقة في الساعة؟","60",["ستين"]],["شهر الصيام عند المسلمين؟","رمضان"],["كم لوناً في قوس قزح؟","7",["سبعة"]],["له أسنان ولا يعض؟","المشط"],["أداة لمعرفة الاتجاهات؟","البوصلة"],["كم ساعة في اليوم؟","24"],["كم ثانية في الدقيقة؟","60",["ستين"]],["كم يوماً في السنة الميلادية العادية؟","365"],["أول شهر في السنة الهجرية؟","محرم"],["آخر شهر في السنة الهجرية؟","ذو الحجة"],["الفصل الأشد حرارة في السنة؟","الصيف"],["كم عدد الصلوات المفروضة في اليوم؟","5",["خمس"]],["كم حرفاً في الحروف الأبجدية العربية؟","28"],["ما عكس كلمة «طويل»؟","قصير"],["ما جمع كلمة «كتاب»؟","كتب"],["ما اليوم الذي يأتي بعد الخميس؟","الجمعة"],["كم إصبعاً في اليدين معاً؟","10",["عشرة"]],["ما عكس كلمة «ساخن»؟","بارد"],["ما عكس كلمة «ليل»؟","نهار"],["الشهر الهجري الذي يسبق رمضان؟","شعبان"]],"m":[["كم يوماً في السنة الكبيسة؟","366"],["كم أسبوعاً في السنة تقريباً؟","52"],["عملة الولايات المتحدة الأمريكية؟","الدولار"],["عملة اليابان؟","الين"],["عملة المملكة المتحدة؟","الجنيه الإسترليني",["الجنيه","الباوند"]],["أطول سور في العالم؟","سور الصين العظيم",["سور الصين"]],["كم عدد سور القرآن الكريم؟","114"],["أول سورة في المصحف؟","الفاتحة"],["أطول سورة في القرآن الكريم؟","البقرة"],["كم عدد أركان الإسلام؟","5",["خمسة"]],["الشهر الميلادي الذي يكون 28 أو 29 يوماً؟","فبراير"],["الغار الذي نزل فيه الوحي أول مرة؟","غار حراء",["حراء"]],["القارة التي تقع فيها مصر؟","أفريقيا",["افريقيا"]],["الشهر الهجري الذي يأتي فيه عيد الفطر؟","شوال"],["الشهر الهجري الذي يأتي فيه عيد الأضحى؟","ذو الحجة"],["كم دقيقة في ساعة ونصف؟","90",["تسعين"]],["كم ساعة في الأسبوع؟","168"],["اللغة الأكثر متحدثين بها كلغة أم في العالم؟","الصينية",["الماندرين"]],["الدولة التي تشتهر بالكنغر؟","أستراليا"]]},{"id":"tec","name":"التقنية والاختراعات","e":[["الشركة المصنعة لجوال آيفون؟","آبل",["ابل","apple"]],["الشركة التي طورت نظام أندرويد؟","جوجل",["قوقل","google"]],["أول إنسان مشى على سطح القمر؟","نيل آرمسترونغ",["آرمسترونغ","ارمسترونج"]],["البرنامج الذي نثبته على الجوال يسمى؟","تطبيق",["برنامج","app"]],["الشبكة العالمية التي تربط الأجهزة ببعضها؟","الإنترنت"],["الجهاز الذي يطبع المستندات من الحاسب؟","الطابعة"],["الجهاز الصغير الذي يحرك المؤشر على شاشة الحاسب؟","الفأرة",["ماوس"]],["الجهاز الذي يلتقط الصور؟","الكاميرا",["آلة التصوير"]],["الجهاز الذي نكتب به الحروف في الحاسب؟","لوحة المفاتيح",["الكيبورد"]],["الجهاز الذي يحفظ الطعام بارداً؟","الثلاجة",["البراد"]],["الجهاز الذي يسخن الطعام بسرعة بالموجات؟","المايكروويف",["الميكرويف"]],["الطائرة الصغيرة التي تطير بلا طيار وتصور؟","الدرون",["طائرة بدون طيار"]],["الشبكة اللاسلكية التي توصل الإنترنت في البيت؟","واي فاي",["wifi","الواي فاي"]],["الشركة المصنعة لنظام ويندوز؟","مايكروسوفت",["microsoft"]],["محرك البحث الأشهر في العالم؟","جوجل",["قوقل","google"]],["تطبيق المراسلة الأخضر الأشهر؟","واتساب",["واتس اب","whatsapp"]],["الجهاز الذي يشحن بطارية الجوال؟","الشاحن"],["المركبة التي تنطلق إلى الفضاء؟","الصاروخ"],["الساعة التي تلبس في اليد تسمى؟","ساعة اليد",["ساعة يد"]],["الجهاز الذي يلتقط الصوت ليكبّره أو يسجله؟","الميكروفون",["المايكروفون","المايك"]],["ما اسم هذا الجهاز؟","فأرة",["ماوس"],"",{"k":"photo","src":"img/c01.jpg","cr":"Darkone · CC BY-SA 2.5"}],["ما اسم هذا الجهاز؟","طابعة",[],"",{"k":"photo","src":"img/c02.jpg","cr":"Thiemo Schuff · CC BY-SA 3.0 de"}],["ما اسم هذا الجهاز؟","مايكروويف",["ميكرويف","فرن ميكروويف"],"",{"k":"photo","src":"img/c03.jpg","cr":"Mrbeastmodeallday · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","ثلاجة",["براد"],"",{"k":"photo","src":"img/c04.jpg","cr":"W.carter · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","درون",["طائرة بدون طيار","طائرة مسيرة"],"",{"k":"photo","src":"img/c05.jpg","cr":"Josh Sorenson · CC0"}],["ما اسم هذا الجهاز؟","ميكروفون",["مايكروفون","مايك"],"",{"k":"photo","src":"img/c06.jpg","cr":"Holger.Ellgaard · CC BY-SA 3.0"}],["ما اسم هذا الجهاز؟","لوحة المفاتيح",["كيبورد"],"",{"k":"photo","src":"img/c07.jpg","cr":"NotFromUtrecht · CC BY-SA 3.0"}],["ما اسم هذا الجهاز؟","مصباح",["لمبة","مصباح كهربائي"],"",{"k":"photo","src":"img/c09.jpg","cr":"KMJ, alpha masking by Edokter · CC BY-SA 3.0"}],["ما اسم هذا الجهاز؟","بوصلة",[],"",{"k":"photo","src":"img/c11.jpg","cr":"Jacek Halicki · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","سماعات رأس",["سماعة","سماعات"],"",{"k":"photo","src":"img/c12.jpg","cr":"http://muzyczny.pl · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","يد تحكم",["ذراع تحكم","جويستيك","يد بلايستيشن"],"",{"k":"photo","src":"img/c13.jpg","cr":"Evan-Amos · Public domain"}],["ما اسم هذا الجهاز؟","آلة حاسبة",["حاسبة"],"",{"k":"photo","src":"img/c14.jpg","cr":"Mc681 · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","غسالة",[],"",{"k":"photo","src":"img/c15.jpg","cr":"LG전자 · CC BY 2.0"}]],"m":[["المؤسس المشهور لشركة مايكروسوفت؟","بيل غيتس",["بيل جيتس"]],["مؤسس شركة آبل مع ستيف وزنياك؟","ستيف جوبز"],["مؤسس فيسبوك؟","مارك زوكربيرغ",["زوكربيرغ","زوكربيرج"]],["العالم الذي يُنسب إليه اختراع الهاتف؟","غراهام بيل",["جراهام بيل","ألكسندر غراهام بيل"]],["الأخوان رايت اشتهرا بأول رحلة لأي اختراع؟","الطائرة"],["ما معنى الاختصار AI بالعربية؟","الذكاء الاصطناعي"],["وحدة التخزين التي تساوي 1024 ميجابايت؟","الجيجابايت",["جيجا","قيقا"]],["كم بت في البايت الواحد؟","8",["ثمانية"]],["ماذا نسمي الحاسب الشخصي المحمول؟","لابتوب",["الحاسب المحمول","الحاسوب المحمول"]],["نظام تحديد المواقع بالأقمار الصناعية؟","جي بي إس",["GPS"]],["اسم أول قمر صناعي في التاريخ؟","سبوتنيك"],["الشركة الكورية المصنعة لجوالات جالكسي؟","سامسونج",["سامسونغ","samsung"]],["متصفح الإنترنت من شركة جوجل؟","كروم",["جوجل كروم","chrome"]],["الشركة المصنعة لسيارة «موديل 3» الكهربائية؟","تسلا",["tesla"]],["أول رائد فضاء عربي ومسلم عام 1985؟","سلطان بن سلمان",["الأمير سلطان بن سلمان"]],["أول رائدة فضاء سعودية عام 2023؟","ريانة برناوي",["ريانه برناوي"]],["اشتهر غوتنبرغ باختراع؟","آلة الطباعة",["الطباعة","المطبعة"]],["المادة التي تصنع منها رقائق الحاسب؟","السيليكون",["السليكون"]],["الشركة المصنعة لجهاز بلايستيشن؟","سوني",["sony"]],["الوحدة التي تقاس بها سرعة المعالج؟","الهيرتز",["جيجاهيرتز","هرتز"]],["الشركة اليابانية المصنعة لسيارة كامري؟","تويوتا",["toyota"]],["ما اسم هذا الجهاز؟","تلسكوب",["مقراب"],"",{"k":"photo","src":"img/c08.jpg","cr":"Science Museum Photo Studio · CC BY 4.0"}],["ما اسم هذا الجهاز؟","آلة كاتبة",["الآلة الكاتبة"],"",{"k":"photo","src":"img/c10.jpg","cr":"GodeNehler · CC BY-SA 4.0"}],["ما اسم هذا الجهاز؟","تلسكوب هابل",["هابل"],"",{"k":"photo","src":"img/c16.jpg","cr":"NASA · Public domain"}]]},{"id":"math","name":"الأرقام والرياضيات","gen":true,"e":[["كم ضلعاً للمثلث؟","3"],["كم ضلعاً للمربع؟","4"],["كم ضلعاً للمسدس؟","6"],["كم ضلعاً للمخمس؟","5"],["نصف 100؟","50"],["ربع 100؟","25"],["ضعف 25؟","50"],["كم سنتيمتراً في المتر؟","100"],["كم متراً في الكيلومتر؟","1000",["ألف"]],["كم غراماً في الكيلوغرام؟","1000",["ألف"]],["كم سنة في القرن؟","100",["مئة"]],["كم سنة في العقد؟","10",["عشر"]],["كم درجة في الزاوية القائمة؟","90"],["الرقم الروماني X يساوي؟","10"],["الرقم الروماني V يساوي؟","5"],["7 × 8 = ؟","56"],["9 × 6 = ؟","54"],["1000 − 1 = ؟","999"],["كم صفراً في المليون؟","6"],["كم ضلعاً للمثمن؟","8"]],"m":[["12 × 12 = ؟","144"],["الجذر التربيعي للعدد 81؟","9"],["مجموع زوايا المثلث بالدرجات؟","180"],["كم درجة في الدائرة الكاملة؟","360"],["العدد الأولي الزوجي الوحيد؟","2"],["الرقم الروماني L يساوي؟","50"],["الرقم الروماني C يساوي؟","100"],["قيمة باي π تقريباً لأقرب منزلتين؟","3.14"],["كم دقيقة في اليوم الكامل؟","1440"],["كم يساوي 15% من 200؟","30"],["كم يساوي 25% من 80؟","20"],["13 × 3 = ؟","39"],["كم ثانية في الساعة؟","3600"],["ما العدد الذي يلي 99 في العد؟","100"],["ما ناتج 2 أس 5؟","32"],["ما ناتج 144 ÷ 12؟","12"],["ما ناتج 3 تكعيب (3 × 3 × 3)؟","27"],["ما مساحة مربع طول ضلعه 7؟","49"],["ما محيط مربع طول ضلعه 5؟","20"],["كم ضلعاً للعشاري؟","10"]]},{"id":"land","name":"المعالم والأماكن","e":[["في أي مدينة برج إيفل؟","باريس"],["في أي دولة الأهرامات الشهيرة؟","مصر"],["في أي مدينة برج خليفة؟","دبي"],["في أي دولة السور العظيم؟","الصين"],["في أي مدينة تمثال الحرية؟","نيويورك"],["في أي مدينة ساعة بيغ بن؟","لندن"],["في أي مدينة الكولوسيوم الروماني؟","روما"],["في أي دولة تاج محل؟","الهند"],["في أي مدينة الكعبة المشرفة؟","مكة المكرمة",["مكة"]],["في أي دولة برج بيزا المائل؟","إيطاليا"],["في أي مدينة المسجد الأقصى؟","القدس"],["في أي مدينة قصر المصمك؟","الرياض"],["في أي مدينة برج المملكة؟","الرياض"],["في أي مدينة نافورة الملك فهد؟","جدة"],["في أي دولة مدينة البتراء الأثرية؟","الأردن"],["في أي دولة دار أوبرا سيدني؟","أستراليا"],["في أي دولة جبل فوجي؟","اليابان"],["في أي مدينة البيت الأبيض الأمريكي؟","واشنطن"],["في أي مدينة الكرملين؟","موسكو"],["في أي مدينة متحف اللوفر؟","باريس"],["ما اسم هذا المعلم؟","برج إيفل",["إيفل"],"",{"k":"photo","src":"img/l01.jpg","cr":"Benh LIEU SONG · Public domain"}],["ما اسم هذا المعلم؟","الأهرامات",["أهرامات الجيزة","الهرم الأكبر","هرم خوفو","الهرم"],"",{"k":"photo","src":"img/l02.jpg","cr":"Douwe C. van der Zee · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","برج خليفة",[],"",{"k":"photo","src":"img/l03.jpg","cr":"Aheilner · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","سور الصين العظيم",["سور الصين"],"",{"k":"photo","src":"img/l04.jpg","cr":"Severin.stalder · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","تمثال الحرية",[],"",{"k":"photo","src":"img/l05.jpg","cr":"AskALotl · CC0"}],["ما اسم هذا المعلم؟","بيغ بن",["ساعة بيغ بن","بيج بن"],"",{"k":"photo","src":"img/l06.jpg","cr":"Christian David · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","تاج محل",[],"",{"k":"photo","src":"img/l08.jpg","cr":"Yann; edited by Jim Carter · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","برج بيزا",["برج بيزا المائل"],"",{"k":"photo","src":"img/l09.jpg","cr":"Arne Müseler · CC BY-SA 3.0 de"}],["ما اسم هذا المعلم؟","برج المملكة",[],"",{"k":"photo","src":"img/l20.jpg","cr":"Wajahat Mahmood from Perth, Australia · CC BY-SA 2.0"}],["ما اسم هذا المعلم؟","قصر المصمك",["المصمك"],"",{"k":"photo","src":"img/l21.jpg","cr":"Francisco Anzola · CC BY 2.0"}],["ما اسم هذا المعلم؟","نافورة الملك فهد",["نافورة جدة"],"",{"k":"photo","src":"img/l22.jpg","cr":"Ammar shaker 18:24, 9 July 2007 (UTC) · Public domain"}],["ما اسم هذا المعلم؟","برج الفيصلية",["الفيصلية"],"",{"k":"photo","src":"img/l31.jpg","cr":"Hamza A. Durrani · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","أبراج البيت",["برج الساعة","ساعة مكة"],"",{"k":"photo","src":"img/l34.jpg","cr":"King Eliot · CC BY-SA 4.0"}]],"m":[["في أي دولة آثار ماتشو بيتشو؟","البيرو",["بيرو"]],["في أي مدينة تمثال المسيح الفادي؟","ريو دي جانيرو",["ريو"]],["في أي دولة معبد أنغكور وات؟","كمبوديا"],["في أي مدينة آيا صوفيا؟","إسطنبول",["اسطنبول"]],["في أي مدينة قصر الحمراء؟","غرناطة"],["في أي دولة معبد أبو سمبل؟","مصر"],["في أي دولة نصب ستونهنج؟","بريطانيا",["المملكة المتحدة","إنجلترا"]],["تماثيل جزيرة الفصح تتبع أي دولة؟","تشيلي"],["شلالات نياغارا على حدود أمريكا ودولة أخرى، ما هي؟","كندا"],["في أي دولة قصر فرساي؟","فرنسا"],["في أي محافظة سعودية صخرة الفيل (جبل الفيل)؟","العلا"],["في أي مدينة جسر البوابة الذهبية؟","سان فرانسيسكو"],["في أي مدينة ساحة تايمز سكوير؟","نيويورك"],["في أي مدينة الجامع الأموي؟","دمشق"],["في أي مدينة جامع الشيخ زايد الكبير؟","أبوظبي",["أبو ظبي"]],["في أي مدينة قلعة صلاح الدين؟","القاهرة"],["في أي دولة مدينة البندقية المشهورة بالقنوات؟","إيطاليا"],["في أي مدينة الجامع الأزهر؟","القاهرة"],["في أي مدينة برج غلطة الأثري؟","إسطنبول",["اسطنبول"]],["في أي دولة شلالات فيكتوريا على الحدود مع زامبيا؟","زيمبابوي"],["ما اسم هذا المعلم؟","الكولوسيوم",["الكولوسيوم الروماني","المدرج الروماني"],"",{"k":"photo","src":"img/l07.jpg","cr":"FeaturedPics · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","البتراء",["الخزنة"],"",{"k":"photo","src":"img/l10.jpg","cr":"Susanahajer · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","دار أوبرا سيدني",["أوبرا سيدني"],"",{"k":"photo","src":"img/l11.jpg","cr":"BAVhah · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","جبل فوجي",["فوجي"],"",{"k":"photo","src":"img/l12.jpg","cr":"Suicasmo · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","ماتشو بيتشو",[],"",{"k":"photo","src":"img/l13.jpg","cr":"Draceane · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","تمثال المسيح الفادي",["المسيح الفادي"],"",{"k":"photo","src":"img/l14.jpg","cr":"Donatas Dabravolskas · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","أنغكور وات",["انكور وات"],"",{"k":"photo","src":"img/l15.jpg","cr":"Bjørn Christian Tørrissen · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","آيا صوفيا",[],"",{"k":"photo","src":"img/l16.jpg","cr":"Adli Wahid · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","قصر الحمراء",["الحمراء"],"",{"k":"photo","src":"img/l17.jpg","cr":"Jebulon · CC0"}],["ما اسم هذا المعلم؟","ستونهنج",[],"",{"k":"photo","src":"img/l18.jpg","cr":"garethwiscombe · CC BY 2.0"}],["ما اسم هذا المعلم؟","جسر البوابة الذهبية",["غولدن غيت","جولدن جيت"],"",{"k":"photo","src":"img/l19.jpg","cr":"Frank Schulenburg · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","جبل الفيل",["صخرة الفيل"],"",{"k":"photo","src":"img/l23.jpg","cr":"Uhooep · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","الحجر",["مدائن صالح","قصر الفريد"],"",{"k":"photo","src":"img/l24.jpg","cr":"Richard Mortel · CC BY 2.0"}],["ما اسم هذا المعلم؟","الكرملين",[],"",{"k":"photo","src":"img/l26.jpg","cr":"Pavel Kazachkov from Moscow, Russia · CC BY 2.0"}],["ما اسم هذا المعلم؟","متحف اللوفر",["اللوفر"],"",{"k":"photo","src":"img/l27.jpg","cr":"Benh LIEU SONG (Flickr) · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","جسر البرج",["تاور بريدج"],"",{"k":"photo","src":"img/l28.jpg","cr":"Fuzzypiggy · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","بوابة براندنبورغ",["بوابة براندنبورج"],"",{"k":"photo","src":"img/l29.jpg","cr":"Thomas Wolf, www.foto-tw.de · CC BY-SA 3.0"}],["ما اسم هذا المعلم؟","ساغرادا فاميليا",["سغرادا فاميليا"],"",{"k":"photo","src":"img/l30.jpg","cr":"Canaan · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","حافة العالم",["جبل فهرين"],"",{"k":"photo","src":"img/l32.jpg","cr":"S0lL0 TRAVELER · CC BY-SA 4.0"}],["ما اسم هذا المعلم؟","حي الطريف",["الطريف"],"",{"k":"photo","src":"img/l33.jpg","cr":"Radosław Botev · CC BY 3.0 pl"}],["ما اسم هذا المعلم؟","برجا بتروناس",["أبراج بتروناس","بتروناس"],"",{"k":"photo","src":"img/l35.jpg","cr":"Alexander Vonbun · CC BY-SA 2.5"}],["ما اسم هذا المعلم؟","مبنى إمباير ستيت",["إمباير ستيت"],"",{"k":"photo","src":"img/l36.jpg","cr":"Sam Valadi · Public domain"}]]},{"id":"hist","name":"التاريخ والحضارات","e":[["الحضارة التي بنت الأهرامات؟","المصرية القديمة",["الفراعنة","الفرعونية"]],["هاجر النبي ﷺ من مكة إلى؟","المدينة المنورة",["المدينة","يثرب"]],["التقويم الذي يبدأ من الهجرة النبوية؟","الهجري",["التقويم الهجري"]],["أول الخلفاء الراشدين؟","أبو بكر الصديق",["أبو بكر"]],["ثاني الخلفاء الراشدين؟","عمر بن الخطاب",["عمر"]],["ثالث الخلفاء الراشدين؟","عثمان بن عفان",["عثمان"]],["رابع الخلفاء الراشدين؟","علي بن أبي طالب",["علي"]],["القائد الذي حرر القدس عام 1187م؟","صلاح الدين الأيوبي",["صلاح الدين"]],["القائد الذي عبر إلى الأندلس عام 711م؟","طارق بن زياد"],["السلطان العثماني الذي فتح القسطنطينية؟","محمد الفاتح"],["أول معركة كبرى في الإسلام؟","غزوة بدر",["بدر"]],["الحضارة التي بنت الكولوسيوم؟","الرومانية",["الرومان"]],["في أي عام هبط الإنسان على القمر أول مرة؟","1969"],["في أي عام انتهت الحرب العالمية الثانية؟","1945"],["عاصمة الدولة العباسية؟","بغداد"],["عاصمة الدولة الأموية؟","دمشق"],["الرحالة المغربي الشهير صاحب «تحفة النظار»؟","ابن بطوطة"],["آخر ملكات مصر البطلمية وأشهرهن؟","كليوباترا"],["الحضارة التي نحتت مدينة البتراء؟","الأنباط",["النبطية"]],["العام الذي ولد فيه النبي ﷺ يسمى؟","عام الفيل"]],"m":[["في أي عام تأسست الدولة السعودية الأولى؟","1727",["1139"]],["مؤسس الدولة السعودية الأولى؟","الإمام محمد بن سعود",["محمد بن سعود"]],["في أي عام ميلادي استعاد الملك عبدالعزيز الرياض؟","1902"],["في أي عام اكتُشف النفط تجارياً في السعودية؟","1938"],["الحضارة التي ابتكرت الكتابة المسمارية؟","السومرية",["السومريون"]],["في أي عام انتهت الحرب العالمية الأولى؟","1918"],["العالم المسلم الذي ألّف كتاب «الجبر والمقابلة»؟","الخوارزمي"],["في أي عام وصل كولومبوس إلى الأمريكتين؟","1492"],["في أي عام سقط جدار برلين؟","1989"],["في أي عام تأسست الأمم المتحدة؟","1945"],["الحضارة التي بنت ماتشو بيتشو؟","الإنكا"],["الحضارة التي بنت أهرامات تشيتشن إيتزا في المكسيك؟","المايا"],["الإسكندر الأكبر كان ملكاً على؟","مقدونيا",["اليونان"]],["اسم مدينة إسطنبول قبل الفتح العثماني؟","القسطنطينية"],["عاصمة الدولة الأموية في الأندلس؟","قرطبة"],["في أي عام فُتحت القسطنطينية؟","1453"],["القائد المسلم الذي انتصر في معركة القادسية؟","سعد بن أبي وقاص"],["القائد الملقب بسيف الله المسلول؟","خالد بن الوليد"],["الحضارة القديمة التي قامت بين نهري دجلة والفرات؟","بلاد الرافدين",["الرافدين","حضارة ما بين النهرين","السومرية"]],["في أي عام هجري فُتحت مكة؟","8",["ثمانية","الثامن"]]]}];
+// مولّد احتياطي لفئة الرياضيات فقط بعد نفاد أسئلتها المكتوبة
+function genMath(){ const k=Math.random(); let a,b,t,ans;
+  if(k<.4){a=2+Math.floor(Math.random()*40);b=2+Math.floor(Math.random()*40);t=a+' + '+b;ans=a+b;}
+  else if(k<.7){a=20+Math.floor(Math.random()*60);b=2+Math.floor(Math.random()*19);t=a+' − '+b;ans=a-b;}
+  else {a=2+Math.floor(Math.random()*9);b=2+Math.floor(Math.random()*9);t=a+' × '+b;ans=a*b;}
+  return {t:'كم ناتج '+t+' ؟',a:String(ans),e:'',alt:[],cat:'math',lvl:'e'}; }
+if(typeof module!=='undefined') module.exports={CATS,genMath};
+
+// محرك «الأرض لك» — منطق خالص بلا واجهة
+const PALETTE=['#ff5a5f','#ffb400','#3ddc97','#4cc9f0','#b388ff','#ff8fab','#f9f871','#00c2a8','#ff7b00','#7bdff2','#c0f53b','#f15bb5'];
+function gridDims(n){ if(n<=4) return [8,6]; if(n<=8) return [12,8]; if(n<=16) return [16,9]; return [20,12]; }
+function nbrs(i,C,R){ const x=i%C,y=(i-x)/C,r=[]; if(x>0)r.push(i-1); if(x<C-1)r.push(i+1); if(y>0)r.push(i-C); if(y<R-1)r.push(i+C); return r; }
+function partition(n){
+  const [C,R]=gridDims(n), total=C*R, base=Math.floor(total/n), extra=total%n;
+  const targets=[...Array(n)].map((_,i)=>base+(i<extra?1:0)), owner=new Array(total).fill(-1);
+  const contig=cells=>{ if(!cells.length) return true; const S=new Set(cells),seen=new Set([cells[0]]),q=[cells[0]];
+    while(q.length){const c=q.pop(); for(const nb of nbrs(c,C,R)) if(S.has(nb)&&!seen.has(nb)){seen.add(nb);q.push(nb);}} return seen.size===cells.length; };
+  const rec=(cells,ids)=>{
+    if(ids.length===1){ cells.forEach(c=>owner[c]=ids[0]); return true; }
+    const xs=cells.map(c=>c%C), ys=cells.map(c=>Math.floor(c/C));
+    const w=Math.max(...xs)-Math.min(...xs)+1, h=Math.max(...ys)-Math.min(...ys)+1;
+    const k1=Math.floor(ids.length/2), g1=ids.slice(0,k1), g2=ids.slice(k1), n1=g1.reduce((s,i)=>s+targets[i],0);
+    for(const byX of (w>=h?[true,false]:[false,true])) for(const ph of [0,1]) for(const rev of [false,true]){
+      const s=[...cells].sort((a,b)=>{ const ax=a%C,ay=(a-ax)/C,bx=b%C,by=(b-bx)/C;
+        if(byX){ if(ax!==bx) return ax-bx; return ((ax+ph)%2?by-ay:ay-by); }
+        if(ay!==by) return ay-by; return ((ay+ph)%2?bx-ax:ax-bx); });
+      if(rev) s.reverse();
+      const A=s.slice(0,n1),B=s.slice(n1);
+      if(contig(A)&&contig(B)&&rec(A,g1)&&rec(B,g2)) return true;
+    }
+    return false; };
+  rec([...Array(total).keys()],[...Array(n).keys()]);
+  return {C,R,owner};
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+// قيم افتراضية حسب العدد
+function defaults(n){
+  if(n===2) return {capture:'partial',winPct:80,rounds:0,order:'turns'};
+  if(n<=4) return {capture:'partial',winPct:100,rounds:3*n,order:'turns'};
+  return {capture:'full',winPct:100,rounds:0,order:'wheel'};
+}
+function newGame(names,cats,opt){
+  const n=names.length, {C,R,owner}=partition(n);
+  const adj=[...Array(n)].map(()=>new Set());
+  owner.forEach((o,i)=>nbrs(i,C,R).forEach(j=>{ if(owner[j]!==o) adj[o].add(owner[j]); }));
+  // ألوان: لا يتجاور لونان متماثلان
+  const col=new Array(n).fill(-1);
+  for(let p=0;p<n;p++){ const used=new Set([...adj[p]].map(q=>col[q])); let c=p%PALETTE.length; for(let k=0;k<PALETTE.length&&used.has(c);k++) c=(c+1)%PALETTE.length; col[p]=c; }
+  // فئات: بلا تكرار، ثم الأقل استخداماً مع منع تجاور المتماثل قدر الإمكان
+  const pool=shuffle(cats.map(c=>c.id)), cat=[], use={};
+  for(let p=0;p<n;p++){
+    let cand=pool.filter(id=>!(use[id]>0)); if(!cand.length){ const m=Math.min(...pool.map(id=>use[id]||0)); cand=pool.filter(id=>(use[id]||0)===m); }
+    const nonAdj=cand.filter(id=>![...adj[p]].some(q=>q<p&&cat[q]===id)); const pick=(nonAdj.length?nonAdj:cand)[0];
+    cat.push(pick); use[pick]=(use[pick]||0)+1; }
+  // 4 لاعبين أو أقل: توزَّع كل الفئات عليهم حتى لا تنفد فئة في المواجهات الكثيرة
+  const extra=[...Array(n)].map((_,i)=>[cat[i]]);
+  if(n<=4){ const rest=shuffle(cats.map(c=>c.id).filter(id=>!cat.includes(id))); const per=Math.floor(cats.length/n)-1;
+    for(let k=0;k<per;k++) for(let i=0;i<n;i++){ const id=rest.shift(); if(id) extra[i].push(id); } }
+  const players=names.map((nm,i)=>({name:nm,color:PALETTE[col[i]],cat:cat[i],cats:extra[i],defs:0,start:owner.filter(o=>o===i).length,alive:true,
+    st:{duels:0,wins:0,ok:0,bad:0,fast:null,taken:0}}));
+  return {C,R,owner,players,opt:Object.assign(defaults(n),opt||{}),round:0,turnIdx:0,used:new Set(),log:[],biggest:null,over:false};
+}
+// فئة المواجهة القادمة لهذا اللاعب (تتناوب إن كانت له عدة فئات)
+function nextCat(g,p){ const pl=g.players[p]; const c=pl.cats[pl.defs%pl.cats.length]; pl.defs++; return c; }
+const count=(g,p)=>g.owner.reduce((s,o)=>s+(o===p?1:0),0);
+function neighborsOf(g,p){ const s=new Set(); g.owner.forEach((o,i)=>{ if(o===p) nbrs(i,g.C,g.R).forEach(j=>{ const q=g.owner[j]; if(q!==p&&g.players[q].alive) s.add(q); }); });
+  if(!s.size) g.players.forEach((pl,q)=>{ if(q!==p&&pl.alive) s.add(q); }); return [...s]; }
+function alive(g){ return g.players.map((p,i)=>p.alive?i:-1).filter(i=>i>=0); }
+function nextChallenger(g){ const a=alive(g); if(g.opt.order==='turns'){ const p=a[g.turnIdx%a.length]; g.turnIdx++; return p; } return a[Math.floor(Math.random()*a.length)]; }
+// نقل الملكية. يرجع قائمة المربعات المنقولة
+function capture(g,win,lose){
+  let moved=[];
+  if(g.opt.capture==='full'){ g.owner.forEach((o,i)=>{ if(o===lose){ g.owner[i]=win; moved.push(i);} }); }
+  else { const k=Math.ceil(g.players[lose].start/4);
+    while(moved.length<k){ const fr=[]; g.owner.forEach((o,i)=>{ if(o===lose&&nbrs(i,g.C,g.R).some(j=>g.owner[j]===win)) fr.push(i); });
+      let pickList=fr.length?fr:g.owner.map((o,i)=>o===lose?i:-1).filter(i=>i>=0); if(!pickList.length) break;
+      const c=pickList[Math.floor(Math.random()*pickList.length)]; g.owner[c]=win; moved.push(c); } }
+  if(count(g,lose)===0) g.players[lose].alive=false;
+  g.players[win].alive=true;
+  g.players[win].st.taken+=moved.length;
+  if(!g.biggest||moved.length>g.biggest.n) g.biggest={n:moved.length,by:win,from:lose};
+  g.round++; return moved;
+}
+function winner(g){ // يرجع رقم الفائز أو -1
+  const a=alive(g), total=g.owner.length;
+  if(a.length===1) return a[0];
+  for(const p of a) if(count(g,p)*100>=g.opt.winPct*total) return p;
+  if(g.opt.rounds&&g.round>=g.opt.rounds){ const s=a.map(p=>[p,count(g,p)]).sort((x,y)=>y[1]-x[1]); if(s[0][1]>s[1][1]) return s[0][0]; return -2; /* تعادل → فاصلة */ }
+  return -1;
+}
+// تطبيع الإجابة العربية
+function norm(s){ return String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .replace(/[٫,]/g,'.').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[«»"'؟?!،:؛\-–—_()]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/^ال(?=..)/,'')).join(' ').trim(); }
+function matches(input,q){ const x=norm(input); return [q.a,...(q.alt||[])].some(v=>norm(v)===x); }
+// سحب سؤال من فئة المواجهة بلا تكرار في المباراة.
+// lvl: e | m | mix. عند نفاد الفئة: «معلومات عامة» بوضوح، ولا رياضيات إلا لفئتها
+function catSize(c){ return (c.e||[]).length+(c.m||[]).length; }
+function draw(g,CATS,genMath,catId,lvl){
+  lvl=lvl||'mix';
+  const fromCat=id=>{ const c=CATS.find(c=>c.id===id); if(!c) return null;
+    const pool=l=>(c[l]||[]).map((q,i)=>[q,id+':'+l+':'+i,l]).filter(([,k])=>!g.used.has(k));
+    let order = lvl==='e'?['e','m'] : lvl==='m'?['m','e'] : (Math.random()<.5?['e','m']:['m','e']);
+    let left=pool(order[0]); if(!left.length) left=pool(order[1]);
+    if(!left.length) return c.gen?genMath():null;
+    const [q,k,l]=left[Math.floor(Math.random()*left.length)]; g.used.add(k);
+    return {t:q[0],a:q[1],alt:q[2]||[],e:q[3]||'',m:q[4]||null,cat:id,lvl:l}; };
+  let q=fromCat(catId); if(q) return q;
+  const left=id=>{ const c=CATS.find(c=>c.id===id); return ['e','m'].reduce((s,l)=>s+(c[l]||[]).filter((_,i)=>!g.used.has(id+':'+l+':'+i)).length,0); };
+  const others=CATS.filter(c=>c.id!==catId&&!c.gen).sort((a,b)=>(b.id==='gen')-(a.id==='gen')||left(b.id)-left(a.id));
+  for(const c of others){ if(left(c.id)>0){ q=fromCat(c.id); if(q) return Object.assign(q,{fallback:true}); } }
+  // نفد البنك كله: يعاد تدوير فئة المواجهة
+  [...g.used].filter(k=>k.startsWith(catId+':')).forEach(k=>g.used.delete(k));
+  q=fromCat(catId); return Object.assign(q||genMath(),{recycled:true});
+}
+if(typeof module!=='undefined') module.exports={nextCat,catSize,partition,newGame,count,neighborsOf,alive,nextChallenger,capture,winner,norm,matches,draw,defaults,PALETTE};
+// ===== المواجهة =====
+// mode: speed | rot | clock | buzz
+function newDuel(a,b,cfg){ return {a,b,turn:0,err:[0,0],pts:[0,0],clock:[cfg.clock*1000,cfg.clock*1000],ok:[0,0],bad:[0,0],
+  asked:0,buzz:null,tried:[false,false],done:false,win:null}; }
+// يحكم على الإجابة الحالية. r: ok | bad | timeout | pass. يرجع {next} = هل نحتاج سؤالاً جديداً
+function judge(d,cfg,r){
+  if(d.done) return {next:false};
+  const o=x=>1-x;
+  if(cfg.mode==='buzz'){
+    if(r==='timeout'||d.buzz===null){ d.asked++; d.tried=[false,false]; d.buzz=null; return {next:true}; }
+    const p=d.buzz;
+    if(r==='ok'){ d.pts[p]++; d.ok[p]++; d.asked++; d.tried=[false,false]; d.buzz=null;
+      if(d.pts[p]>=cfg.target){ d.done=true; d.win=p; } else capCheck(d); return {next:!d.done}; }
+    d.bad[p]++; d.tried[p]=true;
+    if(!d.tried[o(p)]){ d.buzz=o(p); return {next:false}; }
+    d.asked++; d.tried=[false,false]; d.buzz=null; capCheck(d); return {next:!d.done};
+  }
+  if(cfg.mode==='clock'){
+    const p=d.turn;
+    if(r==='ok'){ d.ok[p]++; d.turn=o(p); d.asked++; return {next:true}; }
+    if(r==='timeout'){ d.clock[p]=0; d.done=true; d.win=o(p); return {next:false}; }
+    d.bad[p]++; d.clock[p]-=cfg.penalty*1000; d.asked++;
+    if(d.clock[p]<=0){ d.clock[p]=0; d.done=true; d.win=o(p); return {next:false}; }
+    return {next:true};
+  }
+  const p=d.turn; d.asked++;
+  if(r==='ok'){ d.ok[p]++; }
+  else { d.bad[p]++; d.err[p]++; if(d.err[p]>=cfg.errors){ d.done=true; d.win=o(p); return {next:false}; } }
+  d.turn=o(p); capCheck(d); return {next:!d.done};
+}
+function capCheck(d){ // سقف 20 سؤالاً: الأقل أخطاءً أو الأكثر نقاطاً، والتعادل يستمر حتى يُكسر
+  if(d.asked<20||d.done) return;
+  const sc=[d.pts[0]-d.err[0], d.pts[1]-d.err[1]];
+  if(sc[0]!==sc[1]){ d.done=true; d.win=sc[0]>sc[1]?0:1; }
+}
+if(typeof module!=='undefined') Object.assign(module.exports,{newDuel,judge});
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catName=id=>(CATS.find(c=>c.id===id)||{name:id}).name;
+let S={g:null,cfg:null,phase:'setup',chal:-1,def:-1,duel:null,q:null,deadline:0,left:0,paused:false,muted:false,hist:[],qStart:0,cont:0,lastNames:null,lock:false};
+// ===== الصوت =====
+let AC=null;
+function tone(f,d,type,v){ if(S.muted) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(),gn=AC.createGain();
+  o.type=type||'sine'; o.frequency.value=f; gn.gain.value=v||.15; gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d); o.connect(gn).connect(AC.destination); o.start(); o.stop(AC.currentTime+d);}catch(e){} }
+const sfx={ok:()=>{tone(660,.15,'triangle');setTimeout(()=>tone(990,.2,'triangle'),110);},bad:()=>tone(160,.35,'sawtooth',.12),
+  tick:()=>tone(880,.05,'square',.05),start:()=>[440,550,660].forEach((f,i)=>setTimeout(()=>tone(f,.15,'triangle'),i*120)),
+  take:()=>[392,523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*90)),win:()=>[523,659,784,1046,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.18),i*140))};
+// ===== الإعداد =====
+$('catBox').innerHTML=CATS.map(c=>`<label><input type="checkbox" value="${c.id}" checked> ${esc(c.name)} <small style="color:var(--mute)">${catSize(c)}</small></label>`).join('');
+const names=()=>$('names').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30);
+function autoInfo(){ const n=names().length; if(n<2){$('autoInfo').textContent='أضف لاعبين اثنين على الأقل.';return;}
+  const d=defaults(n), [C,R]=n<=4?[8,6]:n<=8?[12,8]:n<=16?[16,9]:[20,12];
+  $('autoInfo').textContent=`${n} لاعبين · أرضية ${C}×${R} = ${C*R} مربعاً · ${d.capture==='full'?'استحواذ كامل مع إقصاء':'استحواذ جزئي بلا إقصاء'} · `+(n===2?'الفوز بالسيطرة على 80%':d.rounds?`الفوز بأكبر مساحة بعد ${d.rounds} جولة`:'الفوز بالسيطرة الكاملة'); }
+$('names').addEventListener('input',autoInfo); autoInfo();
+{ let n=0,m=0; CATS.forEach(c=>['e','m'].forEach(l=>(c[l]||[]).forEach(q=>{n++; if(q[4]) m++;}))); $('bankInfo').textContent=`${n} سؤالاً في ${CATS.length} فئة، منها ${m} بالصور والأعلام والخرائط`; }
+$('mode').addEventListener('change',()=>{ $('secs').value={speed:10,rot:20,buzz:15,clock:10}[$('mode').value]; });
+function readCfg(){ const num=(id,a,b)=>Math.min(b,Math.max(a,parseInt($(id).value,10)||a));
+  return {mode:$('mode').value,catRule:$('catRule').value,secs:num('secs',3,60),errors:num('errs',1,9),clock:num('clock',10,120),penalty:3,target:num('target',1,15),capture:$('capture').value,cont:$('cont').value,lvl:$('lvl').value}; }
+function startGame(list){
+  const nm=list||names(); if(nm.length<2) return autoInfo();
+  const ex=[...document.querySelectorAll('#catBox input')].filter(i=>i.checked).map(i=>i.value);
+  const cats=CATS.filter(c=>ex.includes(c.id)); if(!cats.length) return;
+  S.cfg=readCfg(); const opt={}; if(S.cfg.capture!=='auto') opt.capture=S.cfg.capture;
+  S.g=newGame(nm,cats,opt); S.lastNames=nm; S.cont=0; show('floor'); sfx.start(); idle(); }
+$('bStart').onclick=()=>startGame();
+$('bNew').onclick=$('bNew2').onclick=()=>{ closeAll(); S.g=null; show('setup'); };
+$('bAgain').onclick=()=>{ closeAll(); startGame(S.lastNames); };
+$('bMute').onclick=()=>{ S.muted=!S.muted; $('bMute').textContent='الصوت: '+(S.muted?'مكتوم':'يعمل'); $('bMute').setAttribute('aria-pressed',S.muted); };
+function show(v){ ['setup','floor'].forEach(x=>$(x).classList.toggle('on',x===v)); S.phase=v; chips(); }
+function closeAll(){ ['duel','result','endv'].forEach(x=>$(x).classList.remove('on')); S.duel=null; }
+function chips(){ const g=S.g; ['cPlayers','cRound','cCtrl'].forEach(id=>$(id).hidden=!g); if(!g) return;
+  const a=alive(g), top=Math.max(...a.map(p=>count(g,p)));
+  $('cPlayers').innerHTML=`<strong>${a.length}</strong> / ${g.players.length} لاعبين`;
+  $('cRound').innerHTML=`الجولة <strong>${g.round+1}</strong>`+(g.opt.rounds?` من ${g.opt.rounds}`:'');
+  $('cCtrl').innerHTML=`أعلى سيطرة <strong>${Math.round(top*100/g.owner.length)}%</strong>`; }
+// ===== الأرضية =====
+function drawBoard(moved){
+  const g=S.g, b=$('board'), bw=$('bw'); if(!g) return;
+  const W=bw.clientWidth, H=innerWidth<=900?W*g.R/g.C:(bw.clientHeight||W*g.R/g.C), cell=Math.max(8,Math.min((W-12)/g.C,(H-12)/g.R)-3);
+  b.style.gridTemplateColumns=`repeat(${g.C},${cell}px)`; b.style.width='auto';
+  const picking=S.phase==='pick', can=picking?new Set(neighborsOf(g,S.chal)):new Set(), mv=new Set(moved||[]);
+  b.classList.toggle('picking',picking);
+  let html=g.owner.map((o,i)=>{ const p=g.players[o]; const cls=['cell']; if(picking&&o===S.chal) cls.push('me'); if(can.has(o)) cls.push('can'); if(mv.has(i)) cls.push('flip');
+    return `<div class="${cls.join(' ')}" data-o="${o}" style="--c:${p.color};${mv.has(i)?`animation-delay:${[...mv].indexOf(i)*45}ms`:''}"></div>`; }).join('');
+  const fs=Math.max(12,Math.min(30,cell*.42));
+  g.players.forEach((p,pi)=>{ if(!p.alive) return; const cells=g.owner.map((o,i)=>o===pi?i:-1).filter(i=>i>=0); if(!cells.length) return;
+    const cx=cells.reduce((s,i)=>s+i%g.C,0)/cells.length, cy=cells.reduce((s,i)=>s+Math.floor(i/g.C),0)/cells.length;
+    const best=cells.reduce((m,i)=>{const d=(i%g.C-cx)**2+(Math.floor(i/g.C)-cy)**2;return d<m[0]?[d,i]:m;},[1e9,cells[0]])[1];
+    const x=6+(best%g.C)*(cell+3)+cell/2, y=6+Math.floor(best/g.C)*(cell+3)+cell/2;
+    const small=cells.length<4||g.players.length>8;
+    html+=`<div class="tag" style="--c:${p.color};left:${x}px;top:${y}px;--fs:${small?fs*.8:fs}px"><b>${esc(p.name)}</b>${small?'':`<span>${esc(catName(p.cat))} · ${cells.length}</span>`}</div>`; });
+  b.innerHTML=html; rank(); chips(); }
+const roB=new ResizeObserver(()=>drawBoard()); roB.observe($('bw'));
+$('board').addEventListener('click',e=>{ const c=e.target.closest('.can'); if(c) pickOpp(+c.dataset.o); });
+function rank(){ const g=S.g; const order=g.players.map((p,i)=>i).sort((x,y)=>count(g,y)-count(g,x));
+  $('rank').innerHTML=order.map(i=>{const p=g.players[i];return `<li class="${p.alive?'':'out'} ${i===S.chal&&S.phase!=='floor'?'cur':''}" style="--c:${p.color}"><span class="dot"></span><span class="nm">${esc(p.name)}<span class="ct">${p.cats.map(c=>esc(catName(c))).join('، ')}</span></span><span class="n">${count(g,i)}</span></li>`;}).join(''); }
+function setActions(msg,act,fn,alt,altFn,opps){ $('msg').textContent=msg; $('bAct').textContent=act; $('bAct').onclick=fn; $('bAct').hidden=!act;
+  $('bAlt').hidden=!alt; if(alt){$('bAlt').textContent=alt;$('bAlt').onclick=altFn;}
+  $('opps').innerHTML=(opps||[]).map(q=>`<button data-o="${q}" style="--c:${S.g.players[q].color}">${esc(S.g.players[q].name)}</button>`).join('');
+  [...$('opps').children].forEach(bt=>bt.onclick=()=>pickOpp(+bt.dataset.o)); }
+function idle(){ S.phase='floor'; S.chal=-1; S.lock=false; drawBoard();
+  const w=winner(S.g); if(w>=0) return endGame(w); if(w===-2) return tieBreak();
+  const turns=S.g.opt.order==='turns';
+  setActions(turns?'الدور التالي حسب الترتيب':'من يبدأ التحدي؟', turns?'التالي':'دوّر العجلة', spin, 'إنهاء المباراة', ()=>endGame(-1)); }
+function spin(){ if(S.lock||S.phase!=='floor') return; const g=S.g, a=alive(g), pick=nextChallenger(g); S.lock=true; S.phase='spin'; setActions('العجلة تدور…','',null);
+  if(g.opt.order==='turns'){ S.chal=pick; return choose(); }
+  let k=0, steps=14+Math.floor(Math.random()*6), i=0;
+  const run=()=>{ const p=a[i%a.length]; i++; S.chal=p; S.phase='spin'; drawBoardSpin(p); sfx.tick();
+    if(++k<steps) setTimeout(run,60+k*14); else { S.chal=pick; choose(); } }; run(); }
+function drawBoardSpin(p){ [...$('board').children].forEach(c=>{ if(c.classList.contains('cell')) c.style.opacity=(+c.dataset.o===p)?1:.3; }); $('msg').textContent='العجلة: '+S.g.players[p].name+'…'; }
+function choose(){ S.phase='pick'; S.lock=false; const g=S.g, opp=neighborsOf(g,S.chal); drawBoard();
+  setActions(`${g.players[S.chal].name}: اختر خصماً من المناطق المضيئة`,'',null,'إلغاء',idle,opp); }
+function pickOpp(q){ if(S.phase!=='pick'||q===S.chal||!S.g.players[q].alive) return; const g=S.g; S.def=q; const cat=peekCat();
+  S.phase='confirm'; setActions(`${g.players[S.chal].name} يتحدى ${g.players[q].name} في «${catName(cat)}»`,'ابدأ المواجهة',()=>{ if(S.cfg.catRule!=='rand') duelCat(); startDuel(cat); },'تغيير الخصم',choose); }
+function peekCat(){ const g=S.g, r=S.cfg.catRule, p=g.players[r==='chal'?S.chal:S.def]; if(r==='rand') return (S.randCat=duelCat()); return p.cats[p.defs%p.cats.length]; }
+function duelCat(){ const g=S.g, r=S.cfg.catRule; if(r==='chal') return nextCat(g,S.chal); if(r==='rand'){ const ids=[...new Set(g.players.flatMap(p=>p.cats))]; return ids[Math.floor(Math.random()*ids.length)]; } return nextCat(g,S.def); }
+// ===== المواجهة =====
+function startDuel(cat){ const g=S.g; if(S.phase!=='confirm'&&S.phase!=='tie'||S.chal===S.def||!g.players[S.chal].alive||!g.players[S.def].alive) return; setActions('المواجهة جارية…','',null); S.duel=newDuel(S.chal,S.def,S.cfg); S.duel.cat=cat; S.hist=[]; S.paused=false;
+  g.players[S.chal].st.duels++; g.players[S.def].st.duels++; $('duel').classList.add('on'); S.phase='count'; preload(cat);
+  let n=3; const step=()=>{ $('qbox').innerHTML=`<div class="count">${n}</div>`; renderSides(); $('host').innerHTML=''; tone(n?520:880,.18,'triangle');
+    if(n--) setTimeout(step,700); else { S.phase='duel'; nextQ(); } }; step(); }
+const BAD=new Set();
+function nextQ(tries){ const d=S.duel; if(!d) return; tries=tries||0;
+  let q=draw(S.g,CATS,genMath,d.cat,S.cfg.lvl); while(q.m&&BAD.has(q.m.src)&&tries<20){ tries++; q=draw(S.g,CATS,genMath,d.cat,S.cfg.lvl); }
+  S.q=q; (window.__qlog=window.__qlog||[]).push([d.cat,q.cat,q.t+(q.e||'')+(q.m?q.m.src:'')]);
+  const go=()=>{ if(S.duel!==d||S.q!==q) return; S.lock=false; S.qStart=performance.now(); S.left=S.cfg.secs*1000; S.deadline=S.qStart+S.left; S.lastT=performance.now(); renderDuel(''); };
+  if(!q.m) return go();
+  S.lock=true; $('qbox').innerHTML='<div class="loading">جارٍ تحميل الصورة…</div>';
+  const im=new Image(); let done=false;
+  const ok=()=>{ if(done) return; done=true; go(); };
+  const fail=()=>{ if(done) return; done=true; BAD.add(q.m.src); (window.__imgfail=window.__imgfail||[]).push(q.m.src); S.lock=false; if(S.duel===d) nextQ(tries+1); };
+  im.onload=ok; im.onerror=fail; setTimeout(fail,8000); im.src=q.m.src; if(im.complete&&im.naturalWidth) ok(); }
+function preload(cat){ const c=CATS.find(c=>c.id===cat); if(!c) return; ['e','m'].forEach(l=>(c[l]||[]).forEach(q=>{ if(q[4]){ const i=new Image(); i.src=q[4].src; } })); }
+function renderSides(){ const g=S.g,d=S.duel,cfg=S.cfg; [['sA',d.a,0],['sB',d.b,1]].forEach(([id,p,k])=>{ const pl=g.players[p];
+  const act=S.phase==='duel'&&(cfg.mode==='buzz'?d.buzz===k:d.turn===k);
+  let meta=cfg.mode==='buzz'?`<span class="clk">${d.pts[k]}</span> / ${cfg.target} نقاط`:cfg.mode==='clock'?`<span class="clk">${(d.clock[k]/1000).toFixed(1)}</span> ثانية`:
+    `<span class="lives">${[...Array(cfg.errors)].map((_,i)=>`<i class="${i<d.err[k]?'x':''}"></i>`).join('')}</span> صح ${d.ok[k]}`;
+  $(id).className='side'+(act?' act':''); $(id).style.setProperty('--c',pl.color);
+  $(id).innerHTML=`<div class="who">${esc(pl.name)}</div><div class="meta">${k===0?'المتحدي':'المدافع'} · ${meta}</div>`; }); }
+function renderDuel(rev,cls){ const d=S.duel,q=S.q,cfg=S.cfg,g=S.g; renderSides();
+  const who=cfg.mode==='buzz'?(d.buzz===null?'من يضغط أولاً؟':'يجيب: '+g.players[d.buzz===0?d.a:d.b].name):'يجيب: '+g.players[d.turn===0?d.a:d.b].name;
+  $('qbox').innerHTML=`<div class="qcat">${esc(catName(d.cat))}${q.cat!==d.cat?` <span class="fb">· نفدت أسئلتها، هذا السؤال من «${esc(catName(q.cat))}»</span>`:q.recycled?' <span class="fb">· سؤال معاد</span>':''}</div><div class="qnum">سؤال ${d.asked+1}</div>
+    ${q.m?`<div class="qin"><div class="qt sm">${esc(q.t)}</div><div class="qmedia ${q.m.k}"><img src="${esc(q.m.src)}" alt=""></div><div class="qbot">${q.m.cr?`<div class="cr">صورة: <bdi>${esc(q.m.cr)}</bdi> · ويكيميديا كومنز</div>`:''}<div class="reveal ${cls||''}">${rev?esc(rev):esc(who)}</div></div></div>`
+      :`<div class="qin txt">${q.e?`<div class="qe">${q.e}</div>`:''}<div class="qt">${esc(q.t)}</div><div class="reveal ${cls||''}">${rev?esc(rev):esc(who)}</div></div>`}<div class="bar"><i id="tbar"></i></div>`;
+  const nameA=esc(g.players[d.a].name), nameB=esc(g.players[d.b].name);
+  let h=''; if(cfg.mode==='buzz'&&d.buzz===null) h+=`<button data-k="buzzA">ضغط ${nameA}<kbd>A</kbd></button><button data-k="buzzB">ضغط ${nameB}<kbd>L</kbd></button><button data-k="timeout">لا أحد</button>`;
+  else { h+=`<button class="okb" data-k="ok">✔ صحيح<kbd>1</kbd></button><button class="badb" data-k="bad">✖ خطأ<kbd>2</kbd></button>`; if(cfg.mode==='clock') h+=`<button data-k="pass">تمرير −3ث<kbd>3</kbd></button>`; }
+  h+=`<button data-k="skip">تخطي بلا عقوبة</button><button data-k="pause">${S.paused?'استئناف':'إيقاف'}<kbd>P</kbd></button><button data-k="undo" ${S.hist.length?'':'disabled'}>تراجع</button><button data-k="peek">الإجابة</button><span class="ans" id="ans"></span>`;
+  $('host').innerHTML=h; }
+$('host').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) act(b.dataset.k); });
+document.addEventListener('keydown',e=>{ if(S.phase!=='duel'||e.target.matches('input,textarea,select')) return;
+  const k={'1':'ok','2':'bad','3':'pass','p':'pause','P':'pause','a':'buzzA','A':'buzzA','l':'buzzB','L':'buzzB'}[e.key]; if(k){e.preventDefault();act(k);} });
+function snap(){ S.hist.push(JSON.stringify({d:S.duel,q:S.q,used:[...S.g.used],st:S.g.players.map(p=>p.st)})); if(S.hist.length>30) S.hist.shift(); }
+function act(k){ const d=S.duel,cfg=S.cfg,g=S.g; if(!d||S.phase!=='duel'||S.lock) return;
+  if(k==='peek'){ $('ans').textContent='الإجابة: '+S.q.a; return; }
+  if(k==='pause'){ if(S.paused){ S.deadline=performance.now()+S.left; S.paused=false; } else { S.left=Math.max(0,S.deadline-performance.now()); S.paused=true; } return renderDuel(S.paused?'متوقف':''); }
+  if(k==='undo'){ const h=S.hist.pop(); if(!h) return; const o=JSON.parse(h); S.duel=Object.assign(S.duel,o.d); S.q=o.q; g.used=new Set(o.used); g.players.forEach((p,i)=>p.st=o.st[i]); S.deadline=performance.now()+cfg.secs*1000; return renderDuel('تم التراجع'); }
+  if(k==='skip'){ snap(); nextQ(); return; }
+  if(k==='buzzA'||k==='buzzB'){ if(cfg.mode!=='buzz'||d.buzz!==null) return; d.buzz=k==='buzzA'?0:1; tone(700,.12,'square',.1); S.deadline=performance.now()+cfg.secs*1000; return renderDuel(''); }
+  if(k==='pass'&&cfg.mode!=='clock') return;
+  if(S.paused) return;
+  snap(); const who=cfg.mode==='buzz'?d.buzz:d.turn, pid=who===0?d.a:d.b, ms=performance.now()-S.qStart;
+  if(k==='ok'){ const st=g.players[pid].st; st.ok++; if(st.fast===null||ms<st.fast) st.fast=ms; sfx.ok(); }
+  else if(k==='bad'||k==='timeout'||k==='pass'){ if(who!==null&&who!==undefined) g.players[pid].st.bad++; sfx.bad(); }
+  const prevBuzz=d.buzz, res=judge(d,cfg,k==='pass'?'bad':k);
+  const ansTxt=(k==='ok'?'✔ ':'✖ ')+'الإجابة: '+S.q.a;
+  if(d.done){ renderDuel(ansTxt,k==='ok'?'ok':'bad'); S.lock=true; return setTimeout(endDuel,1200); }
+  if(res.next){ S.lock=true; renderDuel(ansTxt,k==='ok'?'ok':'bad'); setTimeout(()=>{ S.lock=false; if(S.duel) nextQ(); },cfg.mode==='rot'?1500:850); }
+  else { S.deadline=performance.now()+cfg.secs*1000; renderDuel(cfg.mode==='buzz'&&prevBuzz!==d.buzz?'خطأ — الفرصة للآخر':'','bad'); }
+}
+function loop(now){ requestAnimationFrame(loop); const d=S.duel; if(!d||S.phase!=='duel'||S.paused||S.lock) return;
+  const cfg=S.cfg;
+  if(cfg.mode==='clock'){ const dt=Math.min(100,now-(S.lastT||now)); S.lastT=now; d.clock[d.turn]-=dt;
+    const el=$('sA').querySelector('.clk'), el2=$('sB').querySelector('.clk'); if(el) el.textContent=(d.clock[0]/1000).toFixed(1); if(el2) el2.textContent=(d.clock[1]/1000).toFixed(1);
+    const bar=$('tbar'); if(bar) bar.style.width=Math.max(0,d.clock[d.turn]/(cfg.clock*10))+'%';
+    if(d.clock[d.turn]<=0){ snap(); g_bad(); judge(d,cfg,'timeout'); sfx.bad(); S.lock=true; renderDuel('انتهى الوقت','bad'); setTimeout(endDuel,1200); } return; }
+  S.lastT=now; const left=S.deadline-now, bar=$('tbar'); if(bar) bar.style.width=Math.max(0,left/(cfg.secs*10))+'%';
+  if(left<=0){ if(cfg.mode==='buzz'&&d.buzz===null){ act('timeout'); } else act('bad'); }
+}
+function g_bad(){ const d=S.duel; S.g.players[d.turn===0?d.a:d.b].st.bad++; }
+requestAnimationFrame(loop);
+function endDuel(){ S.lock=false; const g=S.g,d=S.duel; if(!d||!d.done) return; const W=d.win===0?d.a:d.b, L=d.win===0?d.b:d.a;
+  $('duel').classList.remove('on'); S.duel=null; g.players[W].st.wins++;
+  const before=count(g,L), mv=capture(g,W,L); g.log.push({w:W,l:L,n:mv.length});
+  $('rBig').textContent=g.players[W].name+' يفوز!'; $('rSub').textContent=g.players[L].alive?`استحوذ على ${mv.length} مربعات من ${g.players[L].name}`:`استحوذ على أرض ${g.players[L].name} كاملة (${before} مربعاً) — ${g.players[L].name} خارج المباراة`;
+  $('result').style.setProperty('--c',g.players[W].color); $('rBig').style.color=g.players[W].color; $('result').classList.add('on'); sfx.win();
+  setTimeout(()=>{ $('result').classList.remove('on'); S.phase='floor'; drawBoard(mv); sfx.take();
+    setTimeout(()=>afterWin(W),mv.length*45+700); },1800); }
+function afterWin(W){ const g=S.g, w=winner(g); if(w!==-1) return idle();
+  if(S.cfg.cont==='ask'&&g.opt.order==='wheel'&&S.cont<1&&g.players[W].alive){ S.chal=W;
+    setActions(`${g.players[W].name}: تواصل التحدي أم ترجع؟`,'أواصل',()=>{S.cont++;choose();},'أرجع',()=>{S.cont=0;idle();}); }
+  else { S.cont=0; idle(); } }
+function tieBreak(){ const g=S.g, a=alive(g).map(p=>[p,count(g,p)]).sort((x,y)=>y[1]-x[1]);
+  S.chal=a[0][0]; S.def=a[1][0]; g.opt.rounds=0;
+  S.phase='tie'; setActions(`تعادل! مواجهة فاصلة بين ${g.players[S.chal].name} و ${g.players[S.def].name}`,'ابدأ الفاصلة',()=>{ g.opt.rounds=g.round+1; startDuel('gen'); }); }
+function endGame(w){ const g=S.g; g.over=true; const a=g.players.map((p,i)=>i).sort((x,y)=>count(g,y)-count(g,x)); if(w<0) w=a[0];
+  $('eBig').textContent='الأرض لـ '+g.players[w].name; $('eBig').style.color=g.players[w].color;
+  $('eSub').textContent=`سيطر على ${count(g,w)} من ${g.owner.length} مربعاً (${Math.round(count(g,w)*100/g.owner.length)}%) في ${g.round} مواجهة`;
+  $('eTab').innerHTML='<thead><tr><th>#</th><th>اللاعب</th><th class="num">المربعات</th><th class="num">مواجهات</th><th class="num">نسبة الفوز</th><th class="num">صح</th><th class="num">خطأ</th></tr></thead><tbody>'+
+    a.map((i,r)=>{const p=g.players[i],s=p.st;return `<tr><td>${r+1}</td><td><span class="dot" style="--c:${p.color};display:inline-block;vertical-align:middle;margin-inline-end:6px"></span>${esc(p.name)}</td><td class="num">${count(g,i)}</td><td class="num">${s.duels}</td><td class="num">${s.duels?Math.round(s.wins*100/s.duels)+'%':'—'}</td><td class="num">${s.ok}</td><td class="num">${s.bad}</td></tr>`;}).join('')+'</tbody>';
+  const f=[]; const fast=g.players.map((p,i)=>[i,p.st.fast]).filter(x=>x[1]!==null).sort((x,y)=>x[1]-y[1])[0];
+  if(fast) f.push(`أسرع إجابة: <b>${esc(g.players[fast[0]].name)}</b> في ${(fast[1]/1000).toFixed(1)} ثانية`);
+  const most=g.players.map((p,i)=>[i,p.st.duels]).sort((x,y)=>y[1]-x[1])[0]; if(most&&most[1]) f.push(`أكثر من خاض مواجهات: <b>${esc(g.players[most[0]].name)}</b> (${most[1]})`);
+  if(g.biggest) f.push(`أكبر استحواذ: <b>${esc(g.players[g.biggest.by].name)}</b> أخذ ${g.biggest.n} مربعاً من ${esc(g.players[g.biggest.from].name)}`);
+  g.log.length&&f.push(`عدد المواجهات: <b>${g.log.length}</b>`);
+  $('eFacts').innerHTML=f.map(x=>`<li>${x}</li>`).join('')||'<li>لم تُلعب مواجهات.</li>';
+  $('endv').classList.add('on'); sfx.win(); }
+window.__chk=()=>S.g?S.g.players.every((p,i)=>p.alive===(count(S.g,i)>0)):true;
+// حفظ الحالة عند تحديث الصفحة
+window.claude?.hot?.snapshot?.(()=>S.g?{g:Object.assign({},S.g,{used:[...S.g.used]}),cfg:S.cfg,names:S.lastNames}:{});
+const boot=data=>{ if(data&&data.g){ S.g=Object.assign(data.g,{used:new Set(data.g.used)}); S.cfg=data.cfg; S.lastNames=data.names; show('floor'); idle(); } };
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
