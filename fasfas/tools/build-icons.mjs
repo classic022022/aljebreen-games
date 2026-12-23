@@ -1,0 +1,8 @@
+import fs from 'node:fs';
+const names = `flag-banner soccer-ball sword film-slate music-notes lightbulb basketball television game-controller car-profile fork-knife balloon brain barbell detective monitor-play mosque puzzle-piece
+chat-text list-checks check-square image identification-card speaker-high video mask-happy sort-ascending images eye stairs users-three arrows-clockwise magnifying-glass shuffle gift coins lock-key
+play pause check x arrow-counter-clockwise arrow-right arrow-left house gear trophy clock-counter-clockwise chart-bar squares-four plus minus trash pencil-simple copy whatsapp-logo qr-code users crown sun moon speaker-slash sparkle timer fast-forward dots-three-outline-vertical shield-check sign-out upload-simple download-simple warning caret-down wifi-slash link-simple question lightning confetti couch globe-simple hand-tap flag-checkered user warning-circle robot floppy-disk funnel star`.split(/\s+/);
+const out = {}, miss = [];
+const BOLD = new Set('check x plus minus arrow-right arrow-left arrows-clockwise shuffle magnifying-glass caret-down arrow-counter-clockwise sort-ascending'.split(' '));
+for (const n of names) { const w = BOLD.has(n) ? 'bold' : 'fill', f = `node_modules/@phosphor-icons/core/assets/${w}/${n}-${w}.svg`; if (!fs.existsSync(f)) { miss.push(n); continue; } out[n] = fs.readFileSync(f, 'utf8').replace(/^<svg[^>]*>|<\/svg>$/g, ''); }
+fs.writeFileSync('public/ui/icons.js', '// أيقونات Phosphor (رخصة MIT) مولّدة بـ tools/build-icons.mjs\nexport const ICONS = ' + JSON.stringify(out) + ';\n'); console.log(Object.keys(out).length, 'missing', miss);

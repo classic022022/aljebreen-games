@@ -1,0 +1,38 @@
+import { html, render, useEffect, useApp, state, update, db, go, applyPrefs, Dialog, Icon, toast, ask, Logo } from './ui/lib.js';
+import { Play, Over } from './ui/play.js'; import { Setup, startLocal, randomCats } from './ui/setup.js'; import { Join, Lobby } from './ui/room.js';
+import { Home, Bank, History, Stats, Settings, Help, Tours, NewTour, Tour, finishFixture } from './ui/pages.js';
+
+function Match() {
+  const { match: m, room } = useApp(); if (!m) { return html`<${Home}/>`; }
+  const online = m === room, tour = m.view?.tournament;
+  const exit = async () => { if (m.view.phase !== 'over' && !await ask({ title: 'تطلع من المباراة؟', text: online ? 'المباراة تكمل عند الباقين، وتقدر ترجع من الرئيسية.' : 'تنحفظ وتكملونها من الرئيسية.', yes: 'اطلع' })) return; const c = db.get('room'); m.leave(); if (online && c && m.view.phase !== 'over') db.set('room', c); go(tour ? 'tour' : 'home', tour ? { id: tour.id } : {}); };
+  const again = online ? (m.role === 'host' ? () => m.lobby('again') : null) : tour ? null : () => { const s = m.setup || db.get('lastSetup'); m.leave(); if (s) startLocal({ ...s, cats: s.mode === 'classic' ? s.cats : s.cats }); else go('setup'); };
+  return html`<${Play} m=${m} exit=${exit} over=${html`<${Over} v=${m.view} onAgain=${again} onHome=${exit} extra=${tour && html`<button type="button" class="btn main big" onClick=${() => { m.leave(); go('tour', { id: tour.id }); }}><${Icon} n="trophy"/><span>جدول البطولة</span></button>`}/>`}/>`;
+}
+const Room = () => { const { room } = useApp(); if (!room?.room) return html`<${Home}/>`; return room.room.phase === 'lobby' ? html`<${Lobby} r=${room}/>` : room.view ? html`<${Match}/>` : null; };
+const S = { home: Home, setup: Setup, match: Match, room: Room, join: Join, bank: Bank, history: History, stats: Stats, settings: Settings, help: Help, tours: Tours, newtour: NewTour, tour: Tour };
+
+function App() {
+  const a = useApp(); const C = S[a.screen] || Home;
+  return html`<${C} key=${a.screen}/><${Dialog}/>${a.toast && html`<div class=${'toast' + (a.toast.bad ? ' bad' : '')} role="status">${a.toast.text}</div>`}${a.busy && html`<div class="veil"><div class="busy"><${Logo} s=${60}/><p>${a.busy}</p></div></div>`}`;
+}
+addEventListener('popstate', e => { const s = e.state?.screen; if (state.dialog) return update({ dialog: null }); if (['match', 'room'].includes(state.screen) && state.match?.view?.phase !== 'over' && (state.match || state.room)) { history.pushState({ screen: state.screen }, '', '#' + state.screen); toast('للخروج استخدموا زر الخيارات'); return; } update({ screen: ['match', 'room'].includes(s) ? 'home' : s || 'home', params: e.state?.params || {} }); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); update({ installer: e }); });
+addEventListener('unhandledrejection', e => console.error(e.reason));
+
+applyPrefs();
+(async () => {
+  const root = document.getElementById('app');
+  try {
+    const data = await (await fetch('bank.json')).json();
+    const cats = [...data.categories].sort((a, b) => a.order - b.order), on = new Set(cats.filter(c => c.active !== false).map(c => c.id));
+    Object.assign(state, { cats, bank: new Map(data.questions.filter(q => q.status === 'approved' && on.has(q.cat)).map(q => [q.id, q])), rules: data.rules || null });
+    // إعادة ربط نتيجة مباراة بطولة استُكملت بعد إعادة فتح المتصفح
+    const { LocalMatch } = await import('./ui/driver.js'); const base = LocalMatch.prototype.emit; LocalMatch.prototype.emit = function () { this.onOver ||= finishFixture; base.call(this); };
+    root.textContent = ''; render(html`<${App}/>`, root);
+    const code = new URLSearchParams(location.search).get('room'), invited = /^\d{6}$/.test(code || ''); if (invited) update({ busy: 'نوصلك بالغرفة' });
+    const probe = async (n = invited ? 6 : 2) => { for (let i = 0; i < n; i++) { try { const r = await fetch('api/health', { cache: 'no-store' }); if (r.status === 404) break; const j = await r.json(); if (j?.app === 'fasfas') return true; } catch {} await new Promise(r => setTimeout(r, 1500 * (i + 1))); } return false; };
+    probe().then(on => { if (on) update({ server: true }); if (invited) { update({ busy: null }); history.replaceState({}, '', location.pathname); if (on) go('join', { code }); else toast('ما قدرنا نوصل للخادم. جرّبوا فتح الرابط مرة ثانية', true); } });
+  } catch (e) { console.error(e); root.innerHTML = '<p class="boot">تعذّر تحميل الأسئلة. تأكدوا من الاتصال ثم أعيدوا فتح الصفحة.</p>'; }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

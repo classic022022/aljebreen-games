@@ -1,0 +1,374 @@
+saudi01|Riyadh|capital
+saudi02|Jeddah|Jeddah
+saudi03|Saudi National Day|23 September
+saudi04|Saudi Arabia|Red Sea
+saudi06|Founding Day (Saudi Arabia)|22 February|February 22
+saudi07|Provinces of Saudi Arabia|13
+saudi08|Al-Ula|AlUla|Al-Ula
+saudi09|King Fahd's Fountain|Jeddah
+saudi10|At-Turaif District|World Heritage
+saudi11|Northern Borders Province|Arar
+saudi13|Hegra (Mada'in Salih)|first
+saudi14|Masmak Fort|Riyadh
+saudi15|Unification of Saudi Arabia|1932
+saudi16|Jabal Sawda|Asir|Aseer
+saudi17|Rub' al Khali|largest
+saudi19|Dammam No. 7|commercial
+saudi21|Sakakah|Al-Jawf|al-Jouf|Jawf
+saudi22|King Saud University|1957
+saudi23,saudi25|Sultan bin Salman Al Saud|first
+saudi24|Al-Ahsa Oasis|UNESCO
+saudi26|Rayyanah Barnawi|first
+saudi27|Battle of Riyadh (1902)|1902
+saudi29|Ḥimā Cultural Area|Najran
+saudi30|'Uruq Bani Ma'arid|2023|first
+football03,football04|2022 FIFA World Cup|Argentina
+football05,football18|Brazil national football team|five|2014
+football07|Al Hilal SFC|Hilal
+football09|Cristiano Ronaldo|Al.Nassr
+football08|Penalty kick (association football)|11 m|12 yards
+football11|Kylian Mbappé|Golden Boot
+football12|Camp Nou|Barcelona
+football13|Salem Al-Dawsari|Argentina
+football14|1930 FIFA World Cup|Uruguay
+football15|Morocco national football team|semi
+football16|Saeed Al-Owairan|Belgium
+football17|Croatia national football team|2018
+football19|Just Fontaine|13|thirteen
+football20|You'll Never Walk Alone|Liverpool
+football21|UEFA Euro 2004|Greece
+football22|Lev Yashin|only goalkeeper
+football23|Zinedine Zidane|three
+football24|Hervé Renard|Saudi Arabia
+football25|Andrés Iniesta|World Cup
+football26|2007 AFC Asian Cup|Iraq
+football27|1984 AFC Asian Cup|Saudi Arabia
+football28|Geoff Hurst|hat-trick
+football29|Maracanã Stadium|Rio de Janeiro
+football30|Pelé|three
+football01|Association football|45|90
+football02|Penalty card|red
+football10|Corner kick|directly
+anime01,anime19,anime27|One Piece|Oda
+anime02|Pikachu|Pok
+anime03|Captain Tsubasa|football
+anime04,anime20|Dragon Ball|Toriyama
+anime05,anime17|Naruto Uzumaki|Nine-Tail|fox
+anime06,anime14|Hunter × Hunter|Gon
+anime07,anime26|Attack on Titan|Eren
+anime08,anime15|Demon Slayer: Kimetsu no Yaiba|Tanjiro
+anime09|Roronoa Zoro|three|sword
+anime10|Jimmy Kudo|Shinichi
+anime11|Goku|Saiyan
+anime12|Spy × Family|telepath
+anime13,anime25|Naruto|Kishimoto
+anime16|Light Yagami|Death Note
+anime21|Spirited Away|Miyazaki
+anime22|Alphonse Elric|brother
+anime23|Sasuke Uchiha|Uchiha
+anime29|Bleach (manga)|Kubo
+anime28|Ichigo Kurosaki|Bleach
+anime30|Vegeta|prince
+hollywood01|Hogwarts|school
+hollywood02|Spider-Man|Peter Parker
+hollywood03|Elsa (Frozen)|ice|snow
+hollywood05|Gotham City|Batman
+hollywood06|Woody (Toy Story)|cowboy
+hollywood07,hollywood21|Titanic (1997 film)|Cameron
+hollywood08|Jack Sparrow|Depp
+hollywood09|Forrest Gump|Hanks
+hollywood10|Avatar (2009 film)|Pandora
+hollywood11|Robert Downey Jr.|Iron Man
+hollywood13|Neo (The Matrix)|Reeves
+hollywood14|Infinity Gems|six
+hollywood15|Joker (2019 film)|Phoenix
+hollywood16|Inception|Nolan
+hollywood17|Parasite (2019 film)|first
+hollywood18|Jurassic Park (film)|Spielberg
+hollywood19|Gladiator (2000 film)|Crowe
+hollywood20|Oppenheimer (film)|Murphy
+hollywood22|Walter White (Breaking Bad)|Breaking Bad
+hollywood23|Friends|Central Perk
+hollywood24|Star Wars (film)|Lucas
+hollywood25,hollywood26|The Godfather|Coppola
+hollywood27|Psycho (1960 film)|Hitchcock
+hollywood28|The Shining (film)|Overlook
+hollywood29|Christopher Nolan|Memento
+hollywood30|The Lion King|1994
+cartoon16|Timon and Pumbaa|warthog
+cartoon20|Mufasa|Simba
+songs01|Mohammed Abdu|Artist of|Arab
+songs02|Umm Kulthum|Star of the|Kawkab
+songs07|Talal Maddah|Voice of the Earth|Earth
+songs08|Fairuz|Leban
+songs09|Abdel Halim Hafez|Nightingale
+songs10|Michael Jackson|King of Pop
+songs11|Für Elise|Beethoven
+songs13|Kadim Al Sahir|Caesar|Kaiser|Cesar
+songs14|Guitar|six
+songs15|Violin|four
+songs16|The Beatles|Liverpool
+songs17|Ode to Joy|Beethoven
+songs19|Enta Omri|Wahab
+songs20,songs26|Al-Atlal (song)|Nagi|Naji
+songs21|Freddie Mercury|Queen
+songs22|Naseer Shamma|oud
+songs23|Piano Sonata No. 11 (Mozart)|Mozart
+songs25|Qariat al-Fingan|Qabbani
+songs27|Swan Lake|Tchaikovsky
+songs28|The Four Seasons (Vivaldi)|Vivaldi
+songs29|In the Hall of the Mountain King|Grieg
+songs03|Twinkle, Twinkle, Little Star|nursery|lullaby
+songs04|Happy Birthday to You|birthday
+songs05|Piano|key
+songs06|Ney|flute|wind
+knowledge01|Continent|seven
+knowledge02|Eiffel Tower|Paris
+knowledge03,family26|Bat|only mammals|mammal
+knowledge04|Leap year|366
+knowledge06|Mercury (planet)|closest|first planet
+knowledge07|Jupiter|largest
+knowledge08|Pacific Ocean|largest
+knowledge09|Taj Mahal|India
+knowledge11|Atmosphere of Earth|nitrogen
+knowledge12|Canberra|capital
+knowledge13,nerds21|Isaac Newton|motion
+knowledge14|Gold|Au
+knowledge15|Petra|Jordan
+knowledge16|Vatican City|smallest
+knowledge17|Solar System|Venus
+knowledge19|Ibn Khaldun|Muqaddimah
+knowledge20|The Canon of Medicine|Avicenna|Sina
+knowledge21|Machu Picchu|Peru
+knowledge22|Mariana Trench|deepest
+knowledge23|Human skeleton|206
+knowledge25|Alexander Fleming|penicillin
+knowledge26|Astana|capital
+knowledge27|Angkor Wat|Cambodia
+knowledge28|Ibn al-Haytham|Optics
+knowledge29|Berlin Wall|1989
+knowledge30|Marie Curie|Warsaw
+sports01,sports11,sports14|Basketball|five
+sports02|Olympic symbols|five|rings
+sports03,sports30|Michael Jordan|Chicago
+sports04|Summer Olympic Games|four years
+sports06|Badminton|shuttlecock
+sports07|Volleyball|six
+sports08|Marathon|42.195
+sports09|Usain Bolt|Jamaica
+sports10|Muhammad Ali|Cassius
+sports13|Wimbledon Championships|London
+sports15|Sumo|ring
+sports16|Handball|seven
+sports17|Tour de France|cycl
+sports18|Jeddah Corniche Circuit|Jeddah
+sports19|Hadi Soua'an Al-Somaily|silver
+sports20|Tareg Hamedi|karat
+sports21|Judo|Japan
+sports22|Michael Phelps|eight
+sports23|Olympic-size swimming pool|50
+sports24|1896 Summer Olympics|Athens
+sports25|Ayrton Senna|San Marino|Imola
+sports26|Hicham El Guerrouj|5000|5,000
+sports27|Golf|18
+sports28|Perfect game (bowling)|300
+sports29|1992 Summer Olympics|Barcelona
+cartoon01|Tom and Jerry|cat
+cartoon02|SpongeBob SquarePants (character)|pineapple
+cartoon03|Finding Nemo|clownfish
+cartoon04|Cinderella|slipper|glass
+cartoon05,cartoon28|The Adventures of Pinocchio|Collodi
+cartoon07|Patrick Star|starfish|sea star
+cartoon08,cartoon25|The Smurfs|Belgian
+cartoon09|Gargamel|Smurf
+cartoon10|Snowy (character)|Tintin
+cartoon11,cartoon22|Snow White and the Seven Dwarfs (1937 film)|first
+cartoon12|Lightning McQueen|Cars
+cartoon13|Future Boy Conan|Conan
+cartoon14,cartoon29|A Little Princess|Burnett
+cartoon15|Doraemon|cat
+cartoon17|Aladdin|lamp
+cartoon19|Ratatouille (film)|Remy
+cartoon21|Little Red Riding Hood|Perrault
+cartoon23|The Adventures of Tintin|Herg
+cartoon24|Toy Story|first
+cartoon18|List of Pixar films|Coco
+cartoon26|Steamboat Willie|1928
+cartoon27|Heidi|Spyri
+cartoon30|The Pink Panther (character)|Mancini|cartoon|animated
+gamers01,gamers25,gamers26|Mario|Miyamoto
+gamers02,gamers19,gamers30|Minecraft|Mojang
+gamers03,gamers10|Fortnite Battle Royale|100
+gamers05|Sonic the Hedgehog (character)|blue
+gamers07|Link (The Legend of Zelda)|protagonist
+gamers08,gamers23|PlayStation (console)|1994
+gamers09|Xbox|Microsoft
+gamers11|Among Us|Impostor
+gamers12|Pac-Man|ghost
+gamers13|Kratos (God of War)|God of War
+gamers14|Ellie (The Last of Us)|Joel
+gamers15,gamers27|Tetris|Pajitnov
+gamers16|Assassin's Creed|Ubisoft
+gamers17|Arthur Morgan|Red Dead
+gamers18|League of Legends|Riot
+gamers20|Elden Ring|FromSoftware
+gamers21|Metal Gear|Kojima
+gamers22|Counter-Strike|Valve
+gamers24|Grand Theft Auto V|Los Santos
+gamers28|2024 Esports World Cup|Riyadh
+gamers29|Nintendo Switch|Switch
+lifestyle03|Burj Khalifa|Dubai
+lifestyle04|Ferrari|Ital
+lifestyle07|Leaning Tower of Pisa|Italy|Pisa
+lifestyle08|Toyota|Japan
+lifestyle09|Hyundai Motor Company|South Korea
+lifestyle10|Sydney Opera House|Sydney
+lifestyle11|Ford Mustang|Ford
+lifestyle12|Denim|cotton
+lifestyle13|Volvo Cars|Swed
+lifestyle14|Tower Bridge|London
+lifestyle15|Ruby|red
+lifestyle16|Rolex|Swi|Geneva
+lifestyle17|Fineness|24
+lifestyle18|Golden Gate Bridge|San Francisco
+lifestyle19|IKEA|Swed
+lifestyle20|Sagrada Família|Barcelona
+lifestyle21|Coco Chanel|5
+lifestyle22|Petronas Towers|Kuala Lumpur
+lifestyle23|Bugatti|Molsheim|French
+lifestyle24|Agarwood|Aquilaria
+lifestyle25|Cusco|Machu Picchu|Peru
+lifestyle26|Alhambra|Granada
+lifestyle27|Carat (mass)|200 mg|0.2
+lifestyle28|Fashion week|New York
+lifestyle29|Stonehenge|England
+lifestyle30|Kimono|Japan
+food04|Tomato|berry|fruit
+food06|Falafel|chickpea
+food08|Sushi|Japan
+food09|Pizza|Ital
+food11|Turmeric|yellow
+food13|Tahini|sesame
+food14|Saffron|costliest|expensive
+food15|Guacamole|avocado
+food16|Saleeg|Ta.if|Taif|Hejaz
+food18|Ajwa|date
+food19|Durum|pasta
+food20|Vanilla|orchid
+food21|Coffea arabica|Ethiopia
+food22|Buffalo mozzarella|buffalo
+food23|Kimchi|Korea
+food24|Tajine|Morocc|North African|Maghreb
+food25|Pavlova (dessert)|New Zealand
+food26|Prune|plum
+food27|Scoville scale|Scoville
+food28|Caviar|sturgeon
+food29|Paella|Spain|Spanish|Valencia
+food30|Coffee|Yemen
+family03|Spider|eight
+family11|Rainbow|seven|violet
+family13|Cheetah|fastest
+family14|Arabian oryx|Arabia
+family16|Octopus|three hearts|heart
+family17|Blue whale|largest
+family19|Common ostrich|largest
+family25|Koala|eucalypt
+family10|Bee sting|barb|die
+family27|Ruminant|four|stomach
+family30|Camel|hump
+nerds07|Byte|eight
+nerds09|Albert Einstein|relativity
+nerds11|Mars|red
+nerds12|Binary number|base
+nerds15|Al-Khwarizmi|algebra
+nerds18|Speed of light|299
+nerds19|Hydrogen|atomic number 1
+nerds17|Hubble Space Telescope|orbit
+nerds22|Ohm|resistance
+nerds24|Newton (unit)|force
+nerds25|Tungsten|W
+nerds27|Alan Turing|computer science
+nerds28|Pi|3.14159|3\.14
+nerds29|Uranus|axial tilt|tilt
+nerds13|Iron|Fe
+nerds03|Water|H2O
+health01|Heart|pump
+health02|Lung|respirat
+health07|Vitamin D|sun
+health08|Human skin|largest
+health11|Human tooth|32
+health13|Stapes|ear
+health14|Femur|thigh
+health15|Insulin|pancrea
+health16|Hemoglobin|oxygen
+health17|Bench press|pector
+health19|Blood type|O
+health21|Thoracic diaphragm|respiration|breath|inhal
+health22|Melanin|pigment
+health23|Scurvy|vitamin C
+health24|Calf (leg)|leg
+health25|Nephron|kidney
+health26|Rib cage|twelve|12|24
+health27|Achilles tendon|strongest|thickest
+health28|Chromosome|46|23
+health29|Pituitary gland|master|hormon
+health30|Cerebellum|balance|coordination|motor
+who01|Cleopatra|Egypt
+who03|Sinbad the Sailor|seven
+who05|Nasreddin|humor|satir|joke|stor
+who06|Robin Hood|outlaw
+who07|Al-Mutanabbi|poet
+who08|Neil Armstrong|first person
+who09|Scheherazade|One Thousand
+who11|Antarah ibn Shaddad|Abla|poet
+who12|Mona Lisa|Leonardo
+who13|Saladin|Hattin
+who14|Ibn Battuta|Tangier|Rihla
+who15|Vincent van Gogh|ear
+who16|Nelson Mandela|27
+who17|Christopher Columbus|1492
+who18|Hatim al-Tai|generos
+who19|Thomas Edison|1,093|patents
+who20|Steve Jobs|Wozniak
+who21|Antoine de Saint-Exupéry|Little Prince
+who22|Abbas ibn Firnas|flight|fly|Andalus
+who23|Queen of Sheba|Bilqis|Solomon
+who24|Charlie Chaplin|Modern Times
+who25|Al-Zahrawi|surg
+who26|Ismail al-Jazari|elephant|Ingenious|engineer
+who27|Nadia Comăneci|perfect 10
+who28|Ferdinand Magellan|circumnavigat
+who29|Valentina Tereshkova|first woman
+who30|Al-Ma'arri|blind
+arabtv02,arabtv06,arabtv29|Tash ma Tash|Saudi
+arabtv03|Bab Al-Hara|Damascus
+arabtv08|Hayat Al-Fahad|Kuwait
+arabtv07|Abdulhussain Abdulredha|Kuwait
+arabtv12|Mahmoud Abdel Aziz|Egypt
+arabtv13,arabtv23,arabtv26|The Message (1976 film)|Akkad
+arabtv15|The Blue Elephant|Karim
+arabtv16|Duraid Lahham|Ghaw
+arabtv17|Wadjda|first feature
+arabtv20|The Yacoubian Building|Aswan
+arabtv21|Hatem Ali|director
+arabtv22|Cairo Trilogy|Mahfouz
+arabtv24|Cairo Station|Chahine
+arabtv25|Osama Anwar Okasha|Helmeya|Hilmiyya|screenwriter
+arabtv28|Saladin the Victorious|Mazhar
+islamic02|Five Pillars of Islam|five
+islamic04|Ramadan|fasting
+islamic05|Salah|five
+islamic06|The Clock Towers|Masjid|Mosque
+islamic09,islamic17|Rashidun|Abu Bakr
+islamic10|Jonah|fish|whale
+islamic12|Bilal ibn Rabah|muezzin
+islamic14|Khalid ibn al-Walid|Sword of God
+islamic15|Hijrah|Medina
+islamic16,islamic19|Battle of the Trench|Salman
+islamic20|Battle of Badr|624
+islamic22|Zayd ibn Thabit|Quran
+islamic24|Halimah bint Abi Dhu'ayb|foster|Muhammad
+islamic26|Zayd ibn Haritha al-Kalbi|name|mention
+islamic27|Al-Qaswa|camel
+islamic29|Abd Allah ibn Mas'ud|Quran|Companion
+islamic30|Dome of the Rock|Abd al-Malik

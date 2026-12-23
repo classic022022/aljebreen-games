@@ -1,0 +1,40 @@
+{
+  "name": "fasfas",
+  "version": "1.0.0",
+  "description": "فصفص: لعبة أسئلة وتحديات جماعية",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "bank": "node tools/build-bank.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "compression": "^1.7.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/alexandria": "5.3.1",
+    "@fontsource/lalezar": "5.3.1",
+    "@phosphor-icons/core": "2.1.1",
+    "flag-icons": "7.9.0",
+    "htm": "3.1.1",
+    "preact": "10.29.8",
+    "quran-json": "3.1.2",
+    "socket.io-client": "4.8.4",
+    "world-countries": "5.1.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.3"
+  }
+}
