@@ -1,13 +1,14 @@
 {
   "name": "fasfas",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "فصفص: لعبة أسئلة وتحديات جماعية",
   "type": "module",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test test/*.test.js",
-    "bank": "node tools/build-bank.mjs"
+    "bank": "node tools/build-bank.mjs",
+    "schema": "node -e \"import('./server/migrations.js').then(m=>require('fs').writeFileSync('docs/database.sql','-- يُنشأ تلقائيًا عند التشغيل. هذا الملف للمراجعة أو التنفيذ اليدوي. المصدر: server/migrations.js\\n'+m.fullSQL()))\""
   },
   "engines": {
     "node": ">=20.11"

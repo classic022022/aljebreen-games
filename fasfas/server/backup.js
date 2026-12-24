@@ -2,7 +2,7 @@
 import zlib from 'node:zlib';
 import { cleanQuestion } from '../public/shared/validate.js';
 import { cleanRules } from '../public/shared/config.js';
-const DAY = 864e5, KEEP = { daily: 14, before: 10, manual: 10 }; // prettier-ignore
+const DAY = 864e5, KEEP = { daily: 14, before: 20, manual: 10 }; // prettier-ignore
 const isId = v => typeof v === 'string' && /^[\w.-]{1,60}$/.test(v);
 
 export class Backups {

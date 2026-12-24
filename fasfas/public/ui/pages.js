@@ -49,7 +49,13 @@ export function Home() {
       update({ busy: null });
     }
     if (state.server) go('setup', { mode: 'classic', online: true });
-    else ask({ title: 'ما وصلنا للخادم', text: 'اللعب من عدة أجهزة يحتاج إنترنت وخادم اللعبة. اللعب على جهاز واحد شغّال بدونه.', yes: 'تمام', no: 'إغلاق' });
+    else
+      ask({
+        title: 'ما وصلنا للخادم',
+        text: 'اللعب من عدة أجهزة يحتاج إنترنت وخادم اللعبة. اللعب على جهاز واحد شغّال بدونه.',
+        yes: 'تمام',
+        no: 'إغلاق',
+      });
   };
   return html`<main class="home"><div class="hero"><div class="seeds" aria-hidden="true">${[100, 200, 300, 400, 500].map((n, i) => html`<i class="seed" style=${`--i:${i}`}><span>${n}</span></i>`)}</div>
     <div class="brand"><${Logo} s=${72}/><h1>${APP.name}</h1></div><p class="tag">${APP.tagline}</p>

@@ -269,7 +269,8 @@ function Lines({ v, m, c }) {
   return html`<div class="lines" aria-label="وسائل المساعدة">${items.map(([k, L, t]) => {
     const left = t.lifelines[k] || 0,
       used = c.lines.some(x => x.line === k && x.team === t.id),
-      off = !left || used || c.timeUp || (L.side === 'own' && c.locked) || !can(v, 'line', k);
+      maxed = L.side === 'own' && c.lines.filter(x => x.team === t.id).length >= v.rules.lifelinesPerQuestion,
+      off = !left || used || maxed || c.timeUp || c.stage === 'show' || (L.side === 'own' && c.locked) || !can(v, 'line', k);
     return html`<button type="button" class=${'line' + (used ? ' used' : '') + (left ? '' : ' none')} style=${`--c:${t.color}`} disabled=${off} title=${L.desc} onClick=${async () => {
       if (['pass', 'swap', 'planY', 'lock'].includes(k) && !(await ask({ title: `${L.name}؟`, text: L.desc, yes: 'استخدموها' }))) return;
       play('line');
@@ -339,12 +340,15 @@ function Controls({ v, m, c, full, peek, press, secret }) {
     team = T(v, c.team),
     judged = JUDGED.has(c.type),
     autoOnly = ['diff', 'speed', 'order'].includes(c.type) || c.simul;
+  const skip =
+    can(v, 'skip') &&
+    html`<button type="button" class="iconbtn" aria-label="تخطي السؤال" title="تخطي السؤال" onClick=${async () => (await ask({ title: 'تخطي السؤال؟', text: 'ينكشف الجواب بدون نقاط لأحد.', yes: 'تخطي' })) && m.send({ type: 'skip' })}><${Icon} n="fast-forward"/></button>`;
   if (c.stage === 'ready')
     return can(v, 'start')
       ? html`<div class="controls"><${Btn} kind="main big" icon="play" on=${() => {
           play('start');
           m.send({ type: 'start' });
-        }}>${c.type === 'mime' ? 'الممثل جاهز، ابدأ' : 'ابدؤوا الوقت'}<//></div>`
+        }}>${c.type === 'mime' ? 'الممثل جاهز، ابدأ' : 'ابدؤوا الوقت'}<//>${skip && html`<div class="tools">${skip}</div>`}</div>`
       : html`<p class="hintline">بانتظار ${team.name}</p>`;
   if (c.stage === 'show') return null;
   const out = [];
@@ -376,7 +380,7 @@ function Controls({ v, m, c, full, peek, press, secret }) {
   if (!out.length && w.role === 'player' && !can(v, 'answer')) out.push(html`<p class="hintline">السؤال عند ${team.name}</p>`);
   const tools =
     can(v, 'pause') &&
-    html`<div class="tools">${c.left != null ? html`<button type="button" class="iconbtn" aria-label="استئناف" title="استئناف" onClick=${() => m.send({ type: 'resume' })}><${Icon} n="play"/></button>` : html`<button type="button" class="iconbtn" aria-label="إيقاف المؤقت" title="إيقاف المؤقت" disabled=${!c.endsAt || c.timeUp} onClick=${() => m.send({ type: 'pause' })}><${Icon} n="pause"/></button>`}<button type="button" class="iconbtn" aria-label="زد 15 ثانية" title="زد 15 ثانية" disabled=${c.simul} onClick=${() => m.send({ type: 'extend' })}><${Icon} n="timer"/></button><button type="button" class="iconbtn" aria-label="تخطي السؤال" title="تخطي السؤال" onClick=${async () => (await ask({ title: 'تخطي السؤال؟', text: 'ينكشف الجواب بدون نقاط لأحد.', yes: 'تخطي' })) && m.send({ type: 'skip' })}><${Icon} n="fast-forward"/></button></div>`;
+    html`<div class="tools">${c.left != null ? html`<button type="button" class="iconbtn" aria-label="استئناف" title="استئناف" onClick=${() => m.send({ type: 'resume' })}><${Icon} n="play"/></button>` : html`<button type="button" class="iconbtn" aria-label="إيقاف المؤقت" title="إيقاف المؤقت" disabled=${!c.endsAt || c.timeUp} onClick=${() => m.send({ type: 'pause' })}><${Icon} n="pause"/></button>`}<button type="button" class="iconbtn" aria-label="زد 15 ثانية" title="زد 15 ثانية" disabled=${c.simul} onClick=${() => m.send({ type: 'extend' })}><${Icon} n="timer"/></button>${skip}</div>`;
   return html`<div class="controls">${out}${tools}</div>`;
 }
 function Reveal({ v, m, c }) {
@@ -455,7 +459,8 @@ export function describe(v, e) {
 function People({ m }) {
   const R = m.room;
   return html`<h3>الحاضرون</h3><${Switch} label="أقفل الغرفة على الجدد" value=${R.locked} on=${x => m.lobby('lock', { on: x })}/><ul class="people">${R.members.map(
-    p => html`<li key=${p.pid} class=${p.on ? '' : 'off'}><span>${p.name}${p.on ? '' : ' (غير متصل)'}</span>${p.role === 'player' || p.team ? html`<select aria-label=${'فريق ' + p.name} value=${p.team} onChange=${e => m.lobby('move', { pid: p.pid, team: e.target.value })}>${R.teams.map(t => html`<option value=${t.id} selected=${t.id === p.team}>${t.name}</option>`)}</select>` : html`<small>${{ host: 'المقدم', screen: 'شاشة', viewer: 'مشاهد' }[p.role]}</small>`}${p.pid !== R.me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${p.name}؟`, text: 'ما يقدر يرجع إلا إذا فتحت قفل الغرفة وأعدت دعوته.', yes: 'أخرجه', danger: true })) && m.lobby('kick', { pid: p.pid })}>إخراج</button>`}</li>`,
+    p =>
+      html`<li key=${p.pid} class=${p.on ? '' : 'off'}><span>${p.name}${p.on ? '' : ' (غير متصل)'}</span>${p.role === 'player' || p.team ? html`<select aria-label=${'فريق ' + p.name} value=${p.team} onChange=${e => m.lobby('move', { pid: p.pid, team: e.target.value })}>${R.teams.map(t => html`<option value=${t.id} selected=${t.id === p.team}>${t.name}</option>`)}</select>` : html`<small>${{ host: 'المقدم', screen: 'شاشة', viewer: 'مشاهد' }[p.role]}</small>`}${p.pid !== R.me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${p.name}؟`, text: 'ما يقدر يرجع إلا إذا فتحت قفل الغرفة وأعدت دعوته.', yes: 'أخرجه', danger: true })) && m.lobby('kick', { pid: p.pid })}>إخراج</button>`}</li>`,
   )}</ul>`;
 }
 function Menu({ v, m, close, exit }) {
@@ -516,7 +521,7 @@ export function Play({ m, exit, over }) {
   });
   const now = useClock(m, v.mode === 'party'),
     leftP = v.until ? Math.max(0, (v.until - now) / 1000) : 0;
-  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `${v.mode === 'quick' ? '' : `الجولة ${v.round}، `}سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${v.who.role === 'screen' && document.fullscreenEnabled && html`<button type="button" class="iconbtn" aria-label="ملء الشاشة" title="ملء الشاشة" onClick=${() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><${Icon} n="monitor-play"/></button>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
+  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.cur?.kind === 'tie' ? 'السؤال الفاصل' : v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `${v.mode === 'quick' ? '' : `الجولة ${v.round}، `}سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${v.who.role === 'screen' && document.fullscreenEnabled && html`<button type="button" class="iconbtn" aria-label="ملء الشاشة" title="ملء الشاشة" onClick=${() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><${Icon} n="monitor-play"/></button>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
     ${m.off && html`<div class="offline"><${Icon} n="wifi-slash" s=${18}/>انقطع الاتصال، نحاول نرجعكم</div>`}${!m.off && m.room?.canClaim && html`<div class="offline soft"><span>منشئ الغرفة غايب</span><${Btn} icon="crown" on=${() => m.lobby('claim')}>أستلم مكانه<//></div>`}
     ${v.phase !== 'over' && html`<${Teams} v=${v}/>`}
     ${v.phase === 'board' && html`<${Board} v=${v} m=${m}/>`}${(v.phase === 'question' || v.phase === 'reveal') && html`<${Question} v=${v} m=${m}/>`}${v.phase === 'next' && html`<div class="empty"><${Btn} kind="main big" icon="play" disabled=${!can(v, 'next')} on=${() => m.send({ type: 'begin' })}>ابدؤوا<//></div>`}

@@ -92,8 +92,9 @@ export class Rooms {
     for (const r of this.rooms.values()) {
       const limit = r.phase === 'lobby' || r.match?.phase === 'over' ? 120 * MIN : IDLE;
       if (now - r.active > limit) { this.close(r, 'انتهت مدة الغرفة'); continue; } // prettier-ignore
-      if (r.phase !== 'lobby') continue;
-      const keep = r.members.filter(m => m.on || m.role === 'host' || now - (m.left || now) < 10 * MIN);
+      const keep = r.members.filter(
+        m => m.on || m.role === 'host' || (m.role === 'player' && r.phase !== 'lobby') || now - (m.left || now) < 10 * MIN,
+      );
       if (keep.length !== r.members.length) { r.members = keep; this.push(r); } // prettier-ignore
     }
   }
@@ -208,7 +209,7 @@ export class Rooms {
     if (d && r.banned?.includes(d)) throw this.soft('أخرجك منشئ الغرفة، اطلب منه يسمح لك');
     if (r.locked) throw this.soft('الغرفة مقفلة. اطلب من المنشئ يفتحها');
     role = ['player', 'screen', 'viewer'].includes(role) ? role : 'player';
-    const player = role === 'player', n = r.members.filter(m => (m.role === 'player') === player).length; // prettier-ignore
+    const player = role === 'player', n = r.members.filter(m => (m.role === 'player') === player && (player || m.on)).length; // prettier-ignore
     if (n >= (player ? MAX.players : MAX.others)) throw this.soft('الغرفة ممتلئة');
     let nm = str(name, 20);
     if (player && !nm) throw this.soft('اكتب اسمك');
@@ -227,8 +228,7 @@ export class Rooms {
     if (!m || r.socks.get(m.pid) !== s) return;
     r.socks.delete(m.pid);
     Object.assign(m, { on: false, left: Date.now(), gone: left });
-    const extra = m.role !== 'host' && m.role !== 'player';
-    if (m.role !== 'host' && (extra || (left && r.phase === 'lobby'))) r.members = r.members.filter(x => x !== m);
+    if (left && m.role !== 'host' && (m.role !== 'player' || r.phase === 'lobby')) r.members = r.members.filter(x => x !== m);
     this.arm(r);
     this.push(r);
     if (m.role === 'host' && !left) setTimeout(() => this.rooms.get(r.code) === r && this.push(r), HOST_GRACE + 1000).unref();

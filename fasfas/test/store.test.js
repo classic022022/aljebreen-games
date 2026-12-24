@@ -27,7 +27,7 @@ function cable() {
   return { on, off, url: () => { const x = new URL(URL0); x.hostname = '127.0.0.1'; x.port = port; return x.href; } }; // prettier-ignore
 }
 const direct = async (sql, v) => { const c = new pg.Client(URL0); await c.connect(); try { return (await c.query(sql, v)).rows; } finally { await c.end(); } }; // prettier-ignore
-const local = id => ({ id, mode: 'classic', startedAt: Date.now() - 9e4, endedAt: Date.now(), ms: 9e4, winner: 't1', count: 1, teams: [{ id: 't1', name: 'أ', score: 5, players: [{ name: 'سعد' }] }, { id: 't2', name: 'ب', score: 1 }] }); // prettier-ignore
+const local = id => ({ id, mode: 'classic', startedAt: Date.now() - 9e4, endedAt: Date.now(), ms: 9e4, winner: 't1', count: 1, qs: [{ id: 'saudi02', cat: 'saudi', ok: true, team: 't1', d: 100 }], teams: [{ id: 't1', name: 'أ', score: 5, players: [{ name: 'سعد' }] }, { id: 't2', name: 'ب', score: 1 }] }); // prettier-ignore
 const send = (port, m) => fetch(`http://127.0.0.1:${port}/api/matches`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) }); // prettier-ignore
 
 test('القاعدة متوقفة عند الإقلاع: اللعب شغّال والنتائج تُكتب بعد رجوعها، والإدارة تعتذر بوضوح', opt, async () => {

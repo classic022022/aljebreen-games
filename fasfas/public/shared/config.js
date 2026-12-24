@@ -91,9 +91,11 @@ export function mergeRules(over) {
   const out = structuredClone(DEFAULT_RULES);
   const deep = (a, b) => {
     for (const k of Object.keys(b || {})) {
-      if (k === '__proto__' || k === 'constructor') continue;
-      if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') deep(a[k], b[k]);
-      else if (b[k] !== undefined) a[k] = b[k];
+      const obj = a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]);
+      if (k === '__proto__' || k === 'constructor' || b[k] === undefined) continue;
+      if (!Object.hasOwn(a, k) && a !== out.timeByType) continue; // مفتاح لا نعرفه لا يُخزَّن ولا يُبث
+      if (obj) b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && deep(a[k], b[k]);
+      else a[k] = b[k];
     }
     return a;
   };

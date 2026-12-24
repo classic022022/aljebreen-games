@@ -80,10 +80,10 @@ self.addEventListener('fetch', e => {
         hit = await c.match(key, { ignoreSearch: true });
       if (!hit) return fresh(c, key, e.request);
       if (!isBank) return hit;
-      // الأسئلة: الأحدث من الخادم إذا رد خلال ثانيتين، وإلا المحفوظة (ويتحدّث المخزن في الخلفية)
+      // الأسئلة: الأحدث من الخادم إذا رد خلال ثانية تقريبًا، وإلا المحفوظة (ويتحدّث المخزن في الخلفية)
       const net = fresh(c, key, e.request).catch(() => hit);
       e.waitUntil(net);
-      return Promise.race([net, new Promise(r => setTimeout(() => r(hit), 2000))]);
+      return Promise.race([net, new Promise(r => setTimeout(() => r(hit), 1200))]);
     })(),
   );
 });

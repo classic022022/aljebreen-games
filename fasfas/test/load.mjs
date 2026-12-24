@@ -7,7 +7,7 @@ import { start } from '../server/index.js';
 const S = await start({ port: 0, dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'fl-')), quiet: true }),
   lat = [];
 let err = 0;
-S.rooms.limit = () => false;
+S.limiter.hit = () => false; // كل الاتصالات من جهاز الاختبار نفسه
 const cl = () => {
   const s = io(`http://localhost:${S.port}`, { transports: ['websocket'], forceNew: true });
   s.on('view', v => {

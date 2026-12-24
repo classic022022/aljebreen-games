@@ -9,6 +9,7 @@ const device = ua =>
 
 /** يحفظ نتيجة مباراة. نتيجة الخادم (أونلاين) تُستبدل إذا تراجع المقدم وأعاد الإنهاء، ونتيجة الأجهزة لا تُستبدل */
 export function saveMatch(store, m, source, events) {
+  if (!m.qs.length && m.teams.every(t => !t.score)) return; // انتهت قبل أي إجابة: لا نحسبها في التقارير
   const old = store.get('matches', m.id);
   if (old && (source !== 'online' || old.source !== 'online')) return;
   // لا نحفظ أسماء اللاعبين الأفراد، بل عددهم فقط

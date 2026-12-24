@@ -1,4 +1,24 @@
-import { html, useState, useEffect, useRef, useApp, state, update, db, Icon, Btn, Page, Seg, Switch, go, toast, copy, ask, Logo, findServer } from './lib.js';
+import {
+  html,
+  useState,
+  useEffect,
+  useRef,
+  useApp,
+  state,
+  update,
+  db,
+  Icon,
+  Btn,
+  Page,
+  Seg,
+  Switch,
+  go,
+  toast,
+  copy,
+  ask,
+  Logo,
+  findServer,
+} from './lib.js';
 import { APP } from '../shared/config.js';
 import { OnlineRoom } from './driver.js';
 

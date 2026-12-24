@@ -135,7 +135,11 @@ applyPrefs();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     // نسخة جديدة وصلت وأنت في الرئيسية: نحدّث الصفحة. أما وسط اللعب فتنتظر الزيارة القادمة
     if (navigator.serviceWorker.controller)
-      navigator.serviceWorker.addEventListener('controllerchange', () => state.screen === 'home' && !state.dialog && !state.busy && location.reload(), { once: true });
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => state.screen === 'home' && !state.dialog && !state.busy && location.reload(),
+        { once: true },
+      );
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 })();

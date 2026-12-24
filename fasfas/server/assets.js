@@ -17,7 +17,12 @@ export function assets(app, { pub, content, store, log }) {
   });
   // بصمة كل ملفات الواجهة = رقم نسخة المخزن على أجهزة اللاعبين
   const h = crypto.createHash('sha1');
-  for (const f of fs.readdirSync(pub, { recursive: true }).map(String).filter(f => /\.(js|css|html|webmanifest)$/.test(f)).sort()) h.update(f).update(fs.readFileSync(path.join(pub, f)));
+  for (const f of fs
+    .readdirSync(pub, { recursive: true })
+    .map(String)
+    .filter(f => /\.(js|css|html|webmanifest)$/.test(f))
+    .sort())
+    h.update(f).update(fs.readFileSync(path.join(pub, f)));
   const sw = fs.readFileSync(path.join(pub, 'sw.js'), 'utf8').replace("'fasfas-dev'", `'fasfas-${h.digest('hex').slice(0, 10)}'`);
   app.get('/sw.js', (q, r) => r.set('Cache-Control', 'no-cache').type('js').send(sw));
   app.get('/media/u/:id', async (q, r) => {

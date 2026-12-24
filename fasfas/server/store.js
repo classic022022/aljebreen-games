@@ -65,23 +65,17 @@ export class Store {
     return pool;
   }
   async connect() {
-    const local = /@(localhost|127\.0\.0\.1)|\/var\/run|host=\//.test(this.url), ca = process.env.DB_CA; // prettier-ignore
-    let pool = this.makePool(local ? false : { rejectUnauthorized: true, ...(ca ? { ca } : {}) }), c; // prettier-ignore
-    this.tls = local ? 'local' : 'verified';
+    const local = /@(localhost|127\.0\.0\.1)|\/var\/run|host=\//.test(this.url), ca = process.env.DB_CA, off = process.env.DB_SSL_VERIFY === 'off'; // prettier-ignore
+    const pool = this.makePool(local ? false : { rejectUnauthorized: !off, ...(ca ? { ca } : {}) });
+    this.tls = local ? 'local' : off ? 'unverified' : 'verified';
+    let c;
     try {
       c = await pool.connect();
     } catch (e) {
       await pool.end().catch(() => {});
-      if (!certError(e) || process.env.DB_SSL_STRICT === '1') throw e;
-      // شهادة خاصة بالمزود (مثل Supabase): الاتصال مشفر، ونوضح في الإدارة أن الشهادة لم تُتحقق. لتحقق كامل ضع شهادة المزود في DB_CA
-      pool = this.makePool({ rejectUnauthorized: false });
-      this.tls = 'unverified';
-      try {
-        c = await pool.connect();
-      } catch (x) {
-        await pool.end().catch(() => {});
-        throw x;
-      }
+      // لا نرجع بصمت لاتصال بلا تحقق: صاحب الخادم يقرر
+      if (certError(e)) throw new Error('شهادة قاعدة البيانات غير موثقة. ضع شهادة المزود في DB_CA (الأفضل)، أو DB_SSL_VERIFY=off لقبولها بلا تحقق');
+      throw e;
     }
     try {
       await migrate(c, SCHEMA);

@@ -11,6 +11,9 @@
 | [docs/deploy.md](docs/deploy.md) | النشر والتحديث والنسخ الاحتياطي |
 | [docs/architecture.md](docs/architecture.md) | البنية والقرارات وقاعدة البيانات |
 | [docs/tests.md](docs/tests.md) | نتائج الاختبارات ومعايير القبول |
+| [docs/database.md](docs/database.md) | الجداول والعلاقات |
+| [docs/changes-v2.md](docs/changes-v2.md) | تغييرات الإصدار 2 وأسبابها |
+| [docs/open-issues.md](docs/open-issues.md) | ما لم يُحل ولماذا |
 | [docs/features.md](docs/features.md) | المنفذ والمؤجل |
 | [docs/brand.md](docs/brand.md) | الاسم والهوية |
 
@@ -28,4 +31,6 @@ npm run bank       # يعيد بناء public/bank.json من content/
 - في الأونلاين الخادم هو المرجع. لا تُرسل الإجابة لجهاز لا يحق له رؤيتها (`viewFor`).
 - لا يُعتمد سؤال بلا مصدر وتاريخ تحقق (`public/shared/validate.js`).
 - لا يُستخدم محتوى أي لعبة أخرى، ولا أغانٍ محمية أو صور مشاهير دون حق.
+- لا تُحفظ أسماء اللاعبين الأفراد في القاعدة خارج الغرفة المفتوحة.
+- تغيير الجداول بترقية جديدة في `server/migrations.js` فقط، ثم `npm run schema` لتحديث الملف الموثّق.
 - معرّفات الأسئلة ثابتة (الفئة + الترتيب في الملف)، فأضف الأسئلة الجديدة في آخر ملفات `content/`.

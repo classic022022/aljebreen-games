@@ -4,7 +4,7 @@ import { db, state, update, toast, api } from './lib.js';
 
 export function saveResult(sum, source = 'local') {
   const list = db.get('history', []);
-  if (list.some(m => m.id === sum.id)) return;
+  if ((!sum.qs.length && sum.teams.every(t => !t.score)) || list.some(m => m.id === sum.id)) return; // مباراة أُنهيت قبل أي إجابة لا تُسجَّل
   const { qs, used, ...rest } = sum;
   const byCat = {};
   qs.forEach(q => {
