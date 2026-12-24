@@ -24,6 +24,7 @@ import {
   copy,
   play,
   api,
+  findServer,
 } from './lib.js';
 import { APP, TYPES, LIFELINES, TEAM_COLORS } from '../shared/config.js';
 import { createTournament, record, nextFixture, table, tourStats } from '../shared/tournament.js';
@@ -40,6 +41,15 @@ export function Home() {
   const quick = () => {
     const last = db.get('lastSetup');
     startLocal({ ...blank('quick'), teams: last?.teams?.slice(0, 2) || defTeams(2) });
+  };
+  const online = async () => {
+    if (!state.server) {
+      update({ busy: 'نصحّي الخادم. أول مرة ممكن تاخذ دقيقة' });
+      await findServer(6);
+      update({ busy: null });
+    }
+    if (state.server) go('setup', { mode: 'classic', online: true });
+    else ask({ title: 'ما وصلنا للخادم', text: 'اللعب من عدة أجهزة يحتاج إنترنت وخادم اللعبة. اللعب على جهاز واحد شغّال بدونه.', yes: 'تمام', no: 'إغلاق' });
   };
   return html`<main class="home"><div class="hero"><div class="seeds" aria-hidden="true">${[100, 200, 300, 400, 500].map((n, i) => html`<i class="seed" style=${`--i:${i}`}><span>${n}</span></i>`)}</div>
     <div class="brand"><${Logo} s=${72}/><h1>${APP.name}</h1></div><p class="tag">${APP.tagline}</p>
@@ -58,7 +68,7 @@ export function Home() {
     }
     ${room && app.server && Date.now() - room.at < 864e5 / 2 && html`<button type="button" class="resume" onClick=${resumeRoom}><${Icon} n="users"/><span><b>ارجع لغرفتك</b><small>الرمز ${room.code}</small></span></button>`}</div>
     <nav class="menu">
-      <section><h2>العبوا مع بعض</h2><div class="mgrid"><${Tile} icon="globe-simple" title="مباراة خاصة" text="من جوالاتكم أو على التلفزيون" on=${() => (app.server ? go('setup', { mode: 'classic', online: true }) : ask({ title: 'اللعب من عدة أجهزة', text: 'متاح في نسخة الخادم فقط. هذه النسخة تعمل على جهاز واحد.', yes: 'تمام', no: 'إغلاق' }))}/><${Tile} icon="hand-tap" title="انضم برمز" text="معك رمز من صديق؟" on=${() => go('join')}/></div></section>
+      <section><h2>العبوا مع بعض</h2><div class="mgrid"><${Tile} icon="globe-simple" title="مباراة خاصة" text="من جوالاتكم أو على التلفزيون" on=${online}/><${Tile} icon="hand-tap" title="انضم برمز" text="معك رمز من صديق؟" on=${() => go('join')}/></div></section>
       <section><h2>أوضاع اللعب</h2><div class="mgrid"><${Tile} icon="squares-four" title="لوحة الفئات" text="فريقان وست وسائل مساعدة" on=${() => go('setup', { mode: 'classic' })}/><${Tile} icon="couch" title="جلسة وتحديات" text="تمثيل وصور وذاكرة بالدور" on=${() => go('setup', { mode: 'party' })}/><${Tile} icon="trophy" title="البطولات" text="من 3 إلى 16 فريق" on=${() => go('tours')}/></div></section>
       <section><h2>المزيد</h2><div class="links"><${Lnk} icon="list-checks" on=${() => go('bank')}>بنك الفئات (${total} سؤال)<//><${Lnk} icon="clock-counter-clockwise" on=${() => go('history')}>سجل المباريات<//><${Lnk} icon="chart-bar" on=${() => go('stats')}>الإحصائيات<//><${Lnk} icon="gear" on=${() => go('settings')}>الإعدادات<//><${Lnk} icon="question" on=${() => go('help')}>طريقة اللعب<//>${app.server && html`<a class="lnk" href="admin.html"><${Icon} n="shield-check"/><span>إدارة المحتوى</span></a>`}</div></section></nav></main>`;
 }

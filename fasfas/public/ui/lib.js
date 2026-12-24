@@ -227,6 +227,24 @@ export const api = async (path, opt = {}) => {
     body: opt.body && !(opt.body instanceof Blob) ? JSON.stringify(opt.body) : opt.body,
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'تعذّر الاتصال بالخادم');
+  if (!r.ok) throw Object.assign(new Error(j.error || 'تعذّر الاتصال بالخادم'), { status: r.status });
   return j;
 };
+/** هل الخادم موجود؟ (نسخة الجهاز الواحد تعمل بدونه، والمجاني يحتاج وقتًا ليصحى) */
+let probing;
+export const findServer = (tries = 2) =>
+  state.server ||
+  (probing ||= (async () => {
+    for (let i = 0; i < tries; i++) {
+      try {
+        const r = await fetch('api/health', { cache: 'no-store' });
+        if (r.status === 404) break;
+        if ((await r.json())?.app === 'fasfas') {
+          update({ server: true });
+          return true;
+        }
+      } catch {}
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+    return false;
+  })().finally(() => (probing = null)));

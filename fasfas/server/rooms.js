@@ -182,7 +182,7 @@ export class Rooms {
   }
   attach(r, s, m) {
     const old = r.socks.get(m.pid);
-    if (old && old !== s) { old.data.room = null; old.emit('closed', 'فتحت الغرفة من جهاز أو صفحة ثانية'); } // prettier-ignore
+    if (old && old !== s) { old.data.room = null; old.emit('closed', 'فتحت الغرفة من صفحة أو جهاز ثاني', 'moved'); } // prettier-ignore
     Object.assign(m, { on: true, left: null, gone: false });
     Object.assign(s.data, { room: r.code, pid: m.pid, snapped: false });
     r.socks.set(m.pid, s);

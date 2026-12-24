@@ -88,8 +88,10 @@ function Score({ n }) {
 /* ── اللوحة ── */
 function Board({ v, m }) {
   const mine = can(v, 'pick'),
-    t = T(v, v.turn);
-  return html`<section class="boardwrap"><div class="turnline" style=${`--c:${t.color}`}><b>${t.name}</b><span>${mine ? 'اختاروا الفئة والقيمة' : v.who.role === 'player' && v.who.team === v.turn ? '' : 'يختارون السؤال'}</span></div>
+    t = T(v, v.turn),
+    R = m.room, // فريق ما عنده أحد متصل: يتجاوزه المقدم، وفي الوضع التلقائي يتجاوزه الخادم
+    away = R && R.members.some(x => x.team) && !R.members.some(x => x.team === v.turn && x.on);
+  return html`<section class="boardwrap"><div class="turnline" style=${`--c:${t.color}`}><b>${t.name}</b><span>${mine ? 'اختاروا الفئة والقيمة' : v.who.role === 'player' && v.who.team === v.turn ? '' : 'يختارون السؤال'}</span></div>${away && html`<div class="offline soft"><span>${t.name} غير متصلين${v.hostMode === 'auto' ? '، ويتجاوزهم الدور بعد شوي' : ''}</span>${can(v, 'skipTurn') && html`<${Btn} on=${() => m.send({ type: 'skipTurn' })}>تجاوز دورهم<//>`}</div>`}
     <div class="board" style=${`--n:${v.cats.length}`}>${v.cats.map(
       c =>
         html`<div class="col" key=${c.id} style=${`--k:${c.color}`}><div class="cat">${c.image ? html`<img src=${c.image} alt=""/>` : html`<${Icon} n=${c.icon} s=${30}/>`}<b>${c.name}</b></div><div class="cells">${v.board[
@@ -126,9 +128,10 @@ function Media({ c, v }) {
   const m = c.media,
     ref = useRef(),
     [st, set] = useState(''),
-    tv = v.who.role;
+    // لو فيه شاشة عرض، المقطع يشتغل عليها وحدها بدل ما تصدر كل الجوالات صوتًا متداخلًا
+    quiet = v.who.role !== 'screen' && v.who.role !== 'device' && !!state.room?.room?.screen;
   useEffect(() => {
-    if (!ref.current || c.stage === 'done') return;
+    if (!ref.current || c.stage === 'done' || quiet) return;
     const p = ref.current.play?.();
     p?.catch?.(() => set('blocked'));
   }, [c.id]);
@@ -146,10 +149,11 @@ function Media({ c, v }) {
   if (m.kind === 'image' || m.kind === 'map')
     return html`<figure class=${'media ' + m.kind}><img src=${m.src} alt="صورة السؤال" onError=${() => set('err')}/>${st === 'err' && html`<p>ما ظهرت الصورة. تخطّوا السؤال من خيارات المقدم.</p>`}${m.credit && c.stage === 'done' && html`<figcaption>${m.credit}</figcaption>`}</figure>`;
   if (m.kind === 'symbols') return html`<div class="media symbols" aria-label="رموز الشخصية">${m.items.map(x => html`<span>${x}</span>`)}</div>`;
+  const label = st === 'blocked' || (quiet && !st) ? 'شغّلوا المقطع' : 'إعادة المقطع';
   if (m.kind === 'audio')
-    return html`<div class="media audio"><audio ref=${ref} src=${m.src} preload="auto" onPlay=${() => set('on')} onPause=${() => set('')} onEnded=${() => set('')}></audio><div class=${'wave' + (st === 'on' ? ' on' : '')}>${Array.from({ length: 24 }, (_, i) => html`<i style=${`--i:${i}`}></i>`)}</div><${Btn} icon="play" on=${again}>${st === 'blocked' ? 'شغّلوا المقطع' : 'إعادة المقطع'}<//></div>`;
+    return html`<div class="media audio"><audio ref=${ref} src=${m.src} preload="auto" onPlay=${() => set('on')} onPause=${() => set('')} onEnded=${() => set('')}></audio><div class=${'wave' + (st === 'on' ? ' on' : '')}>${Array.from({ length: 24 }, (_, i) => html`<i style=${`--i:${i}`}></i>`)}</div><${Btn} icon="play" on=${again}>${label}<//></div>`;
   if (m.kind === 'video')
-    return html`<div class="media video"><video ref=${ref} src=${m.src} playsinline preload="auto" muted onEnded=${() => set('end')}></video><${Btn} icon="play" on=${again}>${st === 'blocked' ? 'شغّلوا المقطع' : 'إعادة المقطع'}<//></div>`;
+    return html`<div class="media video"><video ref=${ref} src=${m.src} playsinline preload="auto" muted onEnded=${() => set('end')}></video><${Btn} icon="play" on=${again}>${label}<//></div>`;
   return null;
 }
 
@@ -422,7 +426,7 @@ export function Over({ v, onAgain, onHome, extra }) {
 }
 
 /* ── السجل المباشر وأدوات المقدم ── */
-function describe(v, e) {
+export function describe(v, e) {
   const t = e.team && T(v, e.team).name,
     sg = n => (n > 0 ? '+' : '−') + Math.abs(n);
   switch (e.k) {
@@ -438,6 +442,8 @@ function describe(v, e) {
       return 'تخطي السؤال';
     case 'hint':
       return `${t} طلبوا تلميح`;
+    case 'turn':
+      return `انتقل الدور من ${T(v, e.from).name} إلى ${t}`;
     case 'start':
       return 'بدأت المباراة';
     case 'end':
@@ -445,11 +451,19 @@ function describe(v, e) {
   }
   return '';
 }
+/** إدارة الحاضرين من منشئ الغرفة أثناء اللعب */
+function People({ m }) {
+  const R = m.room;
+  return html`<h3>الحاضرون</h3><${Switch} label="أقفل الغرفة على الجدد" value=${R.locked} on=${x => m.lobby('lock', { on: x })}/><ul class="people">${R.members.map(
+    p => html`<li key=${p.pid} class=${p.on ? '' : 'off'}><span>${p.name}${p.on ? '' : ' (غير متصل)'}</span>${p.role === 'player' || p.team ? html`<select aria-label=${'فريق ' + p.name} value=${p.team} onChange=${e => m.lobby('move', { pid: p.pid, team: e.target.value })}>${R.teams.map(t => html`<option value=${t.id} selected=${t.id === p.team}>${t.name}</option>`)}</select>` : html`<small>${{ host: 'المقدم', screen: 'شاشة', viewer: 'مشاهد' }[p.role]}</small>`}${p.pid !== R.me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${p.name}؟`, text: 'ما يقدر يرجع إلا إذا فتحت قفل الغرفة وأعدت دعوته.', yes: 'أخرجه', danger: true })) && m.lobby('kick', { pid: p.pid })}>إخراج</button>`}</li>`,
+  )}</ul>`;
+}
 function Menu({ v, m, close, exit }) {
   const host = can(v, 'adjust'),
     [n, setN] = useState(50);
   return html`<div class="veil" onClick=${e => e.target === e.currentTarget && close()}><aside class="sheet" role="dialog" aria-label="خيارات المباراة"><header><h2>خيارات المباراة</h2><button type="button" class="iconbtn" aria-label="إغلاق" onClick=${close}><${Icon} n="x"/></button></header>
     ${host && html`<div class="row"><${Btn} icon="arrow-counter-clockwise" disabled=${!m.canUndo()} on=${() => m.send({ type: 'undo' })}>تراجع عن آخر خطوة<//></div><h3>تعديل النقاط</h3><div class="segwrap"><button type="button" class="link" onClick=${() => setN(n === 50 ? 100 : n === 100 ? 10 : 50)}>مقدار التعديل: ${n}</button></div>${v.teams.map(t => html`<div class="adj" style=${`--c:${t.color}`}><b>${t.name}</b><output>${n2(t.score)}</output><button type="button" class="iconbtn" aria-label=${`زد ${t.name} ${n}`} onClick=${() => m.send({ type: 'adjust', team: t.id, d: n })}><${Icon} n="plus"/></button><button type="button" class="iconbtn" aria-label=${`أنقص ${t.name} ${n}`} onClick=${() => m.send({ type: 'adjust', team: t.id, d: -n })}><${Icon} n="minus"/></button></div>`)}`}
+    ${m.room && v.who.role === 'host' && html`<${People} m=${m}/>`}
     <${Switch} label="المؤثرات الصوتية" value=${state.prefs.sound} on=${x => setPref('sound', x)}/><${Switch} label="المؤثرات الحركية" value=${state.prefs.fx} on=${x => setPref('fx', x)}/>
     <h3>سجل المباراة</h3><ul class="log">${[...v.log]
       .reverse()
@@ -502,8 +516,8 @@ export function Play({ m, exit, over }) {
   });
   const now = useClock(m, v.mode === 'party'),
     leftP = v.until ? Math.max(0, (v.until - now) / 1000) : 0;
-  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `${v.mode === 'quick' ? '' : `الجولة ${v.round}، `}سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
-    ${m.off && html`<div class="offline"><${Icon} n="wifi-slash" s=${18}/>انقطع الاتصال، نحاول نرجعكم</div>`}
+  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `${v.mode === 'quick' ? '' : `الجولة ${v.round}، `}سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${v.who.role === 'screen' && document.fullscreenEnabled && html`<button type="button" class="iconbtn" aria-label="ملء الشاشة" title="ملء الشاشة" onClick=${() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})}><${Icon} n="monitor-play"/></button>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
+    ${m.off && html`<div class="offline"><${Icon} n="wifi-slash" s=${18}/>انقطع الاتصال، نحاول نرجعكم</div>`}${!m.off && m.room?.canClaim && html`<div class="offline soft"><span>منشئ الغرفة غايب</span><${Btn} icon="crown" on=${() => m.lobby('claim')}>أستلم مكانه<//></div>`}
     ${v.phase !== 'over' && html`<${Teams} v=${v}/>`}
     ${v.phase === 'board' && html`<${Board} v=${v} m=${m}/>`}${(v.phase === 'question' || v.phase === 'reveal') && html`<${Question} v=${v} m=${m}/>`}${v.phase === 'next' && html`<div class="empty"><${Btn} kind="main big" icon="play" disabled=${!can(v, 'next')} on=${() => m.send({ type: 'begin' })}>ابدؤوا<//></div>`}
     ${v.phase === 'over' && over}${menu && html`<${Menu} v=${v} m=${m} close=${() => setMenu(false)} exit=${exit}/>`}</main>`;

@@ -33,7 +33,7 @@ def t_local(b):
     p=ctx(b,390,844,IPH,True);p.goto(U);p.click('text=ابدأ اللعب');p.click('text=اختيار عشوائي');shot(p,'m-setup');p.click('text=ابدؤوا المباراة');p.wait_for_selector('.board');check('اللوحة 30 خانة',p.locator('.seed').count()==30);check('لا تمرير أفقي في اللوحة',wide(p)<=0,wide(p));shot(p,'m-board')
     p.locator('.seed').nth(2).click();p.wait_for_selector('.question');shot(p,'m-question')
     # حفظ واستعادة
-    q=p.locator('.qtext').first.inner_text() if p.locator('.qtext').count() else '';p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.question');check('استعادة المباراة بعد إعادة الفتح',q==(p.locator('.qtext').first.inner_text() if p.locator('.qtext').count() else ''))
+    q=p.locator('.qtext').first.inner_text() if p.locator('.qtext').count() else '';p.reload();p.wait_for_selector('.question');check('استعادة المباراة بعد إعادة الفتح',q==(p.locator('.qtext').first.inner_text() if p.locator('.qtext').count() else ''))
     if p.locator('.controls .btn.main').count():p.locator('.controls .btn.main').first.click()
     p.wait_for_timeout(200)
     if p.locator('.line:not(:disabled)',has_text='دبلها').count():

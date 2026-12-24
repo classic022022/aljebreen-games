@@ -128,19 +128,19 @@ for (const url of [null, URL0])
   test(`نسخ احتياطي واستعادة على ${url ? 'PostgreSQL' : 'ملفات'}`, { skip: url === undefined && 'يحتاج TEST_DATABASE_URL' }, async () => {
     const S = await start({ port: 0, dataDir: tmp(), quiet: true, storeOpts: { url } }), s = S.store; // prettier-ignore
     try {
-      const n = S.content.questions().length, id = await S.backups.make('manual', 'قبل العبث'); // prettier-ignore
+      const n = S.content.questions().length, was = S.content.rules().time, id = await S.backups.make('manual', 'قبل العبث'); // prettier-ignore
       await until(async () => (await s.listBackups()).some(b => b.kind === 'daily')); // النسخة اليومية انعملت وحدها عند الإقلاع
       const victims = S.content
         .questions()
         .slice(0, 40)
         .map(q => q.id);
       victims.forEach(x => S.content.removeQuestion(x));
-      S.content.saveRules({ ...S.content.rules(), time: 77 });
+      S.content.saveRules({ ...S.content.rules(), time: was + 1 });
       assert.equal(S.content.questions().length, n - 40);
       const out = await S.backups.restoreSaved(id);
       assert.equal(out.skipped, 0);
       assert.equal(S.content.questions().length, n);
-      assert.notEqual(S.content.rules().time, 77);
+      assert.equal(S.content.rules().time, was);
       assert.ok(await s.sync());
       assert.equal(s.status().failed.length, 0);
       await assert.rejects(S.backups.restore({ app: 'x' }), /ليس ملف/);

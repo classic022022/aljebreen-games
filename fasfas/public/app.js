@@ -1,7 +1,8 @@
-import { html, render, useEffect, useApp, state, update, db, go, applyPrefs, Dialog, Icon, toast, ask, Logo } from './ui/lib.js';
+import { html, render, useApp, state, update, db, go, applyPrefs, Dialog, Icon, toast, ask, Logo, findServer } from './ui/lib.js';
+import { LocalMatch, flushOutbox } from './ui/driver.js';
 import { Play, Over } from './ui/play.js';
 import { Setup, startLocal, randomCats } from './ui/setup.js';
-import { Join, Lobby } from './ui/room.js';
+import { Join, Lobby, resumeRoom } from './ui/room.js';
 import { Home, Bank, History, Stats, Settings, Help, Tours, NewTour, Tour, finishFixture } from './ui/pages.js';
 
 function Match() {
@@ -21,9 +22,7 @@ function Match() {
       }))
     )
       return;
-    const c = db.get('room');
-    m.leave();
-    if (online && c && m.view.phase !== 'over') db.set('room', c);
+    m.leave(online && m.view.phase !== 'over');
     go(tour ? 'tour' : 'home', tour ? { id: tour.id } : {});
   };
   const again = online
@@ -101,7 +100,6 @@ applyPrefs();
       rules: data.rules || null,
     });
     // إعادة ربط نتيجة مباراة بطولة استُكملت بعد إعادة فتح المتصفح
-    const { LocalMatch } = await import('./ui/driver.js');
     const base = LocalMatch.prototype.emit;
     LocalMatch.prototype.emit = function () {
       this.onOver ||= finishFixture;
@@ -110,32 +108,34 @@ applyPrefs();
     root.textContent = '';
     render(html`<${App}/>`, root);
     const code = new URLSearchParams(location.search).get('room'),
-      invited = /^\d{6}$/.test(code || '');
-    if (invited) update({ busy: 'نوصلك بالغرفة' });
-    const probe = async (n = invited ? 6 : 2) => {
-      for (let i = 0; i < n; i++) {
-        try {
-          const r = await fetch('api/health', { cache: 'no-store' });
-          if (r.status === 404) break;
-          const j = await r.json();
-          if (j?.app === 'fasfas') return true;
-        } catch {}
-        await new Promise(r => setTimeout(r, 1500 * (i + 1)));
-      }
-      return false;
-    };
-    probe().then(on => {
-      if (on) update({ server: true });
-      if (invited) {
-        update({ busy: null });
-        history.replaceState({}, '', location.pathname);
-        if (on) go('join', { code });
-        else toast('ما قدرنا نوصل للخادم. جرّبوا فتح الرابط مرة ثانية', true);
-      }
+      invited = /^\d{6}$/.test(code || ''),
+      was = location.hash.slice(1),
+      mine = db.get('room');
+    // تحديث الصفحة وسط اللعب يرجّعك لنفس مكانك
+    if (!invited && was === 'match') {
+      const m = LocalMatch.resume();
+      if (m) go('match');
+    }
+    const back = mine && Date.now() - mine.at < 12 * 36e5 && (invited ? mine.code === code : was === 'room' || (was === 'match' && !state.match));
+    if (invited || back) update({ busy: back ? 'نرجعك للغرفة' : 'نوصلك بالغرفة' });
+    Promise.resolve(findServer(invited || back ? 6 : 2)).then(async on => {
+      if (on) flushOutbox();
+      if (!invited && !back) return;
+      update({ busy: null });
+      if (invited) history.replaceState({}, '', location.pathname);
+      if (!on) return toast('ما قدرنا نوصل للخادم. جرّبوا مرة ثانية بعد شوي', true);
+      if (back) await resumeRoom();
+      if (invited && !state.room) go('join', { code });
     });
+    addEventListener('online', async () => (await findServer(3)) && flushOutbox());
   } catch (e) {
     console.error(e);
     root.innerHTML = '<p class="boot">تعذّر تحميل الأسئلة. تأكدوا من الاتصال ثم أعيدوا فتح الصفحة.</p>';
   }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // نسخة جديدة وصلت وأنت في الرئيسية: نحدّث الصفحة. أما وسط اللعب فتنتظر الزيارة القادمة
+    if (navigator.serviceWorker.controller)
+      navigator.serviceWorker.addEventListener('controllerchange', () => state.screen === 'home' && !state.dialog && !state.busy && location.reload(), { once: true });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

@@ -13,7 +13,40 @@ export function saveResult(sum, source = 'local') {
   });
   db.set('history', [{ ...rest, byCat, source }, ...list].slice(0, 200));
   db.set('seen', [...new Set([...db.get('seen', []), ...used])].slice(-2500));
-  if (state.server && source === 'local') api('matches', { method: 'POST', body: sum }).catch(() => {});
+  if (source === 'local') {
+    db.set('outbox', [...db.get('outbox', []), sum].slice(-30));
+    flushOutbox();
+  }
+}
+/** نتائج لُعبت بلا إنترنت أو والخادم نايم: تبقى هنا حتى يستلمها */
+let flushing;
+export async function flushOutbox() {
+  if (!state.server || flushing) return;
+  flushing = true;
+  try {
+    for (const sum of db.get('outbox', [])) {
+      try {
+        await api('matches', { method: 'POST', body: sum });
+      } catch (e) {
+        if (!e.status || e.status === 429 || e.status >= 500) break; // نحاول لاحقًا. الرفض (400) لا يُعاد
+      }
+      db.set(
+        'outbox',
+        db.get('outbox', []).filter(x => x.id !== sum.id),
+      );
+    }
+  } finally {
+    flushing = false;
+  }
+}
+
+/** ضغطتان سريعتان على نفس الزر الحاسم تُحسب واحدة (مثل «خطأ» مرتين فتُحسب الثانية على الخصم) */
+function twice(m, a) {
+  if (!['judge', 'next', 'skip', 'skipTurn', 'pick', 'start', 'line'].includes(a.type)) return false;
+  const now = Date.now(),
+    again = m.lastA?.type === a.type && m.lastA.line === a.line && now - m.lastA.t < 400;
+  if (!again) m.lastA = { type: a.type, line: a.line, t: now };
+  return again;
 }
 
 export class LocalMatch {
@@ -66,6 +99,7 @@ export class LocalMatch {
       );
   }
   async send(a) {
+    if (twice(this, a)) return false;
     try {
       if (a.type === 'undo') {
         if (!this.hist.length) return toast('ما فيه شي نرجع له', true);
@@ -107,11 +141,18 @@ export class LocalMatch {
 }
 
 let io;
+const nap = ms => new Promise(r => setTimeout(r, ms));
+/** رقم عشوائي ثابت لهذا المتصفح. يفيد في منع من أُخرج من الغرفة من الرجوع باسم ثاني */
+const device = () => {
+  const d = db.get('dev') || Array.from(crypto.getRandomValues(new Uint32Array(3)), x => x.toString(36)).join('');
+  db.set('dev', d);
+  return d;
+};
 export class OnlineRoom {
   constructor() {
     this.role = 'player';
     this.offset = 0;
-    this.pending = 0;
+    this.off = false;
   }
   now() {
     return Date.now() + this.offset;
@@ -121,7 +162,9 @@ export class OnlineRoom {
     this.sock = io({
       transports: ['polling', 'websocket'],
       /* يبدأ باتصال عادي يعمل على كل الشبكات ثم يترقى إن أمكن */ path: new URL('socket.io', document.baseURI).pathname,
+      reconnectionDelay: 500,
       reconnectionDelayMax: 4000,
+      forceNew: true,
     });
     this.sock.on('room', r => {
       this.room = r;
@@ -130,7 +173,7 @@ export class OnlineRoom {
       update({ room: this });
     });
     this.sock.on('view', ({ view, now }) => {
-      this.offset = now - Date.now();
+      if (!this.synced) this.offset = now - Date.now();
       this.view = view;
       if (view?.phase === 'over' && view.sum && this.last !== view.id) {
         this.last = view.id;
@@ -140,27 +183,36 @@ export class OnlineRoom {
       update({ room: this, match: view ? this : null });
     });
     this.sock.on('snap', blob => {
-      if (this.cred) db.set('room', { ...this.cred, snap: blob, at: Date.now() });
+      if (this.cred) this.remember({ ...this.cred, snap: blob });
     });
-    this.sock.on('closed', msg => {
-      db.del('room');
-      this.leave(true);
-      toast(msg || 'انقفلت الغرفة', true);
-      update({ screen: 'home' });
+    this.sock.on('closed', (msg, why) => {
+      this.end(msg || 'انقفلت الغرفة', why === 'moved');
     });
     this.sock.on('disconnect', () => {
+      if (this.gone) return;
       this.off = true;
       update({});
     });
     this.sock.on('connect', () => {
-      const was = this.off;
-      this.off = false;
-      if (was && this.cred) this.rejoin().catch(e => toast(e.message, true));
+      if (!this.cred) this.off = false;
+      else if (this.off && !this.back) this.back = this.recover().finally(() => (this.back = null));
       update({});
     });
+    // رجوع الجوال من الخلفية أو رجوع الشبكة: نتأكد أن الاتصال حي بدل انتظار اكتشاف الانقطاع
+    this.wake = async () => {
+      if (this.gone || document.visibilityState !== 'visible') return;
+      if (!this.sock.connected) return this.sock.connect();
+      try {
+        await this.sock.timeout(4000).emitWithAck('clock', {});
+      } catch {
+        this.sock.io.engine?.close();
+      }
+    };
+    document.addEventListener('visibilitychange', this.wake);
+    addEventListener('online', this.wake);
     await new Promise((ok, no) => {
       const t = setTimeout(() => {
-        this.sock.disconnect();
+        this.stop();
         no(new Error('الخادم ما يرد. إذا كان نايم يحتاج دقيقة، جرّبوا مرة ثانية'));
       }, 65000);
       this.sock.once('connect', () => {
@@ -168,34 +220,95 @@ export class OnlineRoom {
         ok();
       });
     });
+    this.sync();
+  }
+  /** ساعة الخادم: نأخذ أسرع رد من أربعة، فيتطابق المؤقت على كل الأجهزة */
+  async sync() {
+    let best = 1e9;
+    for (let i = 0; i < 4 && !this.gone; i++) {
+      const t = Date.now();
+      try {
+        const { now } = await this.sock.timeout(3000).emitWithAck('clock', {}),
+          rtt = Date.now() - t;
+        if (rtt < best) {
+          best = rtt;
+          this.offset = now - (t + rtt / 2);
+          this.synced = true;
+        }
+      } catch {}
+      await nap(250);
+    }
+  }
+  /** بعد انقطاع: نرجع لمكاننا، ونصبر على الخادم إذا كان توّه قام من النوم */
+  async recover() {
+    for (const w of [0, 1500, 3000, 6000, 12000, 20000]) {
+      await nap(w);
+      if (this.gone) return;
+      if (!this.sock.connected) return; // ينادينا الاتصال القادم
+      try {
+        await this.rejoin();
+        this.off = false;
+        update({});
+        this.synced = false;
+        this.sync();
+        return;
+      } catch (e) {
+        this.why = e.message;
+      }
+    }
+    this.end(this.why || 'انتهت الغرفة');
+  }
+  remember(c) {
+    this.cred = { code: c.code, pid: c.pid, key: c.key, snap: c.snap };
+    db.set('room', { ...this.cred, at: Date.now() });
+  }
+  end(msg, moved) {
+    if (!moved) db.del('room'); // إذا انتقلت لصفحة ثانية في نفس المتصفح تبقى بياناتها
+    this.stop();
+    update({ match: null, room: null, screen: 'home' });
+    toast(msg, true);
+  }
+  stop() {
+    this.gone = true;
+    document.removeEventListener('visibilitychange', this.wake);
+    removeEventListener('online', this.wake);
+    try {
+      this.sock.disconnect();
+    } catch {}
   }
   call(ev, data) {
     return new Promise((ok, no) =>
-      this.sock
-        .timeout(12000)
-        .emit(ev, data, (err, r) => (err ? no(new Error('انقطع الاتصال، حاولوا مرة ثانية')) : r?.error ? no(new Error(r.error)) : ok(r))),
+      this.sock.timeout(12000).emit(ev, data, (err, r) => {
+        if (!err && !r?.error) return ok(r);
+        no(Object.assign(new Error(err ? 'انقطع الاتصال، حاولوا مرة ثانية' : r.error), { net: !!err, gone: !!r?.gone }));
+      }),
     );
   }
-  keep(r) {
-    this.cred = { code: r.code, pid: r.pid, key: r.key, snap: db.get('room')?.code === r.code ? db.get('room')?.snap : null };
-    db.set('room', { ...this.cred, at: Date.now() });
-  }
   async create(setup, name) {
-    const r = await this.call('create', { setup: { ...setup, seen: db.get('seen', []).slice(-1500) }, name });
-    this.keep(r);
+    const r = await this.call('create', { setup: { ...setup, seen: db.get('seen', []).slice(-1500) }, name, dev: device() });
+    this.remember(r);
     return r;
   }
   async join(code, name, role) {
-    const r = await this.call('join', { code, name, role });
-    this.keep(r);
+    const r = await this.call('join', { code, name, role, dev: device() });
+    this.remember(r);
     return r;
   }
   async rejoin(c = this.cred) {
-    const r = await this.call('join', { ...c, snap: c.snap || db.get('room')?.snap });
-    this.keep(r);
+    const saved = db.get('room'),
+      snap = c.snap || (saved?.code === c.code ? saved.snap : null),
+      r = await this.call('join', { code: c.code, pid: c.pid, key: c.key, snap });
+    this.remember({ ...r, snap: this.cred?.snap || snap });
     return r;
   }
+  /** ينتظر رجوع الاتصال والغرفة قبل إرسال أي شيء */
+  async ready(ms = 12000) {
+    const end = Date.now() + ms;
+    while ((this.off || this.back) && !this.gone && Date.now() < end) await nap(100);
+    return !this.off && !this.gone;
+  }
   async lobby(op, data = {}) {
+    if (!(await this.ready())) return (toast('الاتصال مقطوع، ننتظر رجوعه', true), false);
     try {
       await this.call('lobby', { op, ...data });
       return true;
@@ -205,31 +318,36 @@ export class OnlineRoom {
     }
   }
   async send(a) {
-    const act = { ...a, aid: Math.random().toString(36).slice(2) + Date.now().toString(36) };
-    if (this.view?.cur && a.type !== 'undo') act.n = this.view.cur.n;
+    if (twice(this, a)) return false;
+    const c = this.view?.cur,
+      act = { ...a, aid: Math.random().toString(36).slice(2) + Date.now().toString(36) };
+    if (c && a.type !== 'undo') Object.assign(act, { n: c.n, q: c.id }, a.type === 'judge' && !c.race ? { for: c.team } : {});
     // إعادة المحاولة بنفس المعرّف: الخادم يتجاهل المكرر فلا تنحسب النقاط مرتين
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
+      if (!(await this.ready())) break;
       try {
         await this.call('act', act);
         return true;
       } catch (e) {
-        if (!/انقطع/.test(e.message)) {
+        if (!e.net) {
           toast(e.message, true);
           return false;
         }
       }
-    toast('الاتصال ضعيف، ما وصل اختياركم', true);
+    }
+    if (!this.gone) toast('الاتصال ضعيف، ما وصل اختياركم', true);
     return false;
   }
   canUndo() {
     return this.role === 'host';
   }
-  leave(silent) {
-    try {
-      if (!silent) this.sock.emit('leave');
-      this.sock.disconnect();
-    } catch {}
-    db.del('room');
+  /** خروج بإرادته: ننتظر وصول الخبر للخادم قبل قطع الاتصال. keep يحفظ مكانه للرجوع من الرئيسية */
+  leave(keep) {
+    this.gone = true;
+    if (!keep) db.del('room');
     update({ match: null, room: null });
+    const done = () => this.stop();
+    if (!this.sock.connected) return done();
+    this.sock.timeout(1500).emit('leave', {}, done);
   }
 }
