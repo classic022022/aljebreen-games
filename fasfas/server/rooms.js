@@ -79,6 +79,6 @@ export class Rooms {
       if (r.match) { const v = viewFor(r.match, { role: m.role, team: m.team, pid: m.pid }); if (over) v.sum = summarize(r.match); s.emit('view', { view: v, now: Date.now() }); } }
     const h = r.members.find(m => m.role === 'host'), hs = h && r.socks.get(h.pid), k = r.phase + (r.match?.phase || '') + (r.match?.qn || 0) + r.members.length + (r.match?.cur?.lines?.length || 0) + (r.match?.cur?.team || ''); if (k !== r.last || !r.sent) { r.last = k; r.sent = true; hs?.emit('snap', this.seal(r)); this.store.put('rooms', { id: r.code, data: this.data(r), updated_at: Date.now() }); } else if (hs && !hs.data.snapped) hs.emit('snap', this.seal(r)); if (hs) hs.data.snapped = true;
   }
-  stats() { return { rooms: this.rooms.size, playing: [...this.rooms.values()].filter(r => r.phase === 'play' && r.match?.phase !== 'over').length, online: [...this.rooms.values()].reduce((n, r) => n + r.socks.size, 0) }; }
+  stats() { const socks = [...this.io.sockets.sockets.values()]; return { live: socks.filter(s => s.conn.transport.name === 'websocket').length, rooms: this.rooms.size, playing: [...this.rooms.values()].filter(r => r.phase === 'play' && r.match?.phase !== 'over').length, online: [...this.rooms.values()].reduce((n, r) => n + r.socks.size, 0) }; }
   list() { return [...this.rooms.values()].map(r => ({ code: r.code, phase: r.phase, mode: r.setup.mode, members: r.members.length, online: r.socks.size, active: r.active })); }
 }

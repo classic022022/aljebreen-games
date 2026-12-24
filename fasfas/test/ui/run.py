@@ -108,6 +108,17 @@ def t_online(b):
     for p in(H,A,B,TV):p.wait_for_selector('.overscreen')
     shot(TV,'o-tv-over');check('إعلان الفائز على كل الأجهزة',True)
     for p,n in((H,'مقدم'),(A,'آيفون'),(B,'أندرويد'),(TV,'تلفزيون')):e=[x for x in p.errs if 'ERR_INTERNET' not in x and 'WebSocket' not in x];check('بدون أخطاء: '+n,not e,e[:3]);p.context.close()
+def t_nows(b):
+    ps=[]
+    for i in(0,1):
+        p=ctx(b,390,844,None);p.add_init_script('window.WebSocket=class{constructor(){this.readyState=0;'+('' if i==0 else 'setTimeout(()=>{this.onerror?.({});this.onclose?.({code:1006})},30)')+'}send(){}close(){}addEventListener(){}removeEventListener(){}}');ps.append(p)   # جهاز اتصاله معلّق وآخر مرفوض
+    H,A=ps;H.goto(U);H.click('text=مباراة خاصة');H.click('text=سريعة');H.fill('.field input','أ');H.click('text=ألعب مع فريق');H.click('text=أنشئ الغرفة');H.wait_for_selector('.bigcode');code=H.locator('.bigcode').inner_text().strip()
+    A.goto(U+'?room='+code);A.locator('.field input').nth(1).fill('ب');A.click('text=ادخل');A.locator('.lteam').nth(1).locator('.btn').click();H.wait_for_timeout(500);H.click('text=ابدؤوا المباراة')
+    for p in ps:p.wait_for_selector('.opt:not(:disabled)')
+    for p in ps:p.locator('.opt:not(:disabled)').first.click()
+    for p in ps:p.wait_for_selector('.ph-reveal')
+    check('أونلاين يعمل على شبكة تحجب WebSocket',True)
+    for p in ps:p.context.close()
 def t_admin(b):
     p=ctx(b,1280,860);p.goto(U+'admin.html');p.wait_for_selector('.login');p.locator('.login input').nth(0).fill('UI-CODE');p.locator('.login input').nth(1).fill('مالك');p.locator('.login input').nth(2).fill('test-pass-1');p.click('text=إنشاء الحساب');p.wait_for_selector('.kpis');shot(p,'a-report')
     p.click('.abar >> text=الأسئلة');p.wait_for_selector('.qrow');shot(p,'a-questions');p.click('text=سؤال جديد');p.wait_for_selector('.editor');p.locator('.editor select').nth(0).select_option('saudi');p.locator('.editor textarea').first.fill('كم عدد حروف كلمة السعودية؟');p.locator('.editor .form input').first.fill('8');check('منع الاعتماد بدون مصدر',p.locator('.editor .btn.main').is_disabled());p.locator('.editor .block').nth(1).locator('input').first.fill('عدّ مباشر');p.click('text=تحققت اليوم');shot(p,'a-editor');p.click('text=احفظ واعتمد');p.wait_for_selector('.editor',state='detached');p.fill('.filters input','حروف كلمة السعودية');p.wait_for_timeout(200);check('السؤال الجديد معتمد في القائمة',p.locator('.qrow .st.approved').count()==1)
@@ -120,7 +131,7 @@ def t_offline(b):
 try:
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--autoplay-policy=no-user-gesture-required'])
-        for n,f in(('local',t_local),('types',t_types),('modes',t_modes),('online',t_online),('admin',t_admin),('offline',t_offline)):
+        for n,f in(('local',t_local),('types',t_types),('modes',t_modes),('online',t_online),('nows',t_nows),('admin',t_admin),('offline',t_offline)):
             if only and n not in only:continue
             print('──',n)
             try:f(b)

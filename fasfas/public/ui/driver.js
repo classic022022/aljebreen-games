@@ -35,14 +35,14 @@ export class OnlineRoom {
   now() { return Date.now() + this.offset; }
   async connect() {
     io ||= (await import('../vendor/socket.io.js')).io;
-    this.sock = io({ transports: ['websocket', 'polling'], path: new URL('socket.io', document.baseURI).pathname, reconnectionDelayMax: 4000 });
+    this.sock = io({ transports: ['polling', 'websocket'],   /* يبدأ باتصال عادي يعمل على كل الشبكات ثم يترقى إن أمكن */ path: new URL('socket.io', document.baseURI).pathname, reconnectionDelayMax: 4000 });
     this.sock.on('room', r => { this.room = r; this.role = r.me.role; this.code = r.code; update({ room: this }); });
     this.sock.on('view', ({ view, now }) => { this.offset = now - Date.now(); this.view = view; if (view?.phase === 'over' && view.sum && this.last !== view.id) { this.last = view.id; saveResult(view.sum, 'online'); this.onOver?.(view.sum); } update({ room: this, match: view ? this : null }); });
     this.sock.on('snap', blob => { if (this.cred) db.set('room', { ...this.cred, snap: blob, at: Date.now() }); });
     this.sock.on('closed', msg => { db.del('room'); this.leave(true); toast(msg || 'انقفلت الغرفة', true); update({ screen: 'home' }); });
     this.sock.on('disconnect', () => { this.off = true; update({}); });
     this.sock.on('connect', () => { const was = this.off; this.off = false; if (was && this.cred) this.rejoin().catch(e => toast(e.message, true)); update({}); });
-    await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('الخادم ما يرد. إذا كان نايم يحتاج دقيقة، جرّبوا مرة ثانية')), 65000); this.sock.once('connect', () => { clearTimeout(t); ok(); }); });
+    await new Promise((ok, no) => { const t = setTimeout(() => { this.sock.disconnect(); no(new Error('الخادم ما يرد. إذا كان نايم يحتاج دقيقة، جرّبوا مرة ثانية')); }, 65000); this.sock.once('connect', () => { clearTimeout(t); ok(); }); });
   }
   call(ev, data) { return new Promise((ok, no) => this.sock.timeout(12000).emit(ev, data, (err, r) => err ? no(new Error('انقطع الاتصال، حاولوا مرة ثانية')) : r?.error ? no(new Error(r.error)) : ok(r))); }
   keep(r) { this.cred = { code: r.code, pid: r.pid, key: r.key, snap: db.get('room')?.code === r.code ? db.get('room')?.snap : null }; db.set('room', { ...this.cred, at: Date.now() }); }
