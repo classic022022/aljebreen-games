@@ -1,6 +1,6 @@
 // يربط الواجهة بالمحرك: محليًا في المتصفح، أو عبر الخادم في اللعب أونلاين. الواجهة نفسها لا تعرف الفرق.
 import { createMatch, apply, viewFor, deadline, summarize, GameError } from '../shared/engine.js';
-import { db, state, update, toast, api } from './lib.js';
+import { db, seat, state, update, toast, api } from './lib.js';
 
 export function saveResult(sum, source = 'local') {
   const list = db.get('history', []);
@@ -260,10 +260,10 @@ export class OnlineRoom {
   }
   remember(c) {
     this.cred = { code: c.code, pid: c.pid, key: c.key, snap: c.snap };
-    db.set('room', { ...this.cred, at: Date.now() });
+    seat.set({ ...this.cred, at: Date.now() });
   }
   end(msg, moved) {
-    if (!moved) db.del('room'); // إذا انتقلت لصفحة ثانية في نفس المتصفح تبقى بياناتها
+    if (!moved) seat.del(); // إذا انتقلت لصفحة ثانية في نفس المتصفح تبقى بياناتها
     this.stop();
     update({ match: null, room: null, screen: 'home' });
     toast(msg, true);
@@ -295,7 +295,7 @@ export class OnlineRoom {
     return r;
   }
   async rejoin(c = this.cred) {
-    const saved = db.get('room'),
+    const saved = seat.get(),
       snap = c.snap || (saved?.code === c.code ? saved.snap : null),
       r = await this.call('join', { code: c.code, pid: c.pid, key: c.key, snap });
     this.remember({ ...r, snap: this.cred?.snap || snap });
@@ -344,7 +344,7 @@ export class OnlineRoom {
   /** خروج بإرادته: ننتظر وصول الخبر للخادم قبل قطع الاتصال. keep يحفظ مكانه للرجوع من الرئيسية */
   leave(keep) {
     this.gone = true;
-    if (!keep) db.del('room');
+    if (!keep) seat.del();
     update({ match: null, room: null });
     const done = () => this.stop();
     if (!this.sock.connected) return done();

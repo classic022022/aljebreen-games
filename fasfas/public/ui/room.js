@@ -7,6 +7,7 @@ import {
   state,
   update,
   db,
+  seat,
   Icon,
   Btn,
   Page,
@@ -37,7 +38,7 @@ export async function joinRoom({ code, name, role }) {
   }
 }
 export async function resumeRoom() {
-  const c = db.get('room');
+  const c = seat.get();
   if (!c) return;
   update({ busy: 'نرجعك للغرفة' });
   try {
@@ -48,7 +49,7 @@ export async function resumeRoom() {
     go('room');
   } catch (e) {
     update({ busy: null });
-    if (e.gone) db.del('room'); // انتهت فعلًا. أما ضعف الشبكة فلا يضيّع مكانك
+    if (e.gone) seat.del(); // انتهت فعلًا. أما ضعف الشبكة فلا يضيّع مكانك
     toast(e.message, true);
   }
 }

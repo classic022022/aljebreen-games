@@ -29,6 +29,47 @@ export const db = {
   },
 };
 
+/* ── مكاني في الغرفة ──
+   لكل نافذة هويتها (sessionStorage)، ونسخة عامة للرجوع بعد إغلاق المتصفح. فالمقدم والشاشة يعملان من نافذتين في نفس اللابتوب */
+const wins = 'BroadcastChannel' in window ? new BroadcastChannel('fasfas') : null;
+export const seat = {
+  get() {
+    try {
+      const v = sessionStorage.getItem('fasfas.room');
+      if (v) return JSON.parse(v);
+    } catch {}
+    return db.get('room');
+  },
+  set(v) {
+    try {
+      sessionStorage.setItem('fasfas.room', JSON.stringify(v));
+    } catch {}
+    db.set('room', v);
+  },
+  del() {
+    const me = seat.get();
+    try {
+      sessionStorage.removeItem('fasfas.room');
+    } catch {}
+    if (!me || db.get('room')?.pid === me.pid) db.del('room');
+  },
+  /** هل هذا المكان مفتوح الآن في نافذة ثانية من نفس المتصفح؟ */
+  busy(c) {
+    if (!wins || !c) return Promise.resolve(false);
+    return new Promise(ok => {
+      const done = v => (wins.removeEventListener('message', hear), clearTimeout(t), ok(v)),
+        hear = e => e.data?.here === c.code + c.pid && done(true),
+        t = setTimeout(done, 400, false);
+      wins.addEventListener('message', hear);
+      wins.postMessage({ who: c.code + c.pid });
+    });
+  },
+};
+wins?.addEventListener('message', e => {
+  const c = state.room?.cred;
+  if (c && e.data?.who === c.code + c.pid) wins.postMessage({ here: e.data.who });
+});
+
 /* ── حالة عامة صغيرة ── */
 const subs = new Set();
 let ver = 0;

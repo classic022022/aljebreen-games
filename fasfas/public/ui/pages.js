@@ -6,6 +6,7 @@ import {
   state,
   update,
   db,
+  seat,
   Icon,
   Btn,
   Page,
@@ -36,7 +37,7 @@ const MODES = { classic: 'لوحة الفئات', party: 'جلسة وتحديا�
 export function Home() {
   const app = useApp(),
     saved = db.get('match'),
-    room = db.get('room'),
+    room = seat.get(),
     total = state.bank.size;
   const quick = () => {
     const last = db.get('lastSetup');

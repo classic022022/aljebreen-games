@@ -1,4 +1,4 @@
-import { html, render, useApp, state, update, db, go, applyPrefs, Dialog, Icon, toast, ask, Logo, findServer } from './ui/lib.js';
+import { html, render, useApp, state, update, db, seat, go, applyPrefs, Dialog, Icon, toast, ask, Logo, findServer } from './ui/lib.js';
 import { LocalMatch, flushOutbox } from './ui/driver.js';
 import { Play, Over } from './ui/play.js';
 import { Setup, startLocal, randomCats } from './ui/setup.js';
@@ -110,13 +110,16 @@ applyPrefs();
     const code = new URLSearchParams(location.search).get('room'),
       invited = /^\d{6}$/.test(code || ''),
       was = location.hash.slice(1),
-      mine = db.get('room');
+      mine = seat.get();
     // تحديث الصفحة وسط اللعب يرجّعك لنفس مكانك
     if (!invited && was === 'match') {
       const m = LocalMatch.resume();
       if (m) go('match');
     }
-    const back = mine && Date.now() - mine.at < 12 * 36e5 && (invited ? mine.code === code : was === 'room' || (was === 'match' && !state.match));
+    // نفس المكان مفتوح في نافذة ثانية: هذه النافذة جهاز جديد (شاشة عرض مثلًا)، فلا تسحب المكان منها
+    const other = mine && (invited || was === 'room' || was === 'match') && (await seat.busy(mine));
+    const back =
+      mine && !other && Date.now() - mine.at < 12 * 36e5 && (invited ? mine.code === code : was === 'room' || (was === 'match' && !state.match));
     if (invited || back) update({ busy: back ? 'نرجعك للغرفة' : 'نوصلك بالغرفة' });
     Promise.resolve(findServer(invited || back ? 6 : 2)).then(async on => {
       if (on) flushOutbox();
