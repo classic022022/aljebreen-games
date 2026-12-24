@@ -10,6 +10,10 @@ export class Content {
     const b = JSON.parse(fs.readFileSync(file, 'utf8')), v = this.s.get('meta', 'bank'); const known = v ? new Set(JSON.parse(v.value)) : new Set();
     if (!this.s.m.categories.size) this.s.putMany('categories', b.categories.map(c => ({ ...c, descr: c.desc, ord: c.order, per_game: c.perGame })));
     const fresh = b.questions.filter(q => !known.has(q.id) && !this.s.get('questions', q.id) && this.s.get('categories', q.cat));  // المحذوف لا يرجع
+    // سؤال عدّلناه في البنك ولم يلمسه المشرف: يتحدث تلقائيًا
+    const KEY = ['cat', 'type', 'level', 'q', 'a', 'alts', 'opts', 'hints', 'media', 'data', 'time', 'note', 'source', 'sourceUrl'], sig = q => JSON.stringify(KEY.map(k => q[k] ?? null));
+    const stale = b.questions.filter(q => { const r = known.has(q.id) && this.s.get('questions', q.id); return r && r.updated_by === 'النظام' && sig(toQ(r)) !== sig(q); });
+    if (stale.length) this.s.putMany('questions', stale.map(q => fromQ({ ...q, updatedAt: Date.now(), updatedBy: 'النظام' })));
     if (fresh.length) { this.s.putMany('questions', fresh.map(q => fromQ({ ...q, updatedAt: Date.now(), updatedBy: 'النظام' }))); this.s.put('meta', { id: 'bank', value: JSON.stringify([...new Set([...known, ...b.questions.map(q => q.id)])]) }); }
     this.touch();
   }

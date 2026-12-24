@@ -55,3 +55,9 @@ test('مباريات كاملة عشوائية في كل الأوضاع حتى �
     assert.equal(x.s.phase, 'over', mode + k); assert.equal(new Set(x.s.used).size, x.s.used.length, 'تكرار'); assert.ok(x.s.teams.every(t => t.score >= 0)); const top = Math.max(...x.s.teams.map(t => t.score)); if (x.s.winner) assert.equal(x.s.teams.find(t => t.id === x.s.winner).score, top); const z = summarize(x.s); assert.ok(z.ms > 0 && z.count === x.s.qn); JSON.stringify(viewFor(x.s, { role: 'screen' })); } });
 test('أسئلة المباراة الجديدة تتجنب ما ظهر سابقًا', () => { const a = mk(), seen = Object.values(a.s.board).flat().map(x => x.qid); const b = mk({ seen }, 9); assert.equal(Object.values(b.s.board).flat().filter(x => seen.includes(x.qid)).length, 0); });
 test('ضبط القواعد يرفض القيم الشاذة', () => { const r = cleanRules({ time: 1e9, values: ['x', -5, 1e9], lifelines: { swap: -3 }, wrongPenalty: 'a' }); assert.equal(r.time, 300); assert.equal(r.lifelines.swap, 0); assert.equal(r.values.length, 5); assert.equal(r.wrongPenalty, 0); assert.deepEqual(cleanRules({}), cleanRules(DEFAULT_RULES)); });
+
+test('السريعة: الفئة ما تتكرر في ثلاثة أسئلة متتالية', () => {
+  for (let seed = 1; seed < 12; seed++) { const c = { now: 1e6, rand: rng(seed), bank, cats, who: { role: 'device' } }; let s = createMatch({ mode: 'quick', teams: [{ name: 'أ', color: '#111111' }, { name: 'ب', color: '#222222' }] }, c); s = apply(s, { type: 'begin' }, c); const seq = [];
+    for (let g = 0; g < 60 && s.phase !== 'over' && !s.tiebreak; g++) { if (s.phase === 'question') { seq.push(s.cur.q.cat); s = apply(s, { type: 'skip' }, c); } else s = apply(s, { type: 'next' }, c); }
+    assert.ok(seq.length >= 10, String(seq.length)); seq.forEach((x, i) => assert.ok(!seq.slice(Math.max(0, i - 3), i).includes(x), seq.join())); }
+});

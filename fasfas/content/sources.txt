@@ -87,12 +87,9 @@ hollywood17|Parasite (2019 film)|first
 hollywood18|Jurassic Park (film)|Spielberg
 hollywood19|Gladiator (2000 film)|Crowe
 hollywood20|Oppenheimer (film)|Murphy
-hollywood22|Walter White (Breaking Bad)|Breaking Bad
 hollywood23|Friends|Central Perk
 hollywood24|Star Wars (film)|Lucas
 hollywood25,hollywood26|The Godfather|Coppola
-hollywood27|Psycho (1960 film)|Hitchcock
-hollywood28|The Shining (film)|Overlook
 hollywood29|Christopher Nolan|Memento
 hollywood30|The Lion King|1994
 cartoon16|Timon and Pumbaa|warthog
@@ -205,16 +202,12 @@ gamers08,gamers23|PlayStation (console)|1994
 gamers09|Xbox|Microsoft
 gamers11|Among Us|Impostor
 gamers12|Pac-Man|ghost
-gamers13|Kratos (God of War)|God of War
-gamers14|Ellie (The Last of Us)|Joel
 gamers15,gamers27|Tetris|Pajitnov
 gamers16|Assassin's Creed|Ubisoft
-gamers17|Arthur Morgan|Red Dead
 gamers18|League of Legends|Riot
 gamers20|Elden Ring|FromSoftware
 gamers21|Metal Gear|Kojima
 gamers22|Counter-Strike|Valve
-gamers24|Grand Theft Auto V|Los Santos
 gamers28|2024 Esports World Cup|Riyadh
 gamers29|Nintendo Switch|Switch
 lifestyle03|Burj Khalifa|Dubai
@@ -349,7 +342,6 @@ arabtv13,arabtv23,arabtv26|The Message (1976 film)|Akkad
 arabtv15|The Blue Elephant|Karim
 arabtv16|Duraid Lahham|Ghaw
 arabtv17|Wadjda|first feature
-arabtv20|The Yacoubian Building|Aswan
 arabtv21|Hatem Ali|director
 arabtv22|Cairo Trilogy|Mahfouz
 arabtv24|Cairo Station|Chahine
@@ -372,3 +364,10 @@ islamic26|Zayd ibn Haritha al-Kalbi|name|mention
 islamic27|Al-Qaswa|camel
 islamic29|Abd Allah ibn Mas'ud|Quran|Companion
 islamic30|Dome of the Rock|Abd al-Malik
+hollywood22|Aston Martin DB5|James Bond
+hollywood27|John Williams|Harry Potter
+hollywood28|Hans Zimmer|Lion King
+gamers13|YouTube|2005
+gamers14|Rocket League|rocket-powered
+gamers17|MrBeast|Donaldson
+gamers24|Twitch (service)|Amazon

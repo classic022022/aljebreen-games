@@ -375,10 +375,6 @@
 "title": "Oppenheimer (film)",
 "url": "https://en.wikipedia.org/wiki/Oppenheimer_%28film%29"
 },
-"hollywood22": {
-"title": "Walter White (Breaking Bad)",
-"url": "https://en.wikipedia.org/wiki/Walter_White_%28Breaking_Bad%29"
-},
 "hollywood24": {
 "title": "Star Wars (film)",
 "url": "https://en.wikipedia.org/wiki/Star_Wars_%28film%29"
@@ -390,10 +386,6 @@
 "hollywood26": {
 "title": "The Godfather",
 "url": "https://en.wikipedia.org/wiki/The_Godfather"
-},
-"hollywood27": {
-"title": "Psycho (1960 film)",
-"url": "https://en.wikipedia.org/wiki/Psycho_%281960_film%29"
 },
 "hollywood29": {
 "title": "Christopher Nolan",
@@ -883,14 +875,6 @@
 "title": "Pac-Man",
 "url": "https://en.wikipedia.org/wiki/Pac-Man"
 },
-"gamers13": {
-"title": "Kratos (God of War)",
-"url": "https://en.wikipedia.org/wiki/Kratos_%28God_of_War%29"
-},
-"gamers14": {
-"title": "Ellie (The Last of Us)",
-"url": "https://en.wikipedia.org/wiki/Ellie_%28The_Last_of_Us%29"
-},
 "gamers15": {
 "title": "Tetris",
 "url": "https://en.wikipedia.org/wiki/Tetris"
@@ -902,10 +886,6 @@
 "gamers16": {
 "title": "Assassin's Creed",
 "url": "https://en.wikipedia.org/wiki/Assassin%27s_Creed"
-},
-"gamers17": {
-"title": "Arthur Morgan",
-"url": "https://en.wikipedia.org/wiki/Arthur_Morgan"
 },
 "gamers18": {
 "title": "League of Legends",
@@ -922,10 +902,6 @@
 "gamers22": {
 "title": "Counter-Strike",
 "url": "https://en.wikipedia.org/wiki/Counter-Strike"
-},
-"gamers24": {
-"title": "Grand Theft Auto V",
-"url": "https://en.wikipedia.org/wiki/Grand_Theft_Auto_V"
 },
 "gamers28": {
 "title": "2024 Esports World Cup",
@@ -1455,10 +1431,6 @@
 "title": "Wadjda",
 "url": "https://en.wikipedia.org/wiki/Wadjda"
 },
-"arabtv20": {
-"title": "The Yacoubian Building",
-"url": "https://en.wikipedia.org/wiki/The_Yacoubian_Building"
-},
 "arabtv21": {
 "title": "Hatem Ali",
 "url": "https://en.wikipedia.org/wiki/Hatem_Ali"
@@ -1542,5 +1514,37 @@
 "islamic30": {
 "title": "Dome of the Rock",
 "url": "https://en.wikipedia.org/wiki/Dome_of_the_Rock"
+},
+"hollywood22": {
+"title": "Aston Martin DB5",
+"url": "https://en.wikipedia.org/wiki/Aston_Martin_DB5"
+},
+"hollywood27": {
+"title": "John Williams",
+"url": "https://en.wikipedia.org/wiki/John_Williams"
+},
+"hollywood28": {
+"title": "Hans Zimmer",
+"url": "https://en.wikipedia.org/wiki/Hans_Zimmer"
+},
+"gamers13": {
+"title": "YouTube",
+"url": "https://en.wikipedia.org/wiki/YouTube"
+},
+"gamers14": {
+"title": "Rocket League",
+"url": "https://en.wikipedia.org/wiki/Rocket_League"
+},
+"gamers17": {
+"title": "MrBeast",
+"url": "https://en.wikipedia.org/wiki/MrBeast"
+},
+"gamers24": {
+"title": "Twitch (service)",
+"url": "https://en.wikipedia.org/wiki/Twitch_(service)"
+},
+"arabtv20": {
+"title": "المخرج الليث حجو يكشف حقائق عن «ضيعة ضايعة» (عنب بلدي)",
+"url": "https://www.enabbaladi.net/259576/%D8%A7%D9%84%D9%85%D8%AE%D8%B1%D8%AC-%D8%A7%D9%84%D9%84%D9%8A%D8%AB-%D8%AD%D8%AC%D9%88-%D9%8A%D9%83%D8%B4%D9%81-%D8%AD%D9%82%D8%A7%D8%A6%D9%82-%D8%B9%D9%86-%D8%B6%D9%8A%D8%B9%D8%A9-%D8%B6%D8%A7/?amp=1"
 }
 }

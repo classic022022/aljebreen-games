@@ -111,12 +111,18 @@ def t_online(b):
 def t_nows(b):
     ps=[]
     for i in(0,1):
-        p=ctx(b,390,844,None);p.add_init_script('window.WebSocket=class{constructor(){this.readyState=0;'+('' if i==0 else 'setTimeout(()=>{this.onerror?.({});this.onclose?.({code:1006})},30)')+'}send(){}close(){}addEventListener(){}removeEventListener(){}}');ps.append(p)   # جهاز اتصاله معلّق وآخر مرفوض
+        p=ctx(b,390,844,None);p.add_init_script('const R=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>R(t=>f(t-400))');p.add_init_script('window.WebSocket=class{constructor(){this.readyState=0;'+('' if i==0 else 'setTimeout(()=>{this.onerror?.({});this.onclose?.({code:1006})},30)')+'}send(){}close(){}addEventListener(){}removeEventListener(){}}');ps.append(p)   # جهاز اتصاله معلّق وآخر مرفوض
     H,A=ps;H.goto(U);H.click('text=مباراة خاصة');H.click('text=سريعة');H.fill('.field input','أ');H.click('text=ألعب مع فريق');H.click('text=أنشئ الغرفة');H.wait_for_selector('.bigcode');code=H.locator('.bigcode').inner_text().strip()
     A.goto(U+'?room='+code);A.locator('.field input').nth(1).fill('ب');A.click('text=ادخل');A.locator('.lteam').nth(1).locator('.btn').click();H.wait_for_timeout(500);H.click('text=ابدؤوا المباراة')
     for p in ps:p.wait_for_selector('.opt:not(:disabled)')
-    for p in ps:p.locator('.opt:not(:disabled)').first.click()
+    check('السباق: لا إطار دور ولا رقم جولة',H.locator('.team.act').count()==0 and 'الجولة' not in H.locator('.prog').inner_text())
+    bank={q['q']:q for q in json.load(open(ROOT+'/public/bank.json'))['questions']};q=bank[H.locator('.qtext').inner_text().strip()] if H.locator('.qtext').count() else None
+    good=lambda p:p.locator('.opt',has=p.locator(f'span:text-is("{q["a"]}")')).first
+    for p in ps:p.evaluate("window.S=[];new MutationObserver(()=>document.querySelectorAll('.score').forEach(e=>S.push(e.textContent))).observe(document.body,{subtree:true,childList:true,characterData:true})")
+    bad=A.locator('.opt',has_not=A.locator(f'span:text-is("{q["a"]}")')).first;bad.click();check('الاختيار يتلوّن فورًا',A.locator('.opt.mine').count()==1);good(H).click()
     for p in ps:p.wait_for_selector('.ph-reveal')
+    check('إجابتي الخاطئة بالأحمر والصحيحة بالأخضر',A.locator('.opt.no').count()==1 and A.locator('.opt.ok').count()==1 and H.locator('.opt.no').count()==0);shot(A,'o-wrong');H.wait_for_timeout(500)
+    neg=[x for p in ps for x in p.evaluate('S') if '-' in x or '−' in x];check('عدّاد النقاط لا ينزل تحت الصفر',not neg,neg[:5])
     check('أونلاين يعمل على شبكة تحجب WebSocket',True)
     for p in ps:p.context.close()
 def t_admin(b):

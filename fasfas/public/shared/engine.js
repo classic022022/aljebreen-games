@@ -189,8 +189,10 @@ function openNext(s, ctx) {
   const src = pool.size ? pool : ctx.bank;
   if (s.mode === 'quick') {
     const lv = s.difficulty === 'easy' ? pick([1, 2], ctx.rand) : s.difficulty === 'hard' ? pick([3, 4, 5], ctx.rand) : pick([1, 2, 3, 4], ctx.rand);
-    const q = choose(src, { level: lv, used, seen, opt: { ...s.opt, choiceOnly: true }, rand: ctx.rand });
-    if (!q) return finish(s, ctx);
+    // تنويع: لا تتكرر فئة ظهرت قريبًا ما دام فيه غيرها
+    const nCats = new Set([...src.values()].map(q => q.cat)).size, last = (s.lastCats || []).slice(-Math.min(3, Math.floor(nCats / 2)) || Infinity), opts = { level: lv, used, seen, opt: { ...s.opt, choiceOnly: true }, rand: ctx.rand };
+    const q = (last.length && choose(new Map([...src].filter(([, q]) => !last.includes(q.cat))), opts)) || choose(src, opts);
+    if (!q) return finish(s, ctx); s.lastCats = [...(s.lastCats || []), q.cat].slice(-3);
     return openQuestion(s, ctx, q, { value: r.quick.points, teamId: T, simul: s.simul });
   }
   const every = r.party.surpriseEvery, surprise = every > 0 && s.segments.includes('surprise') && (Math.floor(s.qn / s.teams.length) + 1) % every === 0;
@@ -213,7 +215,9 @@ function finish(s, ctx) {
   const top = Math.max(...s.teams.map(t => t.score)), leaders = s.teams.filter(t => t.score === top);
   if (leaders.length > 1 && s.rules.tie === 'break' && s.tiebreak < 5) {
     s.tiebreak++;
-    const q = choose(ctx.bank, { level: 3, used: reserved(s), seen: new Set(s.seen), opt: { types: ['mc', 'text'] }, rand: ctx.rand });
+    // سؤال الحسم من فئات المباراة نفسها، وأسهل في وضع الأطفال
+    const own = s.poolCats || (s.board ? Object.keys(s.board) : null), o = { level: s.kids ? 2 : 3, used: reserved(s), seen: new Set(s.seen), opt: { types: ['mc', 'text'] }, rand: ctx.rand };
+    const q = (own && choose(new Map([...ctx.bank].filter(([, q]) => own.includes(q.cat))), o)) || choose(ctx.bank, o);
     if (q) { openQuestion(s, ctx, q, { value: 50, teamId: leaders[0].id, kind: 'tie' }); s.cur.race = leaders.map(t => t.id); s.cur.team = null; s.cur.out = []; return; }
   }
   s.phase = 'over'; s.cur = null; s.endedAt = ctx.now;

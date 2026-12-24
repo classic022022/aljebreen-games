@@ -1,5 +1,5 @@
 // كل ما يخص القواعد الافتراضية وأسماء الأنواع. القيم قابلة للتعديل من لوحة الإدارة.
-export const APP = { name: 'فصفص', tagline: 'فكّك السؤال، وخلّ القشر للخصم' };
+export const APP = { name: 'فصفص', tagline: 'فكك السؤال، وخل القشر للخصم' };
 
 export const TYPES = {
   text:   { name: 'سؤال مباشر', icon: 'chat-text', auto: true, steal: true, how: 'جاوبوا قبل ما ينتهي الوقت.' },

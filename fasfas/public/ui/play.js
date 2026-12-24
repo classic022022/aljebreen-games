@@ -18,12 +18,12 @@ export function useClock(m, on = true) { const [, f] = useState(0); useEffect(()
 
 /* ── شريط الفرق ── */
 function Teams({ v }) {
-  const act = v.phase === 'question' || v.phase === 'reveal' ? v.cur?.team : v.phase === 'board' ? v.turn : null, many = v.teams.length > 4;
+  const act = v.phase === 'question' || v.phase === 'reveal' ? (v.cur?.simul ? null : v.cur?.team) : v.phase === 'board' ? v.turn : null, many = v.teams.length > 4;
   return html`<div class=${'teams n' + Math.min(v.teams.length, 5) + (many ? ' many' : '')}>${v.teams.map(t => { const d = v.phase === 'reveal' ? v.cur.result?.deltas?.[t.id] : 0;
-    return html`<div key=${t.id} class=${'team' + (t.id === act ? ' act' : '')} style=${`--c:${t.color}`}><div class="tn"><b>${t.name}</b>${v.who.team === t.id && html`<i class="me">فريقك</i>`}</div><${Score} n=${t.score}/>${d ? html`<em class=${d > 0 ? 'up' : 'dn'} key=${v.cur.n + 'd'}>${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : null}
+    return html`<div key=${t.id} class=${'team' + (t.id === act ? ' act' : v.cur?.simul ? ' on' : '')} style=${`--c:${t.color}`}><div class="tn"><b>${t.name}</b>${v.who.team === t.id && html`<i class="me">فريقك</i>`}</div><${Score} n=${t.score}/>${d ? html`<em class=${d > 0 ? 'up' : 'dn'} key=${v.cur.n + 'd'}>${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : null}
       ${t.players.length > 0 && !many && html`<small class="pl">${t.players.map(p => p.name).join('، ')}</small>`}</div>`; })}</div>`;
 }
-function Score({ n }) { const [x, set] = useState(n), r = useRef(n); useEffect(() => { const a = r.current, t0 = performance.now(); r.current = n; if (a === n || document.documentElement.dataset.fx === 'off') { set(n); return; } let id; const f = t => { const k = Math.min(1, (t - t0) / 600); set(Math.round(a + (n - a) * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, [n]); return html`<output class="score">${n2(x)}</output>`; }
+function Score({ n }) { const [x, set] = useState(n), r = useRef(n); useEffect(() => { const a = r.current; let t0; r.current = n; if (a === n || document.documentElement.dataset.fx === 'off') { set(n); return; } let id; const f = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 600); set(Math.round(a + (n - a) * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, [n]); return html`<output class="score">${n2(x)}</output>`; }
 
 /* ── اللوحة ── */
 function Board({ v, m }) {
@@ -37,7 +37,7 @@ function Timer({ v, m }) {
   const c = v.cur, run = !!c.endsAt, now = useClock(m, run || c.stage === 'show'), last = useRef(null);
   const ms = c.stage === 'show' ? c.showEnds - now : c.left != null ? c.left : c.endsAt ? c.endsAt - now : c.stage === 'ready' ? c.time * 1000 : 0, s = Math.max(0, Math.ceil(ms / 1000)), k = Math.max(0, Math.min(1, ms / (c.time * 1000)));
   useEffect(() => { if (run && s !== last.current && s <= 5 && s > 0) play(s <= 3 ? 'last' : 'tick'); last.current = s; }, [s, run]);
-  return html`<div class=${'timer' + (s <= 5 && run ? ' hot' : '') + (c.left != null ? ' paused' : '')} role="timer" aria-label=${s + ' ثانية'} style=${`--k:${k}`}><b>${c.timeUp ? 0 : s}</b><small>${c.left != null ? 'متوقف' : c.stage === 'show' ? 'احفظوا' : c.stage === 'ready' ? 'جاهزين؟' : 'ثانية'}</small></div>`;
+  return html`<div class=${'timer' + (s <= 5 && run ? ' hot' : '') + (c.left != null ? ' paused' : '')} role="timer" aria-label=${s + ' ثانية'} style=${`--k:${k}`}><b>${c.timeUp ? 0 : s}</b><small>${c.left != null ? 'متوقف' : c.stage === 'show' ? 'احفظوا' : c.stage === 'ready' ? 'جاهزين؟' : s > 2 && s < 11 ? 'ثوانٍ' : 'ثانية'}</small></div>`;
 }
 
 /* ── الوسائط ── */
@@ -55,10 +55,11 @@ function Media({ c, v }) {
 
 /* ── أنواع الإجابة ── */
 function Choices({ v, m, c }) {
-  const ok = can(v, 'answer') && c.stage === 'ask' && !c.timeUp && v.phase === 'question', w = v.who, mine = c.simul && c.answers?.[w.team];
+  const ok = can(v, 'answer') && c.stage === 'ask' && !c.timeUp && v.phase === 'question', w = v.who, mine = c.simul && c.answers?.[w.team], ask = v.phase === 'question';
+  const [sent, setSent] = useState(null); useEffect(() => setSent(null), [c.n, c.id, v.phase]);
   const [asT, setAs] = useState(null); const pickTeam = (c.race || c.simul) && w.role === 'device';
   return html`${pickTeam && v.phase === 'question' && html`<div class="astrip"><span>مين جاوب؟</span>${v.teams.filter(t => !c.race || (c.race.includes(t.id) && !c.out.includes(t.id))).map(t => html`<button type="button" class=${asT === t.id ? 'on' : ''} style=${`--c:${t.color}`} onClick=${() => setAs(t.id)}>${t.name}</button>`)}</div>`}
-  <div class=${'choices n' + c.opts.length}>${c.opts.map((o, i) => html`<button type="button" key=${i} class=${'opt' + (o.gone ? ' gone' : '') + (o.ok ? ' ok' : '') + (mine?.i === i ? ' mine' : '') + (v.phase === 'reveal' && !o.ok && c.typed === o.t ? ' no' : '')} disabled=${!ok || o.gone || !!mine || (pickTeam && !asT)} onClick=${() => { play('tap'); m.send({ type: 'answer', value: i, team: asT || undefined }); }}><i>${LET[i]}</i><span>${o.t}</span>${o.ok && html`<${Icon} n="check"/>`}</button>`)}</div>
+  <div class=${'choices n' + c.opts.length}>${c.opts.map((o, i) => html`<button type="button" key=${i} class=${'opt' + (o.gone ? ' gone' : '') + (o.ok ? ' ok' : '') + ((ask ? mine ? mine.i === i : sent === i : o.ok && mine?.i === i) ? ' mine' : '') + (!ask && !o.ok && (c.typed === o.t || mine?.i === i) ? ' no' : '')} aria-pressed=${ask && !pickTeam ? (mine ? mine.i === i : sent === i) : undefined} disabled=${!ok || o.gone || !!mine || (sent !== null && !pickTeam) || (pickTeam && !asT)} onClick=${async () => { play('tap'); if (!pickTeam) setSent(i); await m.send({ type: 'answer', value: i, team: asT || undefined }); setTimeout(() => setSent(null), 350); }}><i>${LET[i]}</i><span>${o.t}</span>${o.ok ? html`<${Icon} n="check"/>` : !ask && mine?.i === i ? html`<${Icon} n="x"/>` : ''}</button>`)}</div>
   ${c.simul && html`<p class="hintline">${v.phase === 'question' ? `جاوب ${Object.keys(c.answers || {}).length} من ${v.teams.length}` : ''}</p>`}`;
 }
 function Typed({ v, m, c }) {
@@ -116,7 +117,7 @@ function Question({ v, m }) {
   return html`<section class=${'question' + (over ? ' over' : '')} style=${`--k:${cat.color || '#444'}`}>
     <div class="qhead"><div class="qcat"><${Icon} n=${cat.icon || 'question'} s=${26}/><span><b>${cat.name}</b><small>${ty.name}</small></span></div>${!over && html`<${Timer} v=${v} m=${m}/>`}<div class="worth"><b>${c.worth}</b><small>نقطة</small></div></div>
     <${Tags} v=${v} c=${c}/>
-    <div class="qbody">
+    <div class=${'qbody' + (c.opts && c.media ? ' pic' : '')}>
       ${c.stage === 'show' && html`<p class="how">${ty.how}</p>`}
       ${c.q && html`<h2 class=${'qtext' + (long ? ' long' : '')}>${c.q}</h2>`}
       ${c.stage === 'ready' && html`<p class="how">${ty.how}</p>`}
@@ -189,7 +190,7 @@ export function Play({ m, exit, over }) {
   useEffect(() => { let l; const g = async () => { try { l = await navigator.wakeLock?.request('screen'); } catch {} }; g(); const vis = () => document.visibilityState === 'visible' && g(); document.addEventListener('visibilitychange', vis); return () => { document.removeEventListener('visibilitychange', vis); l?.release?.(); }; }, []);
   useEffect(() => { const p = prev.current, c = v.cur, key = v.phase + (c?.n || '') + (c?.team || '') + (c?.lines?.length || 0); if (p.key && p.key !== key) { if (v.phase === 'reveal' && p.phase === 'question') play(c.result.ok ? 'right' : 'wrong'); else if (v.phase === 'question' && p.phase !== 'question') play('start'); else if (v.phase === 'question' && c.stolen && !p.stolen) play('wrong'); else if (v.phase === 'question' && c.lines.length > (p.lines || 0) && v.who.role !== 'device') play('line'); } if (c?.timeUp && !p.up && v.phase === 'question') play('timeup'); prev.current = { key, phase: v.phase, stolen: c?.stolen, lines: c?.lines?.length, up: c?.timeUp }; });
   const now = useClock(m, v.mode === 'party'), leftP = v.until ? Math.max(0, (v.until - now) / 1000) : 0;
-  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `الجولة ${v.round}، سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
+  return html`<main class=${'play ph-' + v.phase + ' ' + v.who.role}><header class="pbar"><button type="button" class="iconbtn" aria-label="خيارات المباراة" onClick=${() => setMenu(true)}><${Icon} n="dots-three-outline-vertical"/></button><span class="ptitle">${v.title || APP.name}</span>${v.phase !== 'over' && html`<span class="prog">${v.mode === 'party' ? (leftP > 0 ? `باقي ${mmss(leftP)}` : 'آخر دورة') : `${v.mode === 'quick' ? '' : `الجولة ${v.round}، `}سؤال ${Math.min(v.qn + (v.phase === 'board' ? 1 : 0), v.total)} من ${v.total}`}</span>`}${m.code && html`<span class="codechip">${m.code}</span>`}</header>
     ${m.off && html`<div class="offline"><${Icon} n="wifi-slash" s=${18}/>انقطع الاتصال، نحاول نرجعكم</div>`}
     ${v.phase !== 'over' && html`<${Teams} v=${v}/>`}
     ${v.phase === 'board' && html`<${Board} v=${v} m=${m}/>`}${(v.phase === 'question' || v.phase === 'reveal') && html`<${Question} v=${v} m=${m}/>`}${v.phase === 'next' && html`<div class="empty"><${Btn} kind="main big" icon="play" disabled=${!can(v, 'next')} on=${() => m.send({ type: 'begin' })}>ابدؤوا<//></div>`}
