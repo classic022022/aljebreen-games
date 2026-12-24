@@ -374,7 +374,8 @@ for (const [nm, url] of dbs)
       const rep = (await call('report')).j;
       assert.equal(rep.matches >= 1, true);
       assert.equal(rep.storage, url ? 'postgres' : 'file');
-      assert.equal(rep.dbError, null);
+      assert.equal(rep.store.error, null);
+      assert.equal(rep.store.failed.length, 0);
       const bk = (await call('backup')).b;
       assert.equal((await call('restore', bk, { raw: 1 })).j.questions, all.questions.length);
       await S.stop();

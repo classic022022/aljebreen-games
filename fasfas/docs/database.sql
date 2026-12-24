@@ -1,6 +1,9 @@
--- هيكل قاعدة البيانات. ينشئه الخادم تلقائيًا عند أول تشغيل، وهذه نسخة للاطلاع.
+-- يُنشأ تلقائيًا عند التشغيل. هذا الملف للمراجعة أو التنفيذ اليدوي. المصدر: server/migrations.js
 create schema if not exists fasfas;
-revoke all on schema fasfas from public;
+create table if not exists fasfas.migrations (v integer primary key, name text not null, at timestamptz not null default now());
+alter table fasfas.migrations enable row level security;
+
+-- الترقية 1: الهيكل الأساسي
 create table if not exists fasfas.categories (id text primary key, name text, descr text, icon text, color text, image text, active boolean, ord integer, per_game integer);
 alter table fasfas.categories enable row level security;
 create table if not exists fasfas.questions (id text primary key, cat text, type text, level integer, q text, a text, alts jsonb, opts jsonb, hints jsonb, media jsonb, data jsonb, time integer, note text, source text, source_url text, verified text, recheck text, status text, origin text, updated_by text, updated_at bigint, constraint questions_cat_fk foreign key (cat) references fasfas.categories(id) on update cascade);
@@ -34,3 +37,20 @@ alter table fasfas.media_bytes enable row level security;
 create index if not exists questions_cat_idx on fasfas.questions(cat, status, level);
 create index if not exists matches_ended_idx on fasfas.matches(ended_at desc);
 create index if not exists events_match_idx on fasfas.match_events(match_id);
+insert into fasfas.migrations(v, name) values (1, 'الهيكل الأساسي') on conflict do nothing;
+
+-- الترقية 2: النسخ الاحتياطية وقيود سلامة البيانات
+create table if not exists fasfas.backups (id text primary key, at bigint not null, kind text not null, size integer not null, info jsonb, bytes bytea not null);
+alter table fasfas.backups enable row level security;
+delete from fasfas.sessions x where not exists (select 1 from fasfas.admins a where a.id = x.admin_id);
+alter table fasfas.sessions add constraint sessions_admin_fk foreign key (admin_id) references fasfas.admins(id) on delete cascade;
+alter table fasfas.questions add constraint questions_level_ck check (level between 1 and 5) not valid;
+alter table fasfas.questions add constraint questions_status_ck check (status in ('draft','review','approved','stopped')) not valid;
+alter table fasfas.matches add constraint matches_mode_ck check (mode in ('classic','party','quick')) not valid;
+alter table fasfas.matches add constraint matches_source_ck check (source in ('local','online')) not valid;
+alter table fasfas.admins add constraint admins_role_ck check (role in ('owner','editor')) not valid;
+create unique index if not exists admins_name_idx on fasfas.admins(name);
+create index if not exists sessions_admin_idx on fasfas.sessions(admin_id);
+create index if not exists audit_t_idx on fasfas.audit(t desc);
+create index if not exists backups_at_idx on fasfas.backups(at desc);
+insert into fasfas.migrations(v, name) values (2, 'النسخ الاحتياطية وقيود سلامة البيانات') on conflict do nothing;

@@ -1,17 +1,44 @@
-export function report(store, content) {
-  const M = store.all('matches').sort((a, b) => b.ended_at - a.ended_at),
-    cat = {},
-    q = {},
-    line = {},
-    team = {},
-    day = {};
+// التقارير. نستخدم Map وكائنات بلا سلالة لأن أسماء الفرق يكتبها أي زائر
+const DAY = 864e5;
+const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' });
+/** اليوم بتوقيت الرياض */
+export const day = (t = Date.now()) => fmt.format(new Date(t));
+const dict = () => Object.create(null);
+const since = (M, days) => (days > 0 ? M.filter(m => m.ended_at >= Date.now() - days * DAY) : M);
+
+export function listMatches(store, { days = 0, mode = '', source = '', page = 0, size = 30 } = {}) {
+  const M = since(store.all('matches'), days).filter(m => (!mode || m.mode === mode) && (!source || m.source === source)).sort((a, b) => b.ended_at - a.ended_at); // prettier-ignore
+  return {
+    total: M.length,
+    page,
+    size,
+    rows: M.slice(page * size, (page + 1) * size).map(m => ({
+      id: m.id,
+      mode: m.mode,
+      source: m.source,
+      title: m.title,
+      at: m.ended_at,
+      ms: m.ms,
+      winner: m.winner,
+      count: m.count,
+      teams: (m.teams || []).map(t => ({ id: t.id, name: t.name, color: t.color, score: t.score, correct: t.correct, wrong: t.wrong })),
+    })),
+  };
+}
+export function report(store, content, days = 0) {
+  const M = since(store.all('matches'), days).sort((a, b) => b.ended_at - a.ended_at),
+    cat = dict(),
+    q = dict(),
+    line = dict(),
+    team = dict(),
+    byDay = dict();
   let ok = 0,
     n = 0,
     ms = 0;
   for (const m of M) {
     ms += m.ms || 0;
-    const d = new Date(m.ended_at).toISOString().slice(0, 10);
-    day[d] = (day[d] || 0) + 1;
+    const d = day(m.ended_at);
+    byDay[d] = (byDay[d] || 0) + 1;
     for (const [k, c] of Object.entries(m.cats || {})) cat[k] = (cat[k] || 0) + c;
     for (const [k, c] of Object.entries(m.lines || {})) line[k] = (line[k] || 0) + c;
     for (const x of m.qs || []) {
@@ -32,7 +59,7 @@ export function report(store, content) {
   }
   const cats = Object.fromEntries(content.cats().map(c => [c.id, c.name])),
     Q = content.questions(),
-    status = {};
+    status = dict();
   for (const x of Q) status[x.status] = (status[x.status] || 0) + 1;
   const T = store.all('tournaments').map(t => t.data);
   return {
@@ -42,11 +69,11 @@ export function report(store, content) {
     right: n ? ok / n : 0,
     answered: n,
     cats: Object.entries(cat)
-      .map(([k, c]) => ({ name: cats[k] || k, n: c }))
+      .map(([k, c]) => ({ name: cats[k] || 'فئة محذوفة', n: c }))
       .sort((a, b) => b.n - a.n),
     hardest: Object.entries(q)
       .filter(([, x]) => x.n >= 2)
-      .map(([id, x]) => ({ id, q: content.question(id)?.q || id, n: x.n, rate: x.ok / x.n }))
+      .map(([id, x]) => ({ id, q: content.question(id)?.q || 'سؤال محذوف', n: x.n, rate: x.ok / x.n }))
       .sort((a, b) => a.rate - b.rate || b.n - a.n)
       .slice(0, 15),
     lines: Object.entries(line)
@@ -56,7 +83,7 @@ export function report(store, content) {
       .map(([name, x]) => ({ name, ...x }))
       .sort((a, b) => b.w - a.w || b.p - a.p)
       .slice(0, 20),
-    days: day,
+    days: byDay,
     tournaments: {
       n: T.length,
       done: T.filter(t => t.champion).length,
@@ -67,7 +94,7 @@ export function report(store, content) {
     },
     status,
     total: Q.length,
-    recheck: Q.filter(x => x.recheck && x.recheck < new Date().toISOString().slice(0, 10)).length,
+    recheck: Q.filter(x => x.recheck && x.recheck < day()).length,
     visits: store
       .all('visits')
       .sort((a, b) => b.day.localeCompare(a.day))

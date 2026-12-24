@@ -467,6 +467,7 @@ function allowed(s, a, who) {
     case 'pause':
     case 'resume':
     case 'skip':
+    case 'skipTurn':
     case 'adjust':
     case 'end':
     case 'extend':
@@ -700,12 +701,26 @@ function answer(s, a, ctx, who) {
 }
 
 /* ───── نقطة الدخول الوحيدة ───── */
+/** نسخة مستقلة للتعديل. الأجزاء التي لا تتغير بعد إنشائها (الأسئلة السابقة، نص السؤال، سطور السجل) تُشارك بدل نسخها كل مرة */
+function copy({ seen, log, cur, ...rest }) {
+  const s = structuredClone(rest);
+  s.seen = seen;
+  s.log = log.slice();
+  if (cur) {
+    const { q, ...c } = cur;
+    s.cur = structuredClone(c);
+    s.cur.q = q;
+  } else s.cur = cur;
+  return s;
+}
 export function apply(prev, a, ctx) {
   if (!a || typeof a.type !== 'string') fail('طلب غير صحيح');
   if (a.aid && prev.done.includes(a.aid)) return prev; // منع تكرار العملية
-  if (a.n != null && prev.cur && a.n !== prev.cur.n) fail('هذا السؤال انتهى'); // طلب متأخر من سؤال سابق
+  // طلب متأخر من سؤال سابق، أو من نسخة السؤال قبل «سكب» (الرقم نفسه والسؤال تغيّر)
+  if (prev.cur && ((a.n != null && a.n !== prev.cur.n) || (a.q != null && a.q !== prev.cur.q.id))) fail('هذا السؤال انتهى');
+  if (a.for != null && prev.cur && a.type === 'judge' && a.for !== prev.cur.team) fail('انتقل السؤال للفريق الثاني'); // ضغطة ثانية على «خطأ» لا تُحسب على الخصم
   if (a.type !== 'tick' && !allowed(prev, a, ctx.who)) fail('هذا الإجراء مو من صلاحيتك الآن');
-  const s = structuredClone(prev),
+  const s = copy(prev),
     c = s.cur,
     r = s.rules;
   if (a.aid) {
@@ -810,6 +825,15 @@ export function apply(prev, a, ctx) {
       push(s, ctx, { k: 'skip', qid: c.q.id });
       reveal(s, ctx, { ok: false, team: null, deltas: c.stealDeltas || {}, by: 'skip' });
       break;
+    case 'skipTurn': {
+      // دور فريق ما عنده أحد متصل: يتجاوزه المقدم، أو الخادم بعد مهلة
+      if (s.phase !== 'board') fail('تجاوز الدور متاح بين الأسئلة فقط');
+      const i = a.to ? s.teams.findIndex(t => t.id === a.to) : (s.turn + 1) % s.teams.length;
+      if (i < 0) fail('الفريق غير موجود');
+      push(s, ctx, { k: 'turn', from: s.teams[s.turn].id, team: s.teams[i].id });
+      s.turn = i;
+      break;
+    }
     case 'next':
       if (s.phase !== 'reveal') fail('كمّلوا السؤال أول');
       advance(s, ctx);

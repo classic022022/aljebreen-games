@@ -1,466 +1,472 @@
 // الغرف: الخادم وحده يملك حالة المباراة ويتحقق من كل إجراء قبل بثّه
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { createMatch, apply, viewFor, deadline, summarize, GameError } from '../public/shared/engine.js';
-import { cleanRules, SEGMENTS, APP } from '../public/shared/config.js';
-const MAX = { rooms: 400, players: 40, others: 20 },
-  IDLE = 12 * 3600e3,
-  sha = s => crypto.createHash('sha256').update(s).digest('hex'),
-  str = (v, n) =>
-    String(v ?? '')
-      .replace(/[\u0000-\u001f<>]/g, '')
-      .trim()
-      .slice(0, n);
+import { cleanRules, SEGMENTS } from '../public/shared/config.js';
+import { clientIp, Limiter } from './net.js';
+const MIN = 60e3, IDLE = 12 * 60 * MIN, HOST_GRACE = MIN; // prettier-ignore
+const MAX = { rooms: 400, players: 40, others: 20, hist: 15 };
+const FIELDS = ['type', 'aid', 'n', 'q', 'for', 'cat', 'i', 'value', 'team', 'line', 'x', 'y', 'ok', 'd', 'ratio'];
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, n); // prettier-ignore
 const rand = () => crypto.randomInt(2 ** 40) / 2 ** 40;
+
 export class Rooms {
-  constructor(io, content, store, { secret, onEnd, log }) {
-    Object.assign(this, { io, content, store, onEnd, log });
-    this.key = crypto
-      .createHash('sha256')
-      .update('snap' + secret)
-      .digest();
+  constructor(io, content, store, { secret, onEnd, log, limiter = new Limiter(), absentMs = 20e3 }) {
+    Object.assign(this, { io, content, store, onEnd, log, limiter, absentMs });
+    this.key = crypto.createHash('sha256').update('snap' + secret).digest(); // prettier-ignore
     this.rooms = new Map();
-    this.hits = new Map();
-    for (const r of store.all('rooms'))
-      if (Date.now() - r.updated_at < IDLE) this.adopt(r.data);
-      else store.del('rooms', r.id);
+    this.load();
     io.on('connection', s => this.connect(s));
-    this.sweep = setInterval(() => this.clean(), 60e3);
+    this.sweep = setInterval(() => this.clean(), MIN);
     this.sweep.unref();
   }
+
+  /* ── الحفظ والاستعادة ── */
+  load() {
+    for (const x of this.store.all('rooms')) {
+      if (this.rooms.has(x.id)) continue;
+      if (Date.now() - x.updated_at < IDLE && x.data?.code === x.id) this.adopt(x.data);
+      else this.store.del('rooms', x.id);
+    }
+  }
   adopt(d) {
-    const r = { ...d, socks: new Map(), hist: [] };
-    for (const m of r.members) m.on = false;
+    const r = { ...d, socks: new Map(), hist: [], restored: true };
+    for (const m of r.members) Object.assign(m, { on: false, left: Date.now() });
     this.rooms.set(r.code, r);
     this.arm(r);
     return r;
   }
   data(r) {
-    const { socks, hist, timer, ...d } = r;
+    const { socks, hist, timer, absent, saveT, restored, bad, ...d } = r;
     return d;
   }
+  /** نسخة الغرفة مضغوطة ومشفرة. تُحفظ على أجهزة اللاعبين احتياطًا لو ضاعت من الخادم، ولا يستطيعون قراءتها أو تعديلها */
   seal(r) {
-    const iv = crypto.randomBytes(12),
-      c = crypto.createCipheriv('aes-256-gcm', this.key, iv),
-      b = Buffer.concat([c.update(JSON.stringify(this.data(r))), c.final()]);
-    return Buffer.concat([iv, c.getAuthTag(), b]).toString('base64');
+    const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', this.key, iv); // prettier-ignore
+    const b = Buffer.concat([c.update(zlib.deflateRawSync(JSON.stringify(this.data(r)))), c.final()]);
+    return 'z' + Buffer.concat([iv, c.getAuthTag(), b]).toString('base64');
   }
   open(t) {
     try {
-      const b = Buffer.from(t, 'base64'),
-        d = crypto.createDecipheriv('aes-256-gcm', this.key, b.subarray(0, 12));
+      const z = t[0] === 'z', b = Buffer.from(z ? t.slice(1) : t, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', this.key, b.subarray(0, 12)); // prettier-ignore
       d.setAuthTag(b.subarray(12, 28));
-      return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
+      const x = Buffer.concat([d.update(b.subarray(28)), d.final()]);
+      return JSON.parse((z ? zlib.inflateRawSync(x, { maxOutputLength: 5e6 }) : x).toString());
     } catch {
       return null;
     }
   }
-  limit(k, n, ms) {
-    const now = Date.now(),
-      h = this.hits.get(k) || { t: now, n: 0 };
-    if (now - h.t > ms) {
-      h.t = now;
-      h.n = 0;
+  recover(code, snap) {
+    const r = this.rooms.get(code);
+    if (!snap || (r && !r.restored)) return r;
+    const d = this.open(String(snap).slice(0, 9e5));
+    if (d?.code !== code || Date.now() - d.active > IDLE) return r;
+    if (!r) return this.rooms.size < MAX.rooms ? this.adopt(d) : r;
+    if ((d.rev || 0) > (r.rev || 0)) {
+      // رجع لاعب بنسخة أحدث قبل أن يكمل أحد اللعب
+      for (const m of d.members) Object.assign(m, r.socks.has(m.pid) ? { on: true, left: null } : { on: false, left: Date.now() });
+      const extra = r.members.filter(m => !d.members.some(x => x.pid === m.pid));
+      Object.assign(r, d, { members: [...d.members, ...extra], n: Math.max(d.n, r.n) });
+      this.arm(r);
     }
-    h.n++;
-    this.hits.set(k, h);
-    return h.n > n;
+    return r;
+  }
+  persist(r) {
+    if (r.saveT || !this.rooms.has(r.code)) return;
+    r.saveT = setTimeout(() => {
+      r.saveT = null;
+      if (this.rooms.get(r.code) === r) this.store.put('rooms', { id: r.code, data: this.data(r), updated_at: Date.now() });
+    }, 250);
+    r.saveT.unref();
+  }
+  stop() {
+    clearInterval(this.sweep);
+    for (const r of this.rooms.values()) {
+      for (const t of [r.timer, r.absent, r.saveT]) clearTimeout(t);
+      this.store.put('rooms', { id: r.code, data: this.data(r), updated_at: Date.now() });
+    }
   }
   clean() {
     const now = Date.now();
-    for (const [k, h] of this.hits) if (now - h.t > 6e5) this.hits.delete(k);
-    for (const r of this.rooms.values())
-      if (now - r.active > (r.phase === 'lobby' ? 2 * 3600e3 : IDLE) || (r.match?.phase === 'over' && now - r.active > 2 * 3600e3))
-        this.close(r, 'انتهت مدة الغرفة');
+    for (const r of this.rooms.values()) {
+      const limit = r.phase === 'lobby' || r.match?.phase === 'over' ? 120 * MIN : IDLE;
+      if (now - r.active > limit) { this.close(r, 'انتهت مدة الغرفة'); continue; } // prettier-ignore
+      if (r.phase !== 'lobby') continue;
+      const keep = r.members.filter(m => m.on || m.role === 'host' || now - (m.left || now) < 10 * MIN);
+      if (keep.length !== r.members.length) { r.members = keep; this.push(r); } // prettier-ignore
+    }
   }
   close(r, msg) {
-    clearTimeout(r.timer);
-    for (const s of r.socks.values()) {
-      s.emit('closed', msg);
-      s.data.room = null;
-    }
+    for (const t of [r.timer, r.absent, r.saveT]) clearTimeout(t);
+    for (const s of r.socks.values()) { s.data.room = null; s.emit('closed', msg); } // prettier-ignore
     this.rooms.delete(r.code);
     this.store.del('rooms', r.code);
   }
+  closeCode(code) {
+    const r = this.rooms.get(code);
+    if (r) this.close(r, 'أُغلقت الغرفة من الإدارة');
+    return !!r;
+  }
+
+  /* ── الاتصال ── */
+  soft(m) {
+    return Object.assign(new Error(m), { soft: true });
+  }
   connect(s) {
-    s.data.ip = String(s.handshake.headers['x-forwarded-for'] || s.handshake.address)
-      .split(',')[0]
-      .trim();
-    const on = (ev, f) =>
-      s.on(ev, async (d, ack) => {
-        if (typeof d === 'function') {
-          ack = d;
-          d = {};
-        }
-        const reply = typeof ack === 'function' ? ack : () => {};
-        if (this.limit('s' + s.id, 120, 10e3)) return reply({ error: 'طلبات كثيرة، انتظر ثواني' });
-        try {
-          reply({ ok: true, ...(await f(d && typeof d === 'object' ? d : {})) });
-        } catch (e) {
-          if (!(e instanceof GameError || e.soft)) {
-            this.log(e);
-            reply({ error: 'حصل خطأ في الخادم' });
-          } else reply({ error: e.message });
-        }
-      });
+    s.data.ip = clientIp(s.handshake.headers, s.handshake.address);
+    const on = (ev, f) => s.on(ev, async (d, ack) => {
+      if (typeof d === 'function') [d, ack] = [{}, d];
+      const reply = typeof ack === 'function' ? ack : () => {};
+      if (this.limiter.hit('sock|' + s.id, 120, 10e3)) return reply({ error: 'طلبات كثيرة، انتظر ثواني' });
+      try {
+        reply({ ok: true, ...(await f(d && typeof d === 'object' ? d : {})) });
+      } catch (e) {
+        if (e instanceof GameError || e.soft) return reply({ error: e.message, ...(e.gone ? { gone: true } : {}) });
+        this.log(e);
+        reply({ error: 'حصل خطأ في الخادم' });
+      }
+    }); // prettier-ignore
     on('create', d => this.create(s, d));
     on('join', d => this.join(s, d));
     on('lobby', d => this.lobby(s, d));
     on('act', d => this.act(s, d));
-    on('leave', () => this.drop(s));
+    on('clock', () => ({ now: Date.now() }));
+    on('leave', () => this.drop(s, true));
     s.on('disconnect', () => this.drop(s));
   }
-  soft(m) {
-    return Object.assign(new Error(m), { soft: true });
-  }
-  create(s, { setup = {}, name }) {
-    if (this.limit('c' + s.data.ip, 15, 6e5)) throw this.soft('أنشأت غرف كثيرة، انتظر دقائق');
+  create(s, { setup, name, dev }) {
+    setup = setup && typeof setup === 'object' ? setup : {};
+    if (this.limiter.hit('create|' + s.data.ip, 30, 10 * MIN)) throw this.soft('أنشأت غرف كثيرة، انتظر دقائق');
     if (this.rooms.size >= MAX.rooms) throw this.soft('الخادم ممتلئ الآن، جرّب بعد شوي');
+    const list = v => (Array.isArray(v) ? v : []);
+    const mode = ['classic', 'party', 'quick'].includes(setup.mode) ? setup.mode : 'classic';
+    const teams = list(setup.teams).slice(0, mode === 'classic' ? 4 : 8).map((t, i) => ({ id: 't' + (i + 1), name: str(t?.name, 24) || `الفريق ${i + 1}`, color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#1F62E0' })); // prettier-ignore
+    if (teams.length < 2) throw this.soft('تحتاج المباراة فريقين على الأقل');
     if (s.data.room) this.drop(s);
     let code;
-    do code = String(crypto.randomInt(100000, 1e6));
-    while (this.rooms.has(code));
-    const mode = ['classic', 'party', 'quick'].includes(setup.mode) ? setup.mode : 'classic',
-      teams = (Array.isArray(setup.teams) ? setup.teams : [])
-        .slice(0, mode === 'classic' ? 4 : 8)
-        .map((t, i) => ({
-          id: 't' + (i + 1),
-          name: str(t?.name, 24) || `الفريق ${i + 1}`,
-          color: /^#[0-9a-f]{6}$/i.test(t?.color) ? t.color : '#1F62E0',
-        }));
-    if (teams.length < 2) throw this.soft('تحتاج المباراة فريقين على الأقل');
-    const auto = setup.playAs === 'player',
-      st = {
-        mode,
-        hostMode: auto ? 'auto' : 'presenter',
-        cats: (setup.cats || []).map(String).slice(0, 30),
-        difficulty: setup.difficulty,
-        kids: !!setup.kids,
-        noSound: !!setup.noSound,
-        noMime: !!setup.noMime,
-        segments: (setup.segments || []).filter(k => SEGMENTS[k]),
-        rules: cleanRules(setup.rules),
-        simul: mode === 'quick',
-        title: str(setup.title, 60),
-        seen: (Array.isArray(setup.seen) ? setup.seen : []).map(String).slice(-2000),
-      };
+    do code = String(crypto.randomInt(100000, 1e6)); while (this.rooms.has(code)); // prettier-ignore
+    const auto = setup.playAs === 'player';
+    const st = {
+      mode, hostMode: auto ? 'auto' : 'presenter', simul: mode === 'quick', title: str(setup.title, 60), difficulty: String(setup.difficulty || ''),
+      cats: list(setup.cats).map(x => str(x, 40)).slice(0, 30), segments: list(setup.segments).filter(k => Object.hasOwn(SEGMENTS, k)),
+      kids: !!setup.kids, noSound: !!setup.noSound, noMime: !!setup.noMime, rules: cleanRules(setup.rules), seen: list(setup.seen).map(x => str(x, 40)).slice(-2000),
+    }; // prettier-ignore
     const r = {
       code,
       phase: 'lobby',
       assign: setup.assign === 'random' ? 'random' : 'choose',
+      locked: false,
+      banned: [],
       setup: st,
       teams,
       members: [],
       match: null,
       active: Date.now(),
       n: 0,
+      rev: 0,
       socks: new Map(),
       hist: [],
     };
     this.rooms.set(code, r);
-    const c = this.add(r, s, { name: str(name, 20) || 'المقدم', role: 'host', team: auto && r.assign === 'choose' ? 't1' : null });
+    const c = this.add(r, s, { name: str(name, 20) || 'المقدم', role: 'host', dev, team: auto && r.assign === 'choose' ? 't1' : null });
     this.push(r);
     return c;
   }
-  add(r, s, { name, role, team = null }) {
-    const key = crypto.randomBytes(18).toString('base64url'),
-      m = { pid: 'p' + ++r.n, key: sha(key), name, role, team, on: true, left: null };
+  add(r, s, { name, role, team = null, dev }) {
+    const key = crypto.randomBytes(18).toString('base64url');
+    const m = { pid: 'p' + ++r.n, key: sha(key), dev: dev ? sha(str(dev, 60)).slice(0, 16) : null, name, role, team, on: true, left: null };
     r.members.push(m);
     this.attach(r, s, m);
     return { code: r.code, pid: m.pid, key };
   }
   attach(r, s, m) {
     const old = r.socks.get(m.pid);
-    if (old && old !== s) {
-      old.data.room = null;
-      old.emit('closed', 'فتحت الغرفة من جهاز أو صفحة ثانية');
-    }
-    m.on = true;
-    m.left = null;
-    s.data.room = r.code;
-    s.data.pid = m.pid;
+    if (old && old !== s) { old.data.room = null; old.emit('closed', 'فتحت الغرفة من جهاز أو صفحة ثانية'); } // prettier-ignore
+    Object.assign(m, { on: true, left: null, gone: false });
+    Object.assign(s.data, { room: r.code, pid: m.pid, snapped: false });
     r.socks.set(m.pid, s);
     r.active = Date.now();
   }
-  join(s, { code, name, role, pid, key, snap }) {
-    if (this.limit('j' + s.data.ip, 40, 6e5)) throw this.soft('محاولات كثيرة، انتظر عشر دقائق');
-    code = String(code || '');
-    let r = this.rooms.get(code);
-    if (!r && snap) {
-      const d = this.open(String(snap).slice(0, 3e6));
-      if (d?.code === code && Date.now() - d.active < IDLE) r = this.adopt(d);
-    } // الخادم أُعيد تشغيله: نستعيد من نسخة المنشئ المشفرة
-    if (!r) throw this.soft('ما لقينا غرفة بهذا الرمز');
+  join(s, { code, name, role, pid, key, snap, dev }) {
+    const guess = 'code|' + s.data.ip, miss = m => { this.limiter.hit(guess, 20, 10 * MIN); return Object.assign(this.soft(m), { gone: true }); }; // prettier-ignore
+    // نعدّ المحاولات الفاشلة فقط، فبيت كامل على شبكة واحدة يدخل ويرجع بلا حظر
+    if (this.limiter.over(guess, 20)) throw this.soft('محاولات كثيرة، انتظر عشر دقائق');
+    code = String(code || '').slice(0, 6);
+    const r = this.recover(code, pid && snap);
+    if (!r) throw miss('ما لقينا غرفة بهذا الرمز');
     if (pid) {
       const m = r.members.find(m => m.pid === pid);
-      if (!m || m.key !== sha(String(key))) throw this.soft('انتهت مشاركتك في هذه الغرفة، ادخل برمز جديد');
+      if (!m || m.key !== sha(key)) throw miss('انتهت مشاركتك في هذه الغرفة، ادخل بالرمز من جديد');
       if (s.data.room && s.data.room !== code) this.drop(s);
       this.attach(r, s, m);
+      this.arm(r);
       this.push(r);
       return { code, pid, key };
     }
+    const d = dev ? sha(str(dev, 60)).slice(0, 16) : null;
+    if (d && r.banned?.includes(d)) throw this.soft('أخرجك منشئ الغرفة، اطلب منه يسمح لك');
+    if (r.locked) throw this.soft('الغرفة مقفلة. اطلب من المنشئ يفتحها');
     role = ['player', 'screen', 'viewer'].includes(role) ? role : 'player';
-    const n = r.members.filter(m => (m.role === 'player') === (role === 'player')).length;
-    if (n >= (role === 'player' ? MAX.players : MAX.others)) throw this.soft('الغرفة ممتلئة');
+    const player = role === 'player', n = r.members.filter(m => (m.role === 'player') === player).length; // prettier-ignore
+    if (n >= (player ? MAX.players : MAX.others)) throw this.soft('الغرفة ممتلئة');
     let nm = str(name, 20);
-    if (role === 'player' && !nm) throw this.soft('اكتب اسمك');
-    if (r.members.some(m => m.name === nm && m.role === 'player')) {
-      if (role === 'player') {
-        let i = 2;
-        while (r.members.some(m => m.name === `${nm} ${i}`)) i++;
-        nm = `${nm} ${i}`;
-      }
-    }
+    if (player && !nm) throw this.soft('اكتب اسمك');
+    if (player) for (let i = 2, base = nm.slice(0, 17); r.members.some(m => m.role !== 'screen' && m.name === nm); i++) nm = `${base} ${i}`;
     if (s.data.room) this.drop(s);
-    const c = this.add(r, s, { name: nm || 'شاشة', role });
-    const m = r.members.at(-1);
-    if (role === 'player' && r.match && r.match.phase !== 'over') {
-      m.team = this.small(r);
-      this.sync(r);
-    }
+    const c = this.add(r, s, { name: nm || (role === 'screen' ? 'شاشة العرض' : 'مشاهد'), role, dev }), m = r.members.at(-1); // prettier-ignore
+    if (player && r.match && r.match.phase !== 'over') { m.team = this.small(r); this.sync(r); } // prettier-ignore
+    this.arm(r);
     this.push(r);
     return c;
   }
+  /** انقطاع مؤقت (يبقى مكانه)، أو خروج بإرادته (left) */
+  drop(s, left = false) {
+    const r = this.rooms.get(s.data.room), m = r?.members.find(m => m.pid === s.data.pid); // prettier-ignore
+    s.data.room = null;
+    if (!m || r.socks.get(m.pid) !== s) return;
+    r.socks.delete(m.pid);
+    Object.assign(m, { on: false, left: Date.now(), gone: left });
+    const extra = m.role !== 'host' && m.role !== 'player';
+    if (m.role !== 'host' && (extra || (left && r.phase === 'lobby'))) r.members = r.members.filter(x => x !== m);
+    this.arm(r);
+    this.push(r);
+    if (m.role === 'host' && !left) setTimeout(() => this.rooms.get(r.code) === r && this.push(r), HOST_GRACE + 1000).unref();
+  }
+  hostGone(r) {
+    const h = r.members.find(m => m.role === 'host');
+    return !h || (!h.on && (h.gone || Date.now() - (h.left || 0) > HOST_GRACE));
+  }
+  me(s) {
+    const r = this.rooms.get(s.data.room), m = r?.members.find(m => m.pid === s.data.pid); // prettier-ignore
+    if (!m) throw Object.assign(this.soft('لست في غرفة'), { gone: true });
+    return { r, m };
+  }
+
+  /* ── الفرق وغرفة الانتظار ── */
+  plays(r, x) {
+    return x.role === 'player' || (x.role === 'host' && r.setup.hostMode === 'auto');
+  }
   small(r) {
-    return r.teams.map(t => [r.members.filter(m => m.team === t.id).length, t.id]).sort((a, b) => a[0] - b[0])[0][1];
+    const n = id => r.members.filter(m => m.team === id && m.on).length;
+    return r.teams.map(t => [n(t.id), t.id]).sort((a, b) => a[0] - b[0])[0][1]; // prettier-ignore
   }
   sync(r) {
     if (r.match) for (const t of r.match.teams) t.players = r.members.filter(m => m.team === t.id).map(m => ({ id: m.pid, name: m.name }));
   }
-  me(s) {
-    const r = this.rooms.get(s.data.room),
-      m = r?.members.find(m => m.pid === s.data.pid);
-    if (!m) throw this.soft('لست في غرفة');
-    return { r, m };
-  }
-  drop(s) {
-    const r = this.rooms.get(s.data.room);
-    if (!r) return;
-    const m = r.members.find(m => m.pid === s.data.pid);
-    if (m && r.socks.get(m.pid) === s) {
-      r.socks.delete(m.pid);
-      m.on = false;
-      m.left = Date.now();
-      if (r.phase === 'lobby' && m.role !== 'host' && m.role !== 'player') r.members = r.members.filter(x => x !== m);
-    }
-    s.data.room = null;
-    this.push(r);
-    if (m?.role === 'host') setTimeout(() => this.rooms.get(r.code) === r && this.push(r), 61e3).unref();
-  }
-  hostGone(r) {
-    const h = r.members.find(m => m.role === 'host');
-    return !h || (!h.on && Date.now() - (h.left || 0) > 60e3);
+  shuffle(r) {
+    const L = r.members.filter(x => this.plays(r, x));
+    for (let i = L.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [L[i], L[j]] = [L[j], L[i]]; } // prettier-ignore
+    L.forEach((x, i) => (x.team = r.teams[i % r.teams.length].id));
   }
   lobby(s, d) {
-    const { r, m } = this.me(s),
-      host = m.role === 'host',
-      need = () => {
-        if (!host) throw this.soft('هذا الخيار لمنشئ الغرفة');
-      },
-      tm = id =>
-        r.teams.find(t => t.id === id) ||
-        (() => {
-          throw this.soft('الفريق غير موجود');
-        })();
+    const { r, m } = this.me(s), host = m.role === 'host'; // prettier-ignore
+    const need = () => { if (!host) throw this.soft('هذا الخيار لمنشئ الغرفة'); }; // prettier-ignore
+    const waiting = () => { if (r.phase !== 'lobby') throw this.soft('المباراة بدأت'); }; // prettier-ignore
+    const tm = id => r.teams.find(t => t.id === id) || (() => { throw this.soft('الفريق غير موجود'); })(); // prettier-ignore
+    const who = f => r.members.find(x => x.pid === d.pid && f(x)) || (() => { throw this.soft('اللاعب غير موجود'); })(); // prettier-ignore
     switch (d.op) {
       case 'team':
-        if (m.role !== 'player' && !(host && r.setup.hostMode === 'auto')) throw this.soft('الدور ما يسمح بالانضمام لفريق');
-        if (r.phase !== 'lobby') throw this.soft('المباراة بدأت');
+        if (!this.plays(r, m)) throw this.soft('الدور ما يسمح بالانضمام لفريق');
+        waiting();
         if (r.assign === 'random') throw this.soft('التوزيع عشوائي');
         m.team = tm(d.team).id;
         break;
-      case 'move': {
+      case 'move':
         need();
-        const x = r.members.find(x => x.pid === d.pid && x.role !== 'screen' && x.role !== 'viewer');
-        if (!x) throw this.soft('اللاعب غير موجود');
-        x.team = tm(d.team).id;
+        who(x => this.plays(r, x)).team = tm(d.team).id;
         this.sync(r);
         break;
-      }
       case 'shuffle':
         need();
-        if (r.phase !== 'lobby') throw this.soft('المباراة بدأت');
+        waiting();
         this.shuffle(r);
+        break;
+      case 'lock':
+        need();
+        r.locked = !!d.on;
+        if (!r.locked) r.banned = [];
         break;
       case 'kick': {
         need();
-        const x = r.members.find(x => x.pid === d.pid && x !== m);
-        if (!x) throw this.soft('اللاعب غير موجود');
-        const so = r.socks.get(x.pid);
+        const x = who(x => x !== m), so = r.socks.get(x.pid); // prettier-ignore
         r.members = r.members.filter(y => y !== x);
         r.socks.delete(x.pid);
-        if (so) {
-          so.data.room = null;
-          so.emit('closed', 'أخرجك منشئ الغرفة');
-        }
+        if (x.dev && x.dev !== m.dev) r.banned = [...(r.banned || []), x.dev].slice(-40);
+        if (so) { so.data.room = null; so.emit('closed', 'أخرجك منشئ الغرفة'); } // prettier-ignore
         this.sync(r);
         break;
       }
-      case 'claim': {
+      case 'claim':
         if (!this.hostGone(r)) throw this.soft('منشئ الغرفة موجود');
         if (m.role !== 'player') throw this.soft('للاعبين فقط');
-        for (const h of r.members)
-          if (h.role === 'host') {
-            h.role = 'player';
-            h.team ||= this.small(r);
-          }
+        for (const h of r.members) if (h.role === 'host') { h.role = 'player'; h.team ||= this.small(r); } // prettier-ignore
         m.role = 'host';
         if (r.setup.hostMode === 'presenter') m.team = null;
         this.sync(r);
         break;
-      }
       case 'start':
-      case 'again': {
+      case 'again':
         need();
-        if (d.op === 'again' ? r.match?.phase !== 'over' : r.phase !== 'lobby') throw this.soft('المباراة شغّالة');
-        const auto = r.setup.hostMode === 'auto';
-        if (r.assign === 'random' && d.op === 'start' && r.members.some(x => (x.role === 'player' || (auto && x.role === 'host')) && !x.team))
-          this.shuffle(r);
-        for (const x of r.members) if (!x.team && (x.role === 'player' || (auto && x.role === 'host'))) x.team = this.small(r);
-        const empty = r.teams.filter(t => !r.members.some(x => x.team === t.id));
-        if (empty.length)
-          throw this.soft(`«${empty[0].name}» ما فيه لاعبين. ${auto ? 'كل فريق يحتاج لاعب على الأقل' : 'أضيفوا لاعب أو العبوا على جهاز واحد'}`);
-        if (r.match) r.setup.seen = [...r.setup.seen, ...r.match.used].slice(-2500);
-        const ctx = this.ctx(null);
-        r.match = createMatch(
-          {
-            ...r.setup,
-            id: 'o' + crypto.randomBytes(6).toString('hex'),
-            teams: r.teams.map(t => ({ ...t, players: r.members.filter(x => x.team === t.id).map(x => ({ id: x.pid, name: x.name })) })),
-          },
-          ctx,
-        );
-        if (r.match.phase === 'next') r.match = apply(r.match, { type: 'begin' }, ctx);
-        r.phase = 'play';
-        r.hist = [];
-        r.saved = false;
-        this.arm(r);
+        this.begin(r, d.op === 'again');
         break;
-      }
       default:
         throw this.soft('إجراء غير معروف');
     }
-    r.active = Date.now();
-    this.push(r);
+    this.touch(r);
   }
-  shuffle(r) {
-    const auto = r.setup.hostMode === 'auto',
-      L = r.members.filter(x => x.role === 'player' || (auto && x.role === 'host'));
-    for (let i = L.length - 1; i > 0; i--) {
-      const j = crypto.randomInt(i + 1);
-      [L[i], L[j]] = [L[j], L[i]];
-    }
-    L.forEach((x, i) => (x.team = r.teams[i % r.teams.length].id));
+  begin(r, again) {
+    if (again ? r.match?.phase !== 'over' : r.phase !== 'lobby') throw this.soft('المباراة شغّالة');
+    // من انقطع قبل البداية لا نحسبه ضمن الفرق، حتى لا يبدأ فريق بلا أحد
+    const here = r.members.filter(x => this.plays(r, x) && x.on);
+    if (r.assign === 'random' && !again && here.some(x => !x.team)) this.shuffle(r);
+    for (const x of here) x.team ||= this.small(r);
+    const empty = r.teams.find(t => !here.some(x => x.team === t.id));
+    if (empty)
+      throw this.soft(
+        `«${empty.name}» ما فيه لاعبين متصلين. ${r.setup.hostMode === 'auto' ? 'كل فريق يحتاج لاعب على الأقل' : 'أضيفوا لاعب أو العبوا على جهاز واحد'}`,
+      );
+    if (r.match) r.setup.seen = [...r.setup.seen, ...r.match.used].slice(-2500);
+    const ctx = this.ctx(null), teams = r.teams.map(t => ({ ...t, players: r.members.filter(x => x.team === t.id).map(x => ({ id: x.pid, name: x.name })) })); // prettier-ignore
+    r.match = createMatch({ ...r.setup, id: 'o' + crypto.randomBytes(6).toString('hex'), teams }, ctx);
+    if (r.match.phase === 'next') r.match = apply(r.match, { type: 'begin' }, ctx);
+    Object.assign(r, { phase: 'play', hist: [], saved: false });
   }
+
+  /* ── اللعب ── */
   ctx(who) {
     const l = this.content.live();
     return { now: Date.now(), rand, bank: l.map, cats: l.cats, who };
   }
-  act(s, a) {
+  act(s, raw) {
     const { r, m } = this.me(s);
     if (!r.match) throw this.soft('المباراة ما بدأت');
-    const who = { role: m.role, team: m.team, pid: m.pid };
+    const a = {};
+    for (const k of FIELDS) if (raw[k] !== undefined) a[k] = raw[k];
+    if (a.aid !== undefined) a.aid = str(a.aid, 40);
     if (['tick', 'begin'].includes(a.type)) throw this.soft('إجراء غير معروف');
     if (a.type === 'undo') {
       if (m.role !== 'host') throw this.soft('هذا الخيار لمنشئ الغرفة');
-      if (a.aid && r.match.done.includes(a.aid)) return;
+      const done = r.match.done;
+      if (a.aid && done.includes(a.aid)) return;
       const p = r.hist.pop();
       if (!p) throw this.soft('ما فيه شي نرجع له');
-      const done = r.match.done;
-      r.match = p;
-      r.match.done = [...done, a.aid].slice(-300);
+      r.match = { ...p, done: [...done, a.aid].slice(-300) };
       r.saved = false;
-      const c = p.cur;
-      if (c && p.phase === 'question' && c.stage === 'ask' && c.left == null) {
-        c.timeUp = false;
-        c.endsAt = Date.now() + 15e3;
-      }
+      const c = r.match.cur;
+      if (c && p.phase === 'question' && c.stage === 'ask' && c.left == null) r.match.cur = { ...c, timeUp: false, endsAt: Date.now() + 15e3 };
       this.sync(r);
     } else {
-      const nx = apply(r.match, a, this.ctx(who));
+      const nx = apply(r.match, a, this.ctx({ role: m.role, team: m.team, pid: m.pid }));
       if (nx === r.match) return;
       r.hist.push(r.match);
-      if (r.hist.length > 15) r.hist.shift();
+      if (r.hist.length > MAX.hist) r.hist.shift();
       r.match = nx;
     }
+    r.restored = false;
+    this.touch(r);
+  }
+  touch(r) {
     r.active = Date.now();
+    r.rev = (r.rev || 0) + 1;
     this.arm(r);
     this.push(r);
   }
+  /** المؤقتات: نهاية وقت السؤال، وغياب الفريق صاحب الدور */
   arm(r) {
     clearTimeout(r.timer);
+    clearTimeout(r.absent);
+    r.absent = null;
     const d = r.match && deadline(r.match);
     if (d) {
-      r.timer = setTimeout(
-        () => {
-          try {
-            r.match = apply(r.match, { type: 'tick' }, this.ctx(null));
-          } catch (e) {
-            this.log(e);
-          }
-          this.arm(r);
-          this.push(r);
-        },
-        Math.max(15, d - Date.now() + 10),
-      );
+      const back = r.bad ? Math.min(30e3, 1000 * 2 ** r.bad) : 0; // عطل متكرر لا يستهلك الخادم
+      r.timer = setTimeout(() => this.tick(r), Math.max(15, d - Date.now() + 10, back));
       r.timer.unref();
     }
+    if (this.missing(r)) {
+      r.absent = setTimeout(() => {
+        if (!this.missing(r)) return;
+        r.match = apply(r.match, { type: 'skipTurn', to: this.nextOnline(r) }, this.ctx(null));
+        this.touch(r);
+      }, this.absentMs);
+      r.absent.unref();
+    }
   }
+  tick(r) {
+    try {
+      r.match = apply(r.match, { type: 'tick' }, this.ctx(null));
+      r.bad = 0;
+    } catch (e) {
+      r.bad = (r.bad || 0) + 1;
+      this.log(e);
+    }
+    this.touch(r);
+  }
+  online(r, team) {
+    return r.members.some(m => m.team === team && m.on);
+  }
+  nextOnline(r) {
+    const T = r.match.teams;
+    for (let i = 1; i <= T.length; i++) { const t = T[(r.match.turn + i) % T.length]; if (this.online(r, t.id)) return t.id; } // prettier-ignore
+  }
+  missing(r) {
+    const s = r.match;
+    return s?.phase === 'board' && s.hostMode === 'auto' && !this.online(r, s.teams[s.turn].id) && !!this.nextOnline(r);
+  }
+
+  /* ── البث: لكل جهاز ما يحق له رؤيته فقط ── */
   push(r) {
-    const over = r.match?.phase === 'over',
-      members = r.members.map(({ pid, name, role, team, on }) => ({ pid, name, role, team, on })),
-      gone = this.hostGone(r);
+    const s = r.match, over = s?.phase === 'over'; // prettier-ignore
     if (over && !r.saved) {
       r.saved = true;
-      try {
-        this.onEnd(summarize(r.match), r.match.log);
-      } catch (e) {
-        this.log(e);
-      }
+      try { this.onEnd(summarize(s), s.log); } catch (e) { this.log(e); } // prettier-ignore
     }
+    const members = r.members.map(({ pid, name, role, team, on }) => ({ pid, name, role, team, on }));
+    const base = {
+      code: r.code,
+      phase: r.phase,
+      assign: r.assign,
+      hostMode: r.setup.hostMode,
+      mode: r.setup.mode,
+      teams: r.teams,
+      locked: !!r.locked,
+      members,
+      screen: r.members.some(m => m.role === 'screen' && m.on),
+      absent: this.missing(r) ? s.teams[s.turn].id : null,
+    };
+    const gone = this.hostGone(r), sum = over ? summarize(s) : null, now = Date.now(); // prettier-ignore
+    const k = [r.phase, s?.phase, s?.id, s?.qn, r.members.length].join(), fresh = k !== r.last; // prettier-ignore
+    r.last = k;
+    let blob;
     for (const m of r.members) {
-      const s = r.socks.get(m.pid);
-      if (!s) continue;
-      s.emit('room', {
-        code: r.code,
-        phase: r.phase,
-        assign: r.assign,
-        hostMode: r.setup.hostMode,
-        mode: r.setup.mode,
-        teams: r.teams,
-        members,
-        canClaim: gone && m.role === 'player',
-        me: { pid: m.pid, role: m.role, team: m.team },
-      });
-      if (r.match) {
-        const v = viewFor(r.match, { role: m.role, team: m.team, pid: m.pid });
-        if (over) v.sum = summarize(r.match);
-        s.emit('view', { view: v, now: Date.now() });
+      const so = r.socks.get(m.pid);
+      if (!so) continue;
+      so.emit('room', { ...base, canClaim: gone && m.role === 'player', hostGone: gone, me: { pid: m.pid, role: m.role, team: m.team } });
+      if (s) {
+        const view = viewFor(s, { role: m.role, team: m.team, pid: m.pid });
+        if (sum) view.sum = sum;
+        so.emit('view', { view, now });
+      }
+      if ((m.role === 'host' || m.role === 'player') && (fresh || !so.data.snapped)) {
+        so.emit('snap', (blob ||= this.seal(r)));
+        so.data.snapped = true;
       }
     }
-    const h = r.members.find(m => m.role === 'host'),
-      hs = h && r.socks.get(h.pid),
-      k = r.phase + (r.match?.phase || '') + (r.match?.qn || 0) + r.members.length + (r.match?.cur?.lines?.length || 0) + (r.match?.cur?.team || '');
-    if (k !== r.last || !r.sent) {
-      r.last = k;
-      r.sent = true;
-      hs?.emit('snap', this.seal(r));
-      this.store.put('rooms', { id: r.code, data: this.data(r), updated_at: Date.now() });
-    } else if (hs && !hs.data.snapped) hs.emit('snap', this.seal(r));
-    if (hs) hs.data.snapped = true;
+    this.persist(r);
   }
   stats() {
-    const socks = [...this.io.sockets.sockets.values()];
+    const R = [...this.rooms.values()], socks = [...this.io.sockets.sockets.values()]; // prettier-ignore
     return {
       live: socks.filter(s => s.conn.transport.name === 'websocket').length,
-      rooms: this.rooms.size,
-      playing: [...this.rooms.values()].filter(r => r.phase === 'play' && r.match?.phase !== 'over').length,
-      online: [...this.rooms.values()].reduce((n, r) => n + r.socks.size, 0),
+      rooms: R.length,
+      playing: R.filter(r => r.phase === 'play' && r.match?.phase !== 'over').length,
+      online: R.reduce((n, r) => n + r.socks.size, 0),
     };
   }
   list() {
     return [...this.rooms.values()].map(r => ({
       code: r.code,
-      phase: r.phase,
+      phase: r.match?.phase === 'over' ? 'over' : r.phase,
       mode: r.setup.mode,
       members: r.members.length,
       online: r.socks.size,

@@ -1,6 +1,8 @@
 // البنك والفئات والقواعد: قراءة سريعة من الذاكرة وتحقق قبل الاعتماد
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { day as today } from './reports.js';
 import { cleanRules } from '../public/shared/config.js';
 import { cleanQuestion, problems } from '../public/shared/validate.js';
 import { trigrams, similarity, normalize } from '../public/shared/text.js';
@@ -39,39 +41,23 @@ const toC = r => ({
   order: r.ord,
   perGame: r.per_game,
 });
+const SYS = 'النظام';
+const KEY = ['cat', 'type', 'level', 'q', 'a', 'alts', 'opts', 'hints', 'media', 'data', 'time', 'note', 'source', 'sourceUrl'];
+const sig = q => JSON.stringify(KEY.map(k => q[k] ?? null));
 export class Content {
   constructor(store) {
     this.s = store;
   }
+  /** يضيف جديد البنك المرفق إلى القاعدة. ما حذفه المشرف لا يرجع، وما عدّله لا يُستبدل */
   seed(file) {
-    const b = JSON.parse(fs.readFileSync(file, 'utf8')),
-      v = this.s.get('meta', 'bank');
-    const known = v ? new Set(JSON.parse(v.value)) : new Set();
-    if (!this.s.m.categories.size)
-      this.s.putMany(
-        'categories',
-        b.categories.map(c => ({ ...c, descr: c.desc, ord: c.order, per_game: c.perGame })),
-      );
-    const fresh = b.questions.filter(q => !known.has(q.id) && !this.s.get('questions', q.id) && this.s.get('categories', q.cat)); // المحذوف لا يرجع
-    // سؤال عدّلناه في البنك ولم يلمسه المشرف: يتحدث تلقائيًا
-    const KEY = ['cat', 'type', 'level', 'q', 'a', 'alts', 'opts', 'hints', 'media', 'data', 'time', 'note', 'source', 'sourceUrl'],
-      sig = q => JSON.stringify(KEY.map(k => q[k] ?? null));
-    const stale = b.questions.filter(q => {
-      const r = known.has(q.id) && this.s.get('questions', q.id);
-      return r && r.updated_by === 'النظام' && sig(toQ(r)) !== sig(q);
-    });
-    if (stale.length)
-      this.s.putMany(
-        'questions',
-        stale.map(q => fromQ({ ...q, updatedAt: Date.now(), updatedBy: 'النظام' })),
-      );
-    if (fresh.length) {
-      this.s.putMany(
-        'questions',
-        fresh.map(q => fromQ({ ...q, updatedAt: Date.now(), updatedBy: 'النظام' })),
-      );
-      this.s.put('meta', { id: 'bank', value: JSON.stringify([...new Set([...known, ...b.questions.map(q => q.id)])]) });
-    }
+    const b = JSON.parse(fs.readFileSync(file, 'utf8')), v = this.s.get('meta', 'bank'), known = new Set(v ? JSON.parse(v.value) : []); // prettier-ignore
+    const has = id => this.s.get('questions', id), cat = id => this.s.get('categories', id), sys = q => fromQ({ ...q, updatedAt: Date.now(), updatedBy: SYS }); // prettier-ignore
+    const oldCats = new Set(b.questions.filter(q => known.has(q.id)).map(q => q.cat));
+    this.s.putMany('categories', b.categories.filter(c => !cat(c.id) && !oldCats.has(c.id)).map(c => ({ ...c, descr: c.desc, ord: c.order, per_game: c.perGame }))); // prettier-ignore
+    const fresh = b.questions.filter(q => !known.has(q.id) && !has(q.id) && cat(q.cat));
+    const stale = b.questions.filter(q => known.has(q.id) && has(q.id)?.updated_by === SYS && sig(toQ(has(q.id))) !== sig(q)); // عدّلناه في البنك ولم يلمسه المشرف
+    if (stale.length || fresh.length) this.s.putMany('questions', [...stale, ...fresh].map(sys));
+    if (fresh.length) this.s.put('meta', { id: 'bank', value: JSON.stringify([...new Set([...known, ...b.questions.map(q => q.id)])]) });
     this.touch();
   }
   touch() {
@@ -94,7 +80,7 @@ export class Content {
     return cleanRules(this.s.get('rules', 'default')?.data || {});
   }
   live() {
-    const day = new Date().toISOString().slice(0, 10);
+    const day = today();
     if (this._live?.day === day) return this._live;
     const cats = this.cats(),
       on = new Set(cats.filter(c => c.active).map(c => c.id));
@@ -105,23 +91,29 @@ export class Content {
       rules: this.rules(),
       questions: qs.map(({ updatedAt, updatedBy, origin, ...q }) => q),
     });
+    let br, gz;
     return (this._live = {
       day,
       cats,
       map: new Map(qs.map(q => [q.id, q])),
       json,
+      br: () => (br ||= zlib.brotliCompressSync(json, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } })),
+      gz: () => (gz ||= zlib.gzipSync(json)),
       etag: '"' + crypto.createHash('sha1').update(json).digest('base64url') + '"',
     });
   }
   saveQuestion(x, who, role) {
     const old = x.id && this.question(x.id),
       q = cleanQuestion({ ...x, origin: old?.origin || x.origin });
+    if (old && x.updatedAt && old.updatedAt !== x.updatedAt)
+      throw new Error(`عدّل ${old.updatedBy} هذا السؤال بعد ما فتحته. أغلقه وافتحه من جديد حتى لا يضيع تعديله`);
     if (!q.id) q.id = q.cat + '-' + crypto.randomBytes(5).toString('hex');
     const p = problems(q, this.cats());
     if (!q.q) throw new Error('نص السؤال ناقص');
     if (q.status === 'approved' && role !== 'owner') q.status = 'review';
     if (q.status === 'approved' && p.length) throw new Error('ما ينعتمد السؤال: ' + p.join('، '));
     if (!this.s.get('categories', q.cat)) throw new Error('الفئة غير موجودة');
+    q.level = Math.min(5, Math.max(1, q.level));
     this.s.put('questions', fromQ({ ...q, updatedAt: Date.now(), updatedBy: who }));
     this.touch();
     return { ...this.question(q.id), problems: p };
@@ -141,6 +133,25 @@ export class Content {
     }
     this.touch();
     return { done, bad };
+  }
+  /** تغيير الفئة أو المستوى أو الوقت لعدة أسئلة معًا */
+  bulk(ids, set, who) {
+    const p = {}, done = []; // prettier-ignore
+    if (set.cat !== undefined) { if (!this.s.get('categories', set.cat)) throw new Error('الفئة غير موجودة'); p.cat = set.cat; } // prettier-ignore
+    if (set.level !== undefined) { if (![1, 2, 3, 4, 5].includes(+set.level)) throw new Error('المستوى من 1 إلى 5'); p.level = +set.level; } // prettier-ignore
+    if (set.time !== undefined) p.time = +set.time ? Math.min(300, Math.max(5, Math.round(+set.time))) : null;
+    if (!Object.keys(p).length) throw new Error('اختر ما تريد تغييره');
+    for (const id of ids) { const q = this.question(id); if (q) { this.s.put('questions', fromQ({ ...q, ...p, updatedAt: Date.now(), updatedBy: who })); done.push(id); } } // prettier-ignore
+    this.touch();
+    return { done };
+  }
+  orderCats(ids) {
+    const all = this.cats().map(c => c.id), L = [...new Set([...ids.filter(id => all.includes(id)), ...all])]; // prettier-ignore
+    this.s.putMany(
+      'categories',
+      L.map((id, i) => ({ ...this.s.get('categories', id), ord: i })),
+    );
+    this.touch();
   }
   removeQuestion(id) {
     this.s.del('questions', id);
@@ -162,8 +173,8 @@ export class Content {
       color: /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color : old.color,
       image: x.image === null ? null : /^media\/u\/[\w.-]+$/.test(x.image || '') ? x.image : old.image,
       active: x.active ?? old.active,
-      ord: Number.isFinite(+x.order) ? +x.order : old.ord,
-      per_game: Math.min(5, Math.max(1, +x.perGame || old.per_game || 5)),
+      ord: Number.isFinite(+x.order) ? Math.round(+x.order) : old.ord,
+      per_game: Math.min(5, Math.max(1, Math.round(+x.perGame) || old.per_game || 5)),
     });
     this.touch();
     return toC(this.s.get('categories', id));

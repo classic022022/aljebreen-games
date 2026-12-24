@@ -78,6 +78,26 @@ const esc = v => {
   v = String(safe(v ?? ''));
   return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 };
+const MODE = { classic: 'لوحة الفئات', party: 'جلسة', quick: 'سريعة' };
+export const matchesCsv = rows =>
+  '\ufeff' +
+  ['التاريخ,الوضع,النوع,المدة بالدقائق,عدد الأسئلة,الفائز,الفرق والنقاط']
+    .concat(
+      rows.map(m =>
+        [
+          new Date(m.at).toLocaleString('en-GB', { timeZone: 'Asia/Riyadh' }),
+          MODE[m.mode],
+          m.source === 'online' ? 'أونلاين' : 'جهاز واحد',
+          Math.round(m.ms / 6e3) / 10,
+          m.count,
+          m.teams.find(t => t.id === m.winner)?.name || 'تعادل',
+          m.teams.map(t => `${t.name} ${t.score}`).join('، '),
+        ]
+          .map(esc)
+          .join(','),
+      ),
+    )
+    .join('\r\n');
 export const toCsv = (qs, cats) =>
   '\ufeff' +
   [
