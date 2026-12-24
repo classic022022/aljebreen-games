@@ -68,7 +68,7 @@ export function Join() {
     const c = code.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
     if (c.length !== 6) return toast('الرمز 6 أرقام', true);
     if (role === 'player' && !name.trim()) return toast('اكتب اسمك', true);
-    joinRoom({ code: c, name: name.trim() || 'شاشة العرض', role });
+    joinRoom({ code: c, name: role === 'screen' ? '' : name.trim(), role }); // الخادم يسمي الشاشة «شاشة العرض»
   };
   if (!app.server && app.wake)
     return html`<${Page} title="انضمام برمز"><div class="empty"><${Logo} s=${60}/><h2>نصحّي الخادم</h2><p>أول مرة في اليوم ممكن تاخذ دقيقة.</p></div><//>`;

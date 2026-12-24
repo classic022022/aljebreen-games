@@ -1,6 +1,6 @@
 {
   "name": "fasfas",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "فصفص: لعبة أسئلة وتحديات جماعية",
   "type": "module",
   "main": "server/index.js",
