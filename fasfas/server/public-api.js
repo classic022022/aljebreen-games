@@ -4,6 +4,9 @@ import QR from 'qrcode';
 import { S, I } from './net.js';
 import { LIFELINES } from '../public/shared/config.js';
 import { day } from './reports.js';
+import crypto from 'node:crypto';
+import { deal } from './deal.js';
+import { GameError } from '../public/shared/engine.js';
 const device = ua =>
   /iPhone|iPad/.test(ua) ? 'iPhone' : /TV|Tizen|Web0S/i.test(ua) ? 'TV' : /Android/.test(ua) ? 'Android' : /Mozilla/.test(ua) ? 'كمبيوتر' : null;
 
@@ -34,6 +37,14 @@ export function publicApi({ store, content, rooms, limiter }) {
     const t = S(q.query.text, 300);
     if (!t) return r.status(400).end();
     r.set('Cache-Control', 'private, max-age=3600').type('svg').send(await QR.toString(t, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })); // prettier-ignore
+  });
+  api.post('/deal', limiter.guard('deal', 60, 36e5), (q, r) => {
+    try {
+      r.set('Cache-Control', 'no-store').json({ questions: deal(q.body || {}, content.live(), () => crypto.randomInt(2 ** 40) / 2 ** 40) });
+    } catch (e) {
+      if (!(e instanceof GameError)) throw e;
+      r.status(400).json({ error: e.message });
+    }
   });
   api.post('/matches', limiter.guard('match', 60, 36e5), (q, r) => {
     const m = q.body || {}, live = content.live(), t = Date.now(); // prettier-ignore

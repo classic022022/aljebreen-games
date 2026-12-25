@@ -5,15 +5,19 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 export function assets(app, { pub, content, store, log }) {
   app.get('/health', (q, r) => r.send('ok'));
-  app.get('/bank.json', (q, r) => {
-    const l = content.live(), enc = q.get('accept-encoding') || ''; // prettier-ignore
-    r.set({ 'Cache-Control': 'no-cache', ETag: l.etag, Vary: 'Accept-Encoding' });
+  app.get('/catalog.json', (q, r) => {
+    const l = content.live();
+    r.set({ 'Cache-Control': 'no-cache', ETag: l.etag });
     if (q.get('if-none-match')?.includes(l.etag.slice(1, -1))) return r.status(304).end();
-    r.type('json');
-    // مضغوط مرة واحدة عند تغيّر البنك بدل ضغطه مع كل زائر
-    if (/\bbr\b/.test(enc)) return r.set('Content-Encoding', 'br').end(l.br());
-    if (/\bgzip\b/.test(enc)) return r.set('Content-Encoding', 'gzip').end(l.gz());
-    r.end(l.json);
+    r.type('json').send(l.json);
+  });
+  // أجهزة فيها النسخة القديمة تطلب هذا الملف: يصلها فاضيًا فتفتح ثم تتحدّث وحدها
+  app.get('/bank.json', (q, r) => r.set('Cache-Control', 'no-cache').json({ version: 1, categories: content.live().cats, questions: [] }));
+  app.get('/media/x/:f', (q, r) => {
+    content.live();
+    const f = content.files.get(q.params.f);
+    if (!f) return r.status(404).end();
+    r.sendFile(path.join(pub, f), { maxAge: 2592e6 });
   });
   // بصمة كل ملفات الواجهة = رقم نسخة المخزن على أجهزة اللاعبين
   const h = crypto.createHash('sha1');

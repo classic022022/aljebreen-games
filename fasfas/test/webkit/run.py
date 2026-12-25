@@ -41,9 +41,9 @@ try:
     A.wait("document.querySelector('.overscreen')");B.wait("document.querySelector('.overscreen')");A.shot('over');print('اكتملت على محرك سفاري، أسئلة:',n,'أخطاء',A.js('return __e'),B.js('return __e'))
     B.go(U);B.wait("document.querySelector('.home')");B.js("Object.keys(localStorage).filter(k=>/room/.test(k)).forEach(k=>localStorage.removeItem(k))");B.go(U+'?x');B.wait("document.querySelector('.home')");B.js(errs);B.tap('ابدأ اللعب');B.wait("document.querySelector('.cats,.opts,.sticky')");B.tap('اختيار عشوائي');B.tap('ابدؤوا المباراة');B.wait("document.querySelector('.board')");B.shot('board');print('لوحة',B.js("return document.querySelectorAll('.seed').length"),'تمرير أفقي',B.js("return document.documentElement.scrollWidth-innerWidth"),B.js('return __e'))
     # كل أسئلة الصور: الصورة ظاهرة بمقاس فعلي (الأعلام كانت ترتسم بعرض صفر في سفاري)
-    F=re.search(r"FORCE='''(.*?)'''",open(R+'/test/ui/run.py').read(),re.S).group(1);Q=[q for q in json.load(open(R+'/public/bank.json'))['questions'] if (q.get('media') or {}).get('kind') in('image','map')];small=[]
+    F=re.search(r"FORCE='''(.*?)'''",open(R+'/test/ui/run.py').read(),re.S).group(1);Q=[q for q in json.load(open(R+'/content/bank.json'))['questions'] if (q.get('media') or {}).get('kind') in('image','map')];small=[];BK=json.load(open(R+'/content/bank.json'))
     for q in Q:
-        B.go(U);B.wait("document.querySelector('.home')");B.js("window.__ok=0;("+F+")(arguments[0]).then(()=>window.__ok=1,e=>window.__ok=String(e))",[q['id'],200]);B.wait('window.__ok');B.go(U+'?r');B.wait("document.querySelector('.home')");B.tap('كمّلوا مباراتكم');B.wait("document.querySelector('.media img')?.naturalWidth");w,h=B.js("const r=document.querySelector('.media img').getBoundingClientRect();return [r.width,r.height]")
+        B.go(U);B.wait("document.querySelector('.home')");B.js("window.__ok=0;("+F+")(arguments[0]).then(()=>window.__ok=1,e=>window.__ok=String(e))",[q['id'],200,BK]);B.wait('window.__ok');B.go(U+'?r');B.wait("document.querySelector('.home')");B.tap('كمّلوا مباراتكم');B.wait("document.querySelector('.media img')?.naturalWidth");w,h=B.js("const r=document.querySelector('.media img').getBoundingClientRect();return [r.width,r.height]")
         if w<120 or h<90:small.append((q['id'],w,h))
     print('أسئلة الصور',len(Q),'غير ظاهرة',small);assert not small
 finally:

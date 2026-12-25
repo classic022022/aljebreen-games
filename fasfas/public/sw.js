@@ -5,7 +5,7 @@ const CORE = [
   './',
   'style.css',
   'app.js',
-  'bank.json',
+  'catalog.json',
   'manifest.webmanifest',
   'vendor/preact.js',
   'vendor/socket.io.js',
@@ -50,8 +50,8 @@ const page = r => /text\/html/.test(r.headers.get('content-type') || '');
 const media = async () => {
   try {
     const c = await caches.open(MEDIA),
-      b = await (await (await caches.open(V)).match('bank.json')).json();
-    for (const s of new Set(b.questions.map(q => q.media?.src).filter(s => s && !s.includes('/video/')))) {
+      b = await (await (await caches.open(V)).match('catalog.json')).json();
+    for (const s of b.media) {
       const old = await c.match(s);
       if (old && !page(old)) continue;
       const r = await fetch(s);
@@ -75,15 +75,15 @@ self.addEventListener('fetch', e => {
   )
     return;
   const isMedia = /\/media\//.test(u.pathname),
-    isBank = u.pathname.endsWith('/bank.json'),
+    isCatalog = u.pathname.endsWith('/catalog.json'),
     key = e.request.mode === 'navigate' ? './' : e.request;
   e.respondWith(
     (async () => {
       const c = await caches.open(isMedia ? MEDIA : V),
         hit = await c.match(key, { ignoreSearch: true });
       if (!hit || (isMedia && page(hit))) return fresh(c, key, e.request, isMedia);
-      if (!isBank) return hit;
-      // الأسئلة: الأحدث من الخادم إذا رد خلال ثانية تقريبًا، وإلا المحفوظة (ويتحدّث المخزن في الخلفية)
+      if (!isCatalog) return hit;
+      // الفئات والقواعد: الأحدث من الخادم إذا رد خلال ثانية تقريبًا، وإلا المحفوظة (ويتحدّث المخزن في الخلفية)
       const net = fresh(c, key, e.request).catch(() => hit);
       e.waitUntil(net);
       return Promise.race([net, new Promise(r => setTimeout(() => r(hit), 1200))]);

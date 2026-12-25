@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createMatch, apply, viewFor, deadline, summarize, GameError } from '../public/shared/engine.js';
 import { LIFELINES, TYPES, PLANY, cleanRules, DEFAULT_RULES } from '../public/shared/config.js';
 import { SCENES } from '../public/shared/scenes.js';
-const raw = JSON.parse(fs.readFileSync(new URL('../public/bank.json', import.meta.url)));
+const raw = JSON.parse(fs.readFileSync(new URL('../content/bank.json', import.meta.url)));
 const bank = new Map(raw.questions.map(q => [q.id, q])),
   cats = raw.categories;
 const rng = seed => () => {
@@ -32,7 +32,7 @@ const right = s => {
   const c = s.cur,
     q = c.q;
   if (c.opts) return { type: 'answer', value: c.opts.findIndex(o => o.ok) };
-  if (q.type === 'order') return { type: 'answer', value: c.items.map((_, i) => i) };
+  if (q.type === 'order') return { type: 'answer', value: c.items.map((_, i) => c.items.findIndex(x => x.i === i)) };
   if (q.type === 'speed') return { type: 'answer', value: c.odd };
   if (TYPES[q.type].ready) return { type: 'judge', ok: true };
   return { type: 'answer', value: q.a };

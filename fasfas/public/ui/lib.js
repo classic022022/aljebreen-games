@@ -76,7 +76,9 @@ let ver = 0;
 export const state = {
   screen: 'home',
   params: {},
-  bank: null,
+  bank: new Map(), // أسئلة المباراة الحالية على هذا الجهاز فقط
+  index: [], // أعداد الأسئلة لكل فئة ونوع ومستوى
+  total: 0,
   cats: [],
   rules: null,
   server: false,

@@ -1,4 +1,4 @@
-// يحوّل ملفات content/*.txt إلى public/bank.json مع التحقق من سلامة كل سؤال ومصدره
+// يحوّل ملفات content/*.txt إلى content/bank.json مع التحقق من سلامة كل سؤال ومصدره
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { TYPES } from '../public/shared/config.js'; import { SCENES } from '../public/shared/scenes.js'; import { trigrams, similarity, matches } from '../public/shared/text.js';
 const require = createRequire(import.meta.url), root = path.resolve(import.meta.dirname, '..'), R = f => path.join(root, f);
@@ -43,7 +43,6 @@ for (const f of fs.readdirSync(R('content')).filter(f => /^0\d\.txt$/.test(f)).s
     if (type === 'speed') { q.data = { kind: ex.k, size: +ex.size, ...(ex.k === 'shade' ? { hue: +ex.hue, delta: +ex.delta } : { a: ex.a, b: ex.b }) }; q.a = 'العنصر المختلف'; q.alts = []; }
     if (type === 'diff') { q.data = { scene: ex.scene, diffs: ex.diffs.split(',') }; q.a = `${q.data.diffs.length} اختلافات`; }
     if (type === 'memory') q.data = { grid: ex.grid.split(','), show: +ex.show };
-    if (type === 'riddle') q.time = 60; if (type === 'video') q.time = 60;
     // المصدر
     const src = (s, u = null) => { q.source = s; q.sourceUrl = u; q.verified = DATE; };
     if (key in Q) { if (!Q[key]) errors.push(key + ' فشل فحص المصحف'); src('نص المصحف (فحص آلي)', 'https://github.com/risan/quran-json'); }
@@ -64,7 +63,7 @@ for (const f of fs.readdirSync(R('content')).filter(f => /^0\d\.txt$/.test(f)).s
 }
 const g = questions.map(q => trigrams(q.q));
 for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (similarity(g[i], g[j]) > .8 && questions[i].a === questions[j].a && !questions[i].data) errors.push(`تكرار ${questions[i].id} ${questions[j].id}: ${questions[i].q}`);
-fs.writeFileSync(R('public/bank.json'), JSON.stringify({ version: 1, builtAt: DATE, categories: CATS, questions }));
+fs.writeFileSync(R('content/bank.json'), JSON.stringify({ version: 1, builtAt: DATE, categories: CATS, questions }));
 const by = {}; questions.forEach(q => { by[q.type] = (by[q.type] || 0) + 1; });
 console.log('الأسئلة', questions.length, '| معتمد', questions.filter(q => q.status === 'approved').length, '| أنواع', Object.keys(by).length, by);
 for (const c of CATS) for (let l = 1; l <= 5; l++) { const k = questions.filter(q => q.cat === c.id && q.level === l && q.status === 'approved').length; if (k < 4) console.log('قليل', c.id, l, k); }

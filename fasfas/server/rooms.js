@@ -251,6 +251,19 @@ export class Rooms {
     const n = id => r.members.filter(m => m.team === id && m.on).length;
     return r.teams.map(t => [n(t.id), t.id]).sort((a, b) => a[0] - b[0])[0][1]; // prettier-ignore
   }
+  /** كابتن كل فريق: من اختير أو أول من دخل. لو انقطع ينوب عنه زميل متصل، ويرجع له دوره إذا رجع */
+  caps(r) {
+    r.caps ||= {};
+    const out = {};
+    for (const { id } of r.teams) {
+      const L = r.members.filter(m => m.team === id && this.plays(r, m));
+      let c = L.find(m => m.pid === r.caps[id]);
+      if (!c && (c = L.find(m => m.on) || L[0])) r.caps[id] = c.pid;
+      if (!c) delete r.caps[id];
+      else out[id] = (c.on ? c : L.find(m => m.on) || c).pid;
+    }
+    return out;
+  }
   sync(r) {
     if (r.match) for (const t of r.match.teams) t.players = r.members.filter(m => m.team === t.id).map(m => ({ id: m.pid, name: m.name }));
   }
@@ -277,6 +290,13 @@ export class Rooms {
         who(x => this.plays(r, x)).team = tm(d.team).id;
         this.sync(r);
         break;
+      case 'captain': {
+        const x = who(x => x.team && this.plays(r, x));
+        if (!host && !(m.team === x.team && this.caps(r)[m.team] === m.pid)) throw this.soft('يغيّره الكابتن أو منشئ الغرفة');
+        this.caps(r);
+        r.caps[x.team] = x.pid;
+        break;
+      }
       case 'shuffle':
         need();
         waiting();
@@ -357,7 +377,7 @@ export class Rooms {
       if (c && p.phase === 'question' && c.stage === 'ask' && c.left == null) r.match.cur = { ...c, timeUp: false, endsAt: Date.now() + 15e3 };
       this.sync(r);
     } else {
-      const nx = apply(r.match, a, this.ctx({ role: m.role, team: m.team, pid: m.pid }));
+      const nx = apply(r.match, a, this.ctx({ role: m.role, team: m.team, pid: m.pid, cap: !m.team || this.caps(r)[m.team] === m.pid }));
       if (nx === r.match) return;
       r.hist.push(r.match);
       if (r.hist.length > MAX.hist) r.hist.shift();
@@ -421,6 +441,7 @@ export class Rooms {
       r.saved = true;
       try { this.onEnd(summarize(s), s.log); } catch (e) { this.log(e); } // prettier-ignore
     }
+    const caps = this.caps(r);
     const members = r.members.map(({ pid, name, role, team, on }) => ({ pid, name, role, team, on }));
     const base = {
       code: r.code,
@@ -431,6 +452,7 @@ export class Rooms {
       teams: r.teams,
       locked: !!r.locked,
       members,
+      caps,
       screen: r.members.some(m => m.role === 'screen' && m.on),
       absent: this.missing(r) ? s.teams[s.turn].id : null,
     };
@@ -443,7 +465,8 @@ export class Rooms {
       if (!so) continue;
       so.emit('room', { ...base, canClaim: gone && m.role === 'player', hostGone: gone, me: { pid: m.pid, role: m.role, team: m.team } });
       if (s) {
-        const view = viewFor(s, { role: m.role, team: m.team, pid: m.pid });
+        const view = viewFor(s, { role: m.role, team: m.team, pid: m.pid, cap: !m.team || caps[m.team] === m.pid });
+        view.caps = caps;
         if (sum) view.sum = sum;
         so.emit('view', { view, now });
       }

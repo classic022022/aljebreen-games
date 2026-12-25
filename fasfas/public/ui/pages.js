@@ -38,7 +38,7 @@ export function Home() {
   const app = useApp(),
     saved = db.get('match'),
     room = seat.get(),
-    total = state.bank.size;
+    total = state.total;
   const quick = () => {
     const last = db.get('lastSetup');
     startLocal({ ...blank('quick'), teams: last?.teams?.slice(0, 2) || defTeams(2) });
@@ -53,7 +53,7 @@ export function Home() {
     else
       ask({
         title: 'ما وصلنا للخادم',
-        text: 'اللعب من عدة أجهزة يحتاج إنترنت وخادم اللعبة. اللعب على جهاز واحد شغّال بدونه.',
+        text: 'اللعب من عدة أجهزة يحتاج إنترنت وخادم اللعبة. «لعب سريع» على جهاز واحد شغّال بدونه.',
         yes: 'تمام',
         no: 'إغلاق',
       });
@@ -87,11 +87,11 @@ export function Bank() {
   useApp();
   const [open, setOpen] = useState(null);
   const by = {};
-  for (const q of state.bank.values()) {
-    const b = (by[q.cat] ||= { n: 0, lv: [0, 0, 0, 0, 0], ty: {} });
-    b.n++;
-    b.lv[q.level - 1]++;
-    b.ty[q.type] = (b.ty[q.type] || 0) + 1;
+  for (const [cat, type, level, , n] of state.index) {
+    const b = (by[cat] ||= { n: 0, lv: [0, 0, 0, 0, 0], ty: {} });
+    b.n += n;
+    b.lv[level - 1] += n;
+    b.ty[type] = (b.ty[type] || 0) + n;
   }
   return html`<${Page} title="بنك الفئات" wide><p class="lead">كل فئة فيها خمسة مستويات صعوبة، من 100 إلى 500 نقطة.</p><div class="banklist">${state.cats
     .filter(c => c.active !== false)
@@ -241,7 +241,7 @@ export function Settings() {
 }
 
 export function Help() {
-  return html`<${Page} title="طريقة اللعب"><section class="block prose"><h2>المباراة الأساسية</h2><ol><li>قسّموا أنفسكم فريقين (أو أكثر)، واختاروا الفئات.</li><li>الفريق صاحب الدور يختار فئة وقيمة. كل ما زادت القيمة صعب السؤال.</li><li>جاوبوا قبل ما ينتهي الوقت. في أسئلة الكتابة، المقدم يضغط صح أو خطأ، أو تكتبون الإجابة ويصححها النظام.</li><li>إذا أخطأتوا، الخصم يحصل على فرصة بنصف النقاط.</li><li>تنتهي المباراة بنهاية اللوحة أو الجولات، وصاحب النقاط الأعلى يفوز.</li></ol></section>
+  return html`<${Page} title="طريقة اللعب"><section class="block prose"><h2>المباراة الأساسية</h2><ol><li>قسّموا أنفسكم فريقين (أو أكثر)، واختاروا الفئات.</li><li>الفريق صاحب الدور يختار فئة وقيمة. كل ما زادت القيمة صعب السؤال.</li><li>إذا لعبتوا من جوالاتكم، كابتن الفريق هو اللي يختار السؤال ويجاوب، والباقون يشاركونه الرأي. المنشئ أو الكابتن نفسه يقدر يغيّره.</li><li>جاوبوا قبل ما ينتهي الوقت: 10 ثوانٍ لأسئلة الخيارات و20 لأغلب الباقي، والمنشئ يقدر يغيّرها من القواعد. في أسئلة الكتابة، المقدم يضغط صح أو خطأ، أو تكتبون الإجابة ويصححها النظام.</li><li>إذا أخطأتوا، الخصم يحصل على فرصة بنصف النقاط.</li><li>تنتهي المباراة بنهاية اللوحة أو الجولات، وصاحب النقاط الأعلى يفوز.</li></ol></section>
     <section class="block"><h2>وسائل المساعدة</h2><ul class="helplines">${Object.values(LIFELINES).map(L => html`<li><${Icon} n=${L.icon} s=${26}/><span><b>${L.name}</b>${L.desc}</span></li>`)}</ul></section>
     <section class="block"><h2>أنواع التحديات</h2><ul class="helplines">${Object.values(TYPES).map(t => html`<li><${Icon} n=${t.icon} s=${24}/><span><b>${t.name}</b>${t.how}</span></li>`)}</ul></section>
     <section class="block prose"><h2>على التلفزيون</h2><p>أنشئ «مباراة خاصة»، وافتح الرابط في متصفح التلفزيون أو كمبيوتر موصول به، واختر «شاشة عرض». الشاشة ما تكشف الإجابات. أو اعرض شاشة الجوال مباشرة على التلفزيون.</p></section>

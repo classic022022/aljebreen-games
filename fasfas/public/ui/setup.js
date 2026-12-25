@@ -7,7 +7,7 @@ const NAMES = ['فريق البر', 'فريق البحر', 'فريق الجبل'
 export const defTeams = n => Array.from({ length: n }, (_, i) => ({ name: NAMES[i], color: TEAM_COLORS[i], players: [] }));
 export const catCount = (id, opt) => {
   let n = 0;
-  for (const q of state.bank.values()) if (q.cat === id && usable(q, opt)) n++;
+  for (const [cat, type, , opts, c] of state.index) if (cat === id && usable({ status: 'approved', type, opts: opts ? [1] : null }, opt)) n += c;
   return n;
 };
 export const randomCats = (n = 6, opt = {}) =>
@@ -32,9 +32,11 @@ export const blank = (mode = 'classic') => ({
   assign: 'choose',
 });
 
-export function startLocal(setup, onOver) {
+export async function startLocal(setup, onOver) {
+  if (state.busy) return;
   try {
-    const m = LocalMatch.create(setup);
+    const m = await LocalMatch.create(setup);
+    update({ busy: null });
     m.setup = setup;
     if (onOver) m.onOver = onOver;
     db.set('lastSetup', { ...setup, tournament: null });
@@ -42,6 +44,7 @@ export function startLocal(setup, onOver) {
     go('match');
     return m;
   } catch (e) {
+    update({ busy: null });
     toast(e.message, true);
   }
 }
@@ -121,7 +124,7 @@ export function RulesEditor({ r, set, mode = 'classic', admin }) {
     ${
       mode === 'quick'
         ? html`<${Step} label="عدد الأسئلة" value=${r.quick.questions} min=${4} max=${40} step=${2} on=${v => set({ ...r, quick: { ...r.quick, questions: v } })}/><${Step} label="وقت السؤال" value=${r.quick.time} min=${5} max=${60} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, quick: { ...r.quick, time: v } })}/><${Step} label="نقاط السؤال" value=${r.quick.points} min=${50} max=${500} step=${50} on=${v => set({ ...r, quick: { ...r.quick, points: v } })}/><${Step} label="مكافأة السرعة" value=${r.quick.speedBonus} min=${0} max=${200} step=${10} on=${v => set({ ...r, quick: { ...r.quick, speedBonus: v } })}/>`
-        : html`<${Step} label="مدة الإجابة" value=${r.time} min=${10} max=${180} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, time: v })}/>`
+        : html`<${Step} label="وقت أسئلة الخيارات" value=${r.choiceTime} min=${5} max=${120} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, choiceTime: v })}/><${Step} label="وقت باقي الأسئلة" value=${r.time} min=${10} max=${180} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, time: v })}/>`
     }
     ${mode === 'party' && html`<${Step} label="مدة الجلسة" value=${r.party.minutes} min=${5} max=${120} step=${5} fmt=${v => v + ' د'} on=${v => set({ ...r, party: { ...r.party, minutes: v } })}/><${Step} label="سؤال مفاجأة كل" value=${r.party.surpriseEvery} min=${0} max=${10} fmt=${v => (v ? v + ' دورات' : 'بدون')} on=${v => set({ ...r, party: { ...r.party, surpriseEvery: v } })}/>`}
     ${mode === 'classic' && html`<${Step} label="عدد الجولات" value=${r.rounds} min=${0} max=${20} fmt=${v => v || 'كل اللوحة'} on=${v => set({ ...r, rounds: v })}/>`}
@@ -146,7 +149,7 @@ export function RulesEditor({ r, set, mode = 'classic', admin }) {
       admin &&
       html`<h3>قيم إضافية</h3><${Step} label="تكلفة التلميح" value=${Math.round(r.hintCost * 100)} max=${40} step=${5} fmt=${v => v + '%'} on=${v => set({ ...r, hintCost: v / 100 })}/><${Step} label="محاولات الكتابة" value=${r.typedTries} min=${1} max=${10} on=${v => set({ ...r, typedTries: v })}/><${Step} label="مضاعف «دبلها»" value=${r.doubleFactor} min=${1.5} max=${5} step=${0.5} fmt=${v => '×' + v} on=${v => set({ ...r, doubleFactor: v })}/><${Step} label="مدة عرض النتيجة (تلقائي)" value=${r.revealTime} min=${3} max=${30} fmt=${v => v + ' ث'} on=${v => set({ ...r, revealTime: v })}/><${Step} label="مدة حفظ الذاكرة" value=${r.memoryShow} min=${3} max=${30} fmt=${v => v + ' ث'} on=${v => set({ ...r, memoryShow: v })}/>
       ${Object.entries({ time: 'وقت إضافي (ثانية)', bonus: 'نقاط زيادة', steal: 'خطف نقاط', lose: 'خصم', gift: 'هدية للخصم' }).map(([k, l]) => html`<${Step} label=${'الخطة ي: ' + l} value=${r.planYAmount[k]} min=${10} max=${500} step=${10} on=${v => set({ ...r, planYAmount: { ...r.planYAmount, [k]: v } })}/>`)}
-      <h3>الوقت حسب نوع السؤال</h3>${Object.entries(TYPES).map(([k, t]) => html`<${Step} label=${t.name} value=${r.timeByType[k] || r.time} min=${10} max=${240} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, timeByType: { ...r.timeByType, [k]: v } })}/>`)}`
+      <h3>الوقت حسب نوع السؤال</h3>${Object.entries(TYPES).map(([k, t]) => html`<${Step} label=${t.name} value=${r.timeByType[k] || (k === 'mc' || k === 'tf' ? r.choiceTime : r.time)} min=${5} max=${240} step=${5} fmt=${v => v + ' ث'} on=${v => set({ ...r, timeByType: { ...r.timeByType, [k]: v } })}/>`)}`
     }
   </div>`;
 }

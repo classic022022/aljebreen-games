@@ -48,10 +48,11 @@ export const PLANY = {
 export const DEFAULT_RULES = {
   values: [100, 200, 300, 400, 500],
   rounds: 0, // 0 = حتى تنتهي اللوحة
-  time: 45, // ثواني الإجابة
-  timeByType: { mime: 90, team: 60, diff: 60, speed: 20, order: 60, hints: 60 },
+  time: 20, // ثواني الإجابة. قصيرة عمدًا حتى ما يلحق أحد يصوّر السؤال ويبحث عنه
+  choiceTime: 10, // الأسئلة اللي خياراتها ظاهرة
+  timeByType: { mime: 90, team: 60, diff: 60, speed: 20, order: 30, hints: 40, riddle: 30, video: 30 },
   steal: true,
-  stealTime: 15,
+  stealTime: 10,
   stealFactor: 0.5,
   wrongPenalty: 0, // نسبة من قيمة السؤال تخصم عند الخطأ
   allowNegative: false,
@@ -70,7 +71,7 @@ export const DEFAULT_RULES = {
   planY: Object.fromEntries(Object.keys(PLANY).map(k => [k, true])),
   planYAmount: { time: 20, bonus: 100, steal: 100, lose: 50, gift: 50 },
   tie: 'break', // break = سؤال فاصل، allow = السماح بالتعادل
-  quick: { questions: 10, time: 15, points: 100, speedBonus: 50 },
+  quick: { questions: 10, time: 10, points: 100, speedBonus: 50 },
   party: { minutes: 20, surpriseEvery: 5 },
 };
 
@@ -113,12 +114,13 @@ export function cleanRules(input) {
   r.values = (Array.isArray(r.values) ? r.values : D.values).slice(0, 5).map((v, i) => Math.round(clamp(v, 10, 5000, D.values[i])));
   while (r.values.length < 5) r.values.push(D.values[r.values.length]);
   r.rounds = Math.round(clamp(r.rounds, 0, 30, 0));
-  r.time = Math.round(clamp(r.time, 5, 300, 45));
+  r.time = Math.round(clamp(r.time, 5, 300, D.time));
+  r.choiceTime = Math.round(clamp(r.choiceTime, 5, 300, D.choiceTime));
   for (const k of Object.keys(r.timeByType)) {
     if (!TYPES[k]) delete r.timeByType[k];
     else r.timeByType[k] = Math.round(clamp(r.timeByType[k], 5, 300, 60));
   }
-  r.stealTime = Math.round(clamp(r.stealTime, 5, 120, 15));
+  r.stealTime = Math.round(clamp(r.stealTime, 5, 120, D.stealTime));
   r.stealFactor = clamp(r.stealFactor, 0, 1, 0.5);
   r.wrongPenalty = clamp(r.wrongPenalty, 0, 1, 0);
   r.typedTries = Math.round(clamp(r.typedTries, 1, 10, 3));
@@ -135,7 +137,7 @@ export function cleanRules(input) {
   for (const k of ['steal', 'allowNegative', 'googleOnly', 'passTurnBack']) r[k] = !!r[k];
   r.tie = r.tie === 'allow' ? 'allow' : 'break';
   r.quick.questions = Math.round(clamp(r.quick.questions, 2, 40, 10));
-  r.quick.time = Math.round(clamp(r.quick.time, 5, 60, 15));
+  r.quick.time = Math.round(clamp(r.quick.time, 5, 60, D.quick.time));
   r.quick.points = Math.round(clamp(r.quick.points, 10, 1000, 100));
   r.quick.speedBonus = Math.round(clamp(r.quick.speedBonus, 0, 1000, 50));
   r.party.minutes = Math.round(clamp(r.party.minutes, 3, 180, 20));

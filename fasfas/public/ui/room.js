@@ -89,8 +89,10 @@ export function Lobby({ r }) {
     link = `${location.origin}${location.pathname}?room=${R.code}`,
     qr = `api/qr?text=${encodeURIComponent(link)}`,
     team = me.team;
+  const isCap = m => m.team && R.caps?.[m.team] === m.pid,
+    mayCap = m => m.team && !isCap(m) && (host || R.caps?.[m.team] === me.pid);
   const P = m =>
-    html`<li key=${m.pid} class=${(m.on ? '' : 'off') + (m.pid === me.pid ? ' me' : '')}><${Icon} n=${m.role === 'host' ? 'crown' : 'user'} s=${18}/><span>${m.name}</span>${!m.on && html`<small>غير متصل</small>`}${host && m.pid !== me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${m.name}؟`, yes: 'أخرجه', danger: true })) && r.lobby('kick', { pid: m.pid })}>إخراج</button>`}${
+    html`<li key=${m.pid} class=${(m.on ? '' : 'off') + (m.pid === me.pid ? ' me' : '')}><${Icon} n=${m.role === 'host' ? 'crown' : 'user'} s=${18}/><span>${m.name}</span>${isCap(m) && html`<small class="capt"><${Icon} n="star" s=${12}/>كابتن</small>`}${!m.on && html`<small>غير متصل</small>`}${host && m.pid !== me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${m.name}؟`, yes: 'أخرجه', danger: true })) && r.lobby('kick', { pid: m.pid })}>إخراج</button>`}${
       host &&
       m.role === 'player' &&
       R.assign !== 'random' &&
@@ -98,7 +100,7 @@ export function Lobby({ r }) {
         const i = R.teams.findIndex(t => t.id === m.team);
         r.lobby('move', { pid: m.pid, team: R.teams[(i + 1) % R.teams.length].id });
       }}>انقله</button>`
-    }</li>`;
+    }${mayCap(m) && html`<button type="button" class="link" onClick=${() => r.lobby('captain', { pid: m.pid })}>خله كابتن</button>`}</li>`;
   const players = R.members.filter(m => m.team),
     loose = R.members.filter(m => !m.team);
   return html`<main class="page wide lobby"><header class="top"><button class="iconbtn" type="button" aria-label="خروج" onClick=${async () => {
@@ -109,6 +111,7 @@ export function Lobby({ r }) {
   }}><${Icon} n="arrow-right"/></button><h1>غرفة الانتظار</h1></header>
     ${r.off && html`<div class="offline"><${Icon} n="wifi-slash" s=${18}/>انقطع الاتصال، نحاول نرجعكم</div>`}
     <section class="invite"><div><p>رمز الغرفة</p><output class="bigcode" aria-label=${'رمز الغرفة ' + R.code.split('').join(' ')}>${R.code}</output><div class="row"><a class="btn main" target="_blank" rel="noopener" href=${'https://wa.me/?text=' + encodeURIComponent(`تعالوا نلعب ${APP.name}! ادخلوا من هنا:\n${link}\nالرمز: ${R.code}`)}><${Icon} n="whatsapp-logo"/><span>أرسل الدعوة</span></a><${Btn} icon="link-simple" on=${() => copy(link)}>انسخ الرابط<//></div><small>للتلفزيون: افتحوا الرابط واختاروا «شاشة عرض».</small></div><img src=${qr} alt="رمز QR للدخول" width="180" height="180"/></section>
+    <p class="hintline">كابتن كل فريق هو اللي يختار السؤال ويجاوب عن فريقه.</p>
     <section class="lteams">${R.teams.map(t => html`<div class="lteam" key=${t.id} style=${`--c:${t.color}`}><h2>${t.name}</h2><ul>${players.filter(m => m.team === t.id).map(P)}${!players.some(m => m.team === t.id) && html`<li class="none">ما فيه لاعبين بعد</li>`}</ul>${(me.role === 'player' || (host && R.hostMode === 'auto')) && team !== t.id && R.assign !== 'random' && html`<${Btn} on=${() => r.lobby('team', { team: t.id })}>أنضم لهذا الفريق<//>`}</div>`)}</section>
     ${host && (R.assign === 'random' || players.length > 1) && html`<div class="row center"><${Btn} icon="shuffle" on=${() => r.lobby('shuffle')}>وزّع الفرق عشوائي<//></div>`}
     ${host && html`<section class="block"><${Switch} label="أقفل الغرفة" hint=${R.locked ? 'ما يقدر أحد جديد يدخل. الموجودون يرجعون عادي لو انقطعوا.' : 'لما يكتمل العدد أقفلها حتى ما يدخل غريب.'} value=${R.locked} on=${x => r.lobby('lock', { on: x })}/></section>`}

@@ -9,7 +9,7 @@ import { io } from 'socket.io-client';
 import { start } from '../server/index.js';
 import { clientIp, Limiter } from '../server/net.js';
 import { createMatch, apply, viewFor } from '../public/shared/engine.js';
-const b = JSON.parse(fs.readFileSync(new URL('../public/bank.json', import.meta.url))), bank = new Map(b.questions.map(q => [q.id, q])); // prettier-ignore
+const b = JSON.parse(fs.readFileSync(new URL('../content/bank.json', import.meta.url))), bank = new Map(b.questions.map(q => [q.id, q])); // prettier-ignore
 const ctx = who => ({ now: Date.now(), rand: Math.random, bank, cats: b.categories, who }), dev = ctx({ role: 'device' }); // prettier-ignore
 const match = (o = {}) => createMatch({ mode: 'classic', cats: ['saudi'], teams: [{ name: 'أ' }, { name: 'ب' }], ...o }, dev);
 const open = (s, id = 'saudi01') => { s.board.saudi[0].qid = id; return apply(s, { type: 'pick', cat: 'saudi', i: 0 }, dev); }; // prettier-ignore

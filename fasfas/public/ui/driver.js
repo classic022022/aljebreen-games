@@ -1,6 +1,6 @@
 // يربط الواجهة بالمحرك: محليًا في المتصفح، أو عبر الخادم في اللعب أونلاين. الواجهة نفسها لا تعرف الفرق.
 import { createMatch, apply, viewFor, deadline, summarize, GameError } from '../shared/engine.js';
-import { db, seat, state, update, toast, api } from './lib.js';
+import { db, seat, state, update, toast, api, findServer } from './lib.js';
 
 export function saveResult(sum, source = 'local') {
   const list = db.get('history', []);
@@ -49,6 +49,42 @@ function twice(m, a) {
   return again;
 }
 
+/* ── أسئلة اللعب على جهاز واحد: الخادم يعطي أسئلة المباراة فقط، والبنك ما ينزل على الجهاز ── */
+const load = qs => (state.bank = new Map(qs.map(q => [q.id, q])));
+const request = async (s, used = []) => {
+  const { mode, cats, segments, difficulty, kids, noSound, noMime, rules } = s;
+  const body = { mode, cats, segments, difficulty, kids, noSound, noMime, rules, used, teams: s.teams.length, seen: db.get('seen', []).slice(-1500) };
+  return (await api('deal', { method: 'POST', body })).questions;
+};
+/** جولة سريعة محفوظة على الجهاز، حتى يبدأ «لعب سريع» فورًا ولو الخادم نايم أو ما فيه إنترنت */
+let stocking;
+export const stock = () => {
+  if (!state.server || stocking || db.get('spare')) return;
+  stocking = request({ mode: 'quick', teams: [1, 2], rules: state.rules })
+    .then(q => db.set('spare', q))
+    .catch(() => {})
+    .finally(() => (stocking = null));
+};
+async function pack(s) {
+  const spare = s.mode === 'quick' && s.rules.quick.questions <= 10 && s.teams.length <= 2 && db.get('spare');
+  const plain = !s.cats?.length && !s.kids && (s.difficulty || 'mixed') === 'mixed';
+  if (spare && plain && !state.server) return (db.del('spare'), spare);
+  if (!state.server) {
+    update({ busy: 'نجهّز الأسئلة. أول مرة ممكن تاخذ دقيقة' });
+    await findServer(navigator.onLine === false ? 1 : 6);
+  }
+  if (!state.server) {
+    if (spare) return (db.del('spare'), spare);
+    throw new GameError('بداية مباراة جديدة تحتاج إنترنت');
+  }
+  try {
+    return await request(s);
+  } catch (e) {
+    if (spare && (!e.status || e.status >= 500)) return (db.del('spare'), spare);
+    throw new GameError(e.status ? e.message : 'ما وصلنا للخادم. تأكدوا من الإنترنت وجربوا مرة ثانية');
+  }
+}
+
 export class LocalMatch {
   constructor(s) {
     this.s = s;
@@ -58,15 +94,39 @@ export class LocalMatch {
     this.schedule();
     this.emit();
   }
-  static create(setup) {
+  static async create(setup) {
+    const qs = await pack(setup);
+    load(qs);
     const ctx = LocalMatch.ctx();
     let s = createMatch({ ...setup, seen: db.get('seen', []) }, ctx);
     if (s.phase === 'next') s = apply(s, { type: 'begin' }, ctx);
+    db.set('pack', { id: s.id, qs });
+    stock();
     return new LocalMatch(s);
   }
   static resume() {
     const s = db.get('match');
-    return s?.v === 1 && s.phase !== 'over' ? new LocalMatch(s) : null;
+    if (s?.v !== 1 || s.phase === 'over') return null;
+    const p = db.get('pack');
+    load(p?.id === s.id ? p.qs : []);
+    const m = new LocalMatch(s);
+    if (p?.id !== s.id) m.refill(); // مباراة محفوظة من نسخة أقدم
+    return m;
+  }
+  /** يطلب أسئلة إضافية للجلسات الطويلة */
+  refill() {
+    if (this.wait || (this.fills = (this.fills || 0) + 1) > 12) return;
+    const s = this.s,
+      have = state.bank.size;
+    this.wait = (async () => {
+      if (!(await findServer(have ? 1 : 6))) throw 0;
+      const cats = s.board ? Object.keys(s.board) : s.poolCats || [];
+      const qs = await request({ ...s, ...s.opt, cats }, [...new Set([...s.used, ...state.bank.keys()])]);
+      for (const q of qs) state.bank.set(q.id, q);
+      db.set('pack', { id: s.id, qs: [...state.bank.values()] });
+    })()
+      .catch(() => have || toast('نحتاج إنترنت حتى نكمل هذه المباراة', true))
+      .finally(() => (this.wait = null));
   }
   static ctx() {
     return { now: Date.now(), rand: Math.random, bank: state.bank, cats: state.cats, who: { role: 'device' } };
@@ -78,13 +138,17 @@ export class LocalMatch {
     this.view = viewFor(this.s, { role: 'device' });
     if (this.s.phase === 'over') {
       db.del('match');
+      db.del('pack');
       if (!this.saved) {
         this.saved = true;
         const sum = summarize(this.s);
         saveResult(sum);
         this.onOver?.(sum);
       }
-    } else db.set('match', this.s);
+    } else {
+      db.set('match', this.s);
+      if (this.s.mode === 'party' && state.server && [...state.bank.keys()].filter(id => !this.s.used.includes(id)).length < 15) this.refill();
+    }
     update({ match: this });
   }
   schedule() {
@@ -100,6 +164,8 @@ export class LocalMatch {
   }
   async send(a) {
     if (twice(this, a)) return false;
+    if (this.wait && !state.bank.size) await this.wait;
+    if (!state.bank.size && ['pick', 'next', 'line'].includes(a.type)) return (this.refill(), false);
     try {
       if (a.type === 'undo') {
         if (!this.hist.length) return toast('ما فيه شي نرجع له', true);
