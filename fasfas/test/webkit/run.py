@@ -1,5 +1,5 @@
 # اختبار بمحرك سفاري (WebKitGTK) عبر WebDriver: مباراة أونلاين بين نافذتين + محلي
-import subprocess,time,json,urllib.request,base64,os,hashlib,shutil
+import re,subprocess,time,json,urllib.request,base64,os,hashlib,shutil
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));os.makedirs('/tmp/shots',exist_ok=True);shutil.rmtree('/tmp/ff-wk',ignore_errors=True)
 P=[subprocess.Popen(['Xvfb',':77','-screen','0','1400x1000x24'],stderr=subprocess.DEVNULL),subprocess.Popen(['node','server/index.js'],cwd=R,env={**os.environ,'PORT':'3244','DATA_DIR':'/tmp/ff-wk'},stdout=subprocess.DEVNULL)]
 time.sleep(2);E={**os.environ,'DISPLAY':':77','WEBKIT_DISABLE_COMPOSITING_MODE':'1','WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS':'1','LIBGL_ALWAYS_SOFTWARE':'1','no_proxy':'localhost,127.0.0.1'}
@@ -40,6 +40,12 @@ try:
         A.js("document.querySelector('.reveal .btn.main').click()")
     A.wait("document.querySelector('.overscreen')");B.wait("document.querySelector('.overscreen')");A.shot('over');print('اكتملت على محرك سفاري، أسئلة:',n,'أخطاء',A.js('return __e'),B.js('return __e'))
     B.go(U);B.wait("document.querySelector('.home')");B.js("Object.keys(localStorage).filter(k=>/room/.test(k)).forEach(k=>localStorage.removeItem(k))");B.go(U+'?x');B.wait("document.querySelector('.home')");B.js(errs);B.tap('ابدأ اللعب');B.wait("document.querySelector('.cats,.opts,.sticky')");B.tap('اختيار عشوائي');B.tap('ابدؤوا المباراة');B.wait("document.querySelector('.board')");B.shot('board');print('لوحة',B.js("return document.querySelectorAll('.seed').length"),'تمرير أفقي',B.js("return document.documentElement.scrollWidth-innerWidth"),B.js('return __e'))
+    # كل أسئلة الصور: الصورة ظاهرة بمقاس فعلي (الأعلام كانت ترتسم بعرض صفر في سفاري)
+    F=re.search(r"FORCE='''(.*?)'''",open(R+'/test/ui/run.py').read(),re.S).group(1);Q=[q for q in json.load(open(R+'/public/bank.json'))['questions'] if (q.get('media') or {}).get('kind') in('image','map')];small=[]
+    for q in Q:
+        B.go(U);B.wait("document.querySelector('.home')");B.js("window.__ok=0;("+F+")(arguments[0]).then(()=>window.__ok=1,e=>window.__ok=String(e))",[q['id'],200]);B.wait('window.__ok');B.go(U+'?r');B.wait("document.querySelector('.home')");B.tap('كمّلوا مباراتكم');B.wait("document.querySelector('.media img')?.naturalWidth");w,h=B.js("const r=document.querySelector('.media img').getBoundingClientRect();return [r.width,r.height]")
+        if w<120 or h<90:small.append((q['id'],w,h))
+    print('أسئلة الصور',len(Q),'غير ظاهرة',small);assert not small
 finally:
     for s in('A','B'):
         try:globals()[s].r('DELETE','/session/'+globals()[s].id)

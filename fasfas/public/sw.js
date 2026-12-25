@@ -45,20 +45,23 @@ self.addEventListener('activate', e =>
       .then(media),
   ),
 );
+// صفحة «الخادم يصحى» ترجع مكان الصورة أحيانًا: لا تُحفظ ولا تُستعمل كأنها صورة
+const page = r => /text\/html/.test(r.headers.get('content-type') || '');
 const media = async () => {
   try {
     const c = await caches.open(MEDIA),
       b = await (await (await caches.open(V)).match('bank.json')).json();
-    for (const s of new Set(b.questions.map(q => q.media?.src).filter(s => s && !s.includes('/video/'))))
-      if (!(await c.match(s))) {
-        const r = await fetch(s);
-        if (r.ok && r.status === 200) await c.put(s, r);
-      }
+    for (const s of new Set(b.questions.map(q => q.media?.src).filter(s => s && !s.includes('/video/')))) {
+      const old = await c.match(s);
+      if (old && !page(old)) continue;
+      const r = await fetch(s);
+      if (r.ok && r.status === 200 && !page(r)) await c.put(s, r);
+    }
   } catch {}
 };
-const fresh = async (c, key, req) => {
+const fresh = async (c, key, req, isMedia) => {
   const r = await fetch(req);
-  if (r.ok && r.status === 200) await c.put(key, r.clone());
+  if (r.ok && r.status === 200 && !(isMedia && page(r))) await c.put(key, r.clone());
   return r;
 };
 self.addEventListener('fetch', e => {
@@ -78,7 +81,7 @@ self.addEventListener('fetch', e => {
     (async () => {
       const c = await caches.open(isMedia ? MEDIA : V),
         hit = await c.match(key, { ignoreSearch: true });
-      if (!hit) return fresh(c, key, e.request);
+      if (!hit || (isMedia && page(hit))) return fresh(c, key, e.request, isMedia);
       if (!isBank) return hit;
       // الأسئلة: الأحدث من الخادم إذا رد خلال ثانية تقريبًا، وإلا المحفوظة (ويتحدّث المخزن في الخلفية)
       const net = fresh(c, key, e.request).catch(() => hit);

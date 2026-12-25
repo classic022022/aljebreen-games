@@ -138,6 +138,14 @@ function Media({ c, v }) {
   useEffect(() => {
     if (c.stage === 'done' && m?.kind === 'audio') ref.current?.pause();
   }, [c.stage]);
+  // شبكة ضعيفة أو خادم يصحى: نعيد تحميل الصورة تلقائيًا قبل ما نقول إنها ما ظهرت
+  const [tries, setTries] = useState(0),
+    later = useRef();
+  useEffect(() => () => clearTimeout(later.current), []);
+  const retry = () => {
+    if (tries >= 2) set('err');
+    if (tries < 6) later.current = setTimeout(() => setTries(tries + 1), 700 * (tries + 1));
+  };
   if (!m) return null;
   const again = () => {
     ref.current.currentTime = 0;
@@ -147,7 +155,7 @@ function Media({ c, v }) {
       .catch(() => toast('ما اشتغل المقطع على هذا الجهاز', true));
   };
   if (m.kind === 'image' || m.kind === 'map')
-    return html`<figure class=${'media ' + m.kind}><img src=${m.src} alt="صورة السؤال" onError=${() => set('err')}/>${st === 'err' && html`<p>ما ظهرت الصورة. تخطّوا السؤال من خيارات المقدم.</p>`}${m.credit && c.stage === 'done' && html`<figcaption>${m.credit}</figcaption>`}</figure>`;
+    return html`<figure class=${'media ' + m.kind}><img src=${m.src + (tries ? '?r=' + tries : '')} alt="صورة السؤال" onLoad=${() => set('')} onError=${retry}/>${st === 'err' && html`<p>ما ظهرت الصورة. تخطّوا السؤال من خيارات المقدم.</p>`}${m.credit && c.stage === 'done' && html`<figcaption>${m.credit}</figcaption>`}</figure>`;
   if (m.kind === 'symbols') return html`<div class="media symbols" aria-label="رموز الشخصية">${m.items.map(x => html`<span>${x}</span>`)}</div>`;
   const label = st === 'blocked' || (quiet && !st) ? 'شغّلوا المقطع' : 'إعادة المقطع';
   if (m.kind === 'audio')
