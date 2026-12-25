@@ -79,11 +79,13 @@ test('غرفة بمقدم وأربعة لاعبين وشاشة: انضمام ب�
     for (const x of c) await x.until(y => y.v?.phase === 'board');
     for (let i = 0; i < 6; i++) {
       const turn = H.v.turn,
-        P = turn === 't1' ? A2 : B2,
+        P = turn === 't1' ? A1 : B1, // أول من دخل الفريق هو الكابتن
+        Mate = turn === 't1' ? A2 : B2,
         Foe = turn === 't1' ? B1 : A1;
       const cat = Object.keys(P.v.board).find(k => P.v.board[k].some(x => !x.done)),
         j = P.v.board[cat].findIndex(x => !x.done);
       await assert.rejects(Foe.act({ type: 'pick', cat, i: j }), /صلاحيتك/);
+      await assert.rejects(Mate.act({ type: 'pick', cat, i: j }), /كابتن/);
       await P.act({ type: 'pick', cat, i: j });
       for (const x of c) await x.until(y => y.v.phase === 'question' && y.v.cur.n === i + 1);
       assert.ok(H.v.cur.answer);
@@ -298,13 +300,14 @@ for (const [nm, url] of dbs)
       assert.match((await call('questions', nq)).j.error, /مصدر/);
       const ok = (await call('questions', { ...nq, source: 'مرجع', verified: '2026-12-24' })).j;
       assert.equal(ok.status, 'approved');
-      const live = async () => await (await fetch(`http://localhost:${S.port}/bank.json`)).json();
-      assert.ok((await live()).questions.some(q => q.id === ok.id));
+      const live = async () => await (await fetch(`http://localhost:${S.port}/catalog.json`)).json(),
+        has = id => S.content.live().map.has(id);
+      assert.ok(has(ok.id));
       await call('questions', { ...ok, recheck: '2020-01-01', status: 'review' });
-      assert.ok(!(await live()).questions.some(q => q.id === ok.id));
+      assert.ok(!has(ok.id));
       assert.equal((await call('questions/status', { ids: [ok.id], status: 'approved' })).j.bad.length, 1);
       assert.equal((await call('questions/status', { ids: ['saudi01'], status: 'stopped' })).j.done.length, 1);
-      assert.ok(!(await live()).questions.some(q => q.id === 'saudi01'));
+      assert.ok(!has('saudi01'));
       const code = (await call('users/invite', { role: 'editor' })).j.code;
       ck = '';
       assert.equal((await call('accept', { code, name: 'محرر', pass: 'editor-pass' })).s, 200);
@@ -344,7 +347,7 @@ for (const [nm, url] of dbs)
       assert.equal((await call('categories/delete', { id: 'saudi' })).s, 400);
       assert.equal((await call('categories/delete', { id: c.id })).s, 200);
       await call('categories', { ...all.categories.find(x => x.id === 'food'), active: false });
-      assert.ok(!(await live()).questions.some(q => q.cat === 'food'));
+      assert.ok(!(await live()).index.some(x => x[0] === 'food'));
       await call('categories', { ...all.categories.find(x => x.id === 'food'), active: true });
       const ru = (await call('rules')).j;
       await call('rules', { ...ru, time: 33, lifelines: { ...ru.lifelines, swap: 3 } });

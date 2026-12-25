@@ -38,7 +38,7 @@ test('القاعدة متوقفة عند الإقلاع: اللعب شغّال �
   const S = await start({ port: 0, dataDir: tmp(), quiet: true, storeOpts: { url, retryMs: 200 } }), base = `http://127.0.0.1:${S.port}`; // prettier-ignore
   try {
     assert.equal((await (await fetch(base + '/api/health')).json()).db, false);
-    assert.ok((await (await fetch(base + '/bank.json')).json()).questions.length > 500);
+    assert.ok((await (await fetch(base + '/catalog.json')).json()).total > 500);
     assert.equal((await fetch(base + '/api/admin/me')).status, 503);
     assert.equal((await send(S.port, local('mdown01'))).status, 200);
     await k.on();

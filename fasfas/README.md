@@ -23,7 +23,7 @@
 npm install
 npm start          # http://localhost:3000
 npm test           # اختبارات المحرك والخادم
-npm run bank       # يعيد بناء public/bank.json من content/
+npm run bank       # يعيد بناء content/bank.json من content/
 ```
 
 ## قواعد يجب المحافظة عليها عند التطوير

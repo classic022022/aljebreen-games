@@ -4,7 +4,7 @@ import subprocess,time,os,sys,hashlib,json,shutil,signal
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/shots2';os.makedirs(OUT,exist_ok=True)
 only=sys.argv[2].split(',') if len(sys.argv)>2 else None
-PORT=3223;U=f'http://localhost:{PORT}/';DATA='/tmp/ff-res';ok=[];bad=[]
+PORT=3223;U=f'http://localhost:{PORT}/';DATA='/tmp/ff-res';ok=[];bad=[];BANK=json.load(open(ROOT+'/content/bank.json'))
 def boot(keep=True):
     if not keep:shutil.rmtree(DATA,ignore_errors=True)
     s=subprocess.Popen(['node','server/index.js'],cwd=ROOT,env={**os.environ,'PORT':str(PORT),'DATA_DIR':DATA,'APP_SECRET':'ui-secret','SETUP_HASH':hashlib.sha256(b'UI-CODE').hexdigest()},stdout=subprocess.DEVNULL);time.sleep(1.3);return s
@@ -58,13 +58,24 @@ def t_local(b):
     k=lambda:p.evaluate("JSON.parse(localStorage['fasfas.outbox']||'[]').length");check('نتيجة بلا إنترنت تبقى محفوظة في الجهاز',k()==1,k());p.context.set_offline(False);p.reload();p.wait_for_selector('.home');[p.wait_for_timeout(300) for _ in range(25) if k()];time.sleep(.6);check('وتوصل للخادم أول ما يرجع الاتصال',len(json.load(open(DATA+'/matches.json')))>=1)
     srv[0].send_signal(signal.SIGSTOP);t=time.time();q=p.context.new_page();q.goto(U);q.wait_for_selector('.home');d=time.time()-t;srv[0].send_signal(signal.SIGCONT);check('اللعبة تفتح والخادم نايم (لا يرد)',d<4,d);print('   فتحت خلال',round(d,2),'ث');q.close()
     # ضغطتان سريعتان على خطأ
-    p.goto(U);p.wait_for_selector('.home');p.evaluate('''async()=>{const E=await import('./shared/engine.js');const d=await(await fetch('bank.json')).json();const bank=new Map(d.questions.map(q=>[q.id,q]));const c={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};let s=E.createMatch({mode:'classic',cats:['saudi'],teams:[{name:'أ',color:'#1F62E0'},{name:'ب',color:'#D92B2B'}]},c);s.board.saudi[0].qid='saudi01';s=E.apply(s,{type:'pick',cat:'saudi',i:0},c);localStorage.setItem('fasfas.match',JSON.stringify(s))}''');p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.controls .wrong');p.locator('.controls .wrong').dblclick();p.wait_for_timeout(500);check('ضغطتان على «خطأ» لا تُحسب الثانية على الخصم',p.locator('.question:not(.over)').count()==1 and p.locator('.tag',has_text='فرصة').count()==1);p.goto(U);p.wait_for_selector('.home');p.evaluate('''async()=>{const E=await import('./shared/engine.js');const d=await(await fetch('bank.json')).json();const bank=new Map(d.questions.map(q=>[q.id,q]));const c={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};const q=bank.get('mixed07');let s=E.createMatch({mode:'classic',cats:[q.cat],teams:[{name:'أ',color:'#1F62E0'},{name:'ب',color:'#D92B2B'}]},c);s.board[q.cat][0].qid=q.id;s=E.apply(s,{type:'pick',cat:q.cat,i:0},c);localStorage.setItem('fasfas.match',JSON.stringify(s))}''');p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.memory');check('الوسائل معطلة أثناء عرض الذاكرة بدل زر يرفض الضغط',p.locator('.line:not(:disabled)').count()==0);p.wait_for_selector('.qtext');p.wait_for_timeout(200);check('وتتفعل لما يظهر السؤال',p.locator('.line:not(:disabled)').count()>=5)
+    p.goto(U);p.wait_for_selector('.home');p.evaluate('''async d=>{const E=await import('./shared/engine.js');const bank=new Map(d.questions.map(q=>[q.id,q]));const c={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};let s=E.createMatch({mode:'classic',cats:['saudi'],teams:[{name:'أ',color:'#1F62E0'},{name:'ب',color:'#D92B2B'}]},c);s.board.saudi[0].qid='saudi01';s=E.apply(s,{type:'pick',cat:'saudi',i:0},c);localStorage.setItem('fasfas.match',JSON.stringify(s));localStorage.setItem('fasfas.pack',JSON.stringify({id:s.id,qs:d.questions}))}''',BANK);p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.controls .wrong');p.locator('.controls .wrong').dblclick();p.wait_for_timeout(500);check('ضغطتان على «خطأ» لا تُحسب الثانية على الخصم',p.locator('.question:not(.over)').count()==1 and p.locator('.tag',has_text='فرصة').count()==1);p.goto(U);p.wait_for_selector('.home');p.evaluate('''async d=>{const E=await import('./shared/engine.js');const bank=new Map(d.questions.map(q=>[q.id,q]));const c={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};const q=bank.get('mixed07');let s=E.createMatch({mode:'classic',cats:[q.cat],teams:[{name:'أ',color:'#1F62E0'},{name:'ب',color:'#D92B2B'}]},c);s.board[q.cat][0].qid=q.id;s=E.apply(s,{type:'pick',cat:q.cat,i:0},c);localStorage.setItem('fasfas.match',JSON.stringify(s));localStorage.setItem('fasfas.pack',JSON.stringify({id:s.id,qs:d.questions}))}''',BANK);p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.memory');check('الوسائل معطلة أثناء عرض الذاكرة بدل زر يرفض الضغط',p.locator('.line:not(:disabled)').count()==0);p.wait_for_selector('.qtext');p.wait_for_timeout(200);check('وتتفعل لما يظهر السؤال',p.locator('.line:not(:disabled)').count()>=5)
     check('بدون أخطاء (محلي)',not p.errs,p.errs);p.context.close()
+def t_captain(b):
+    """كل لاعب على جواله، فريقان في كل واحد لاعبان: الكابتن يختار ويجاوب، وزميله يشوف ويشارك رأيه فقط"""
+    H,P,tv,code=room(b,['سعد','نورة','فهد','ريم']);A1,B1,A2,B2=P;H.wait_for_timeout(300);shot(A1,'cap-lobby');shot(H,'cap-lobby-host')
+    check('شارة الكابتن على أول لاعب في كل فريق',H.locator('.lteam .capt').count()==2 and 'سعد' in H.locator('.lteam li:has(.capt)').first.inner_text())
+    check('الكابتن يقدر يسلّم زميله، وغيره لا',A1.locator('text=خله كابتن').count()==1 and A2.locator('text=خله كابتن').count()==0)
+    start(H,P,tv);K,M=(A1,A2) if A1.locator('.seed:not(:disabled)').count() else (B1,B2);M.wait_for_timeout(300);shot(M,'cap-board-mate')
+    check('اللوحة مقفلة عند الزميل ويشوف مين يختار',M.locator('.seed:not(:disabled)').count()==0 and 'الكابتن' in M.locator('.turnline').inner_text(),M.locator('.turnline').inner_text())
+    K.locator('.seed:not(:disabled)').first.click();[p.wait_for_selector('.question') for p in (H,*P,tv)];M.wait_for_timeout(300);shot(M,'cap-q-mate');shot(K,'cap-q')
+    check('الزميل يشوف السؤال بلا خيارات مفعّلة',M.locator('.opt:not(:disabled), .answer').count()==0 and wide(M)<=0)
+    H.click('[aria-label="خيارات المباراة"]');H.wait_for_selector('.people');shot(H,'cap-people');H.locator('.people >> text=خله كابتن').first.click();H.wait_for_timeout(400);check('المنشئ يغيّر الكابتن وسط المباراة',H.locator('.people .capt').count()==2)
+    check('بدون أخطاء (الكابتن)',not sum([p.errs for p in (H,*P,tv)],[]));[p.context.close() for p in (H,*P,tv)]
 def t_sound(b):
-    seen=[q['id'] for q in json.load(open(ROOT+'/public/bank.json'))['questions'] if q['cat']=='songs' and q['type'] not in('song','audio')]
+    seen=[q['id'] for q in json.load(open(ROOT+'/content/bank.json'))['questions'] if q['cat']=='songs' and q['type'] not in('song','audio')]
     H,P,tv,code=room(b,['سعد','نورة'],cat='الأغاني',seen=seen);start(H,P,tv);J="()=>{window.pl=0;const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.pl++;return o.call(this)}}"
     for p in (H,*P,tv):p.evaluate(J)
-    seen=False;ids=json.load(open(ROOT+'/public/bank.json'))['questions'];A={q['q'] for q in ids if q['type'] in('song','audio')}
+    seen=False;ids=json.load(open(ROOT+'/content/bank.json'))['questions'];A={q['q'] for q in ids if q['type'] in('song','audio')}
     for _ in range(30):
         if H.locator('.ph-board').count()==0 or not H.locator('.seed:not(:disabled)').count():break
         H.locator('.seed:not(:disabled)').first.click();H.wait_for_selector('.question');H.wait_for_timeout(500)
@@ -94,7 +105,7 @@ def t_admin(b):
 try:
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--autoplay-policy=no-user-gesture-required'])
-        for n,f in(('crash',t_crash),('phone',t_phone),('local',t_local),('sound',t_sound),('sizes',t_sizes),('admin',t_admin)):
+        for n,f in(('crash',t_crash),('phone',t_phone),('captain',t_captain),('local',t_local),('sound',t_sound),('sizes',t_sizes),('admin',t_admin)):
             if only and n not in only:continue
             print('──',n,flush=True)
             try:f(b)

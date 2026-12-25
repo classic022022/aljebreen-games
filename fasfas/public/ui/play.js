@@ -32,13 +32,16 @@ export function can(v, type, line) {
   const host = w.role === 'host';
   if (host && v.hostMode === 'presenter') return true;
   const mine = w.team && c && w.team === c.team;
+  if (w.cap === false && ['pick', 'answer', 'tap', 'hint', 'line', 'judge'].includes(type)) return false; // للكابتن
   if (type === 'pick') return !!w.team && w.team === v.turn;
-  if (type === 'start') return host || mine;
+  if (type === 'start') return host || (mine && (w.cap !== false || w.pid === c.actor));
   if (['answer', 'tap', 'hint'].includes(type)) return c?.race ? c.race.includes(w.team) && !c.out.includes(w.team) : c?.simul ? !!w.team : mine;
   if (type === 'line') return LIFELINES[line].side === 'other' ? !!w.team && !mine : mine;
   if (type === 'judge') return !!c && c.canJudge;
   return host;
 }
+/** اسم كابتن الفريق (أونلاين فقط) */
+const capOf = (v, id) => T(v, id).players?.find(p => p.id === v.caps?.[id])?.name;
 const T = (v, id) => v.teams.find(t => t.id === id) || { name: '', color: '#666' };
 
 export function useClock(m, on = true) {
@@ -58,7 +61,7 @@ function Teams({ v }) {
   return html`<div class=${'teams n' + Math.min(v.teams.length, 5) + (many ? ' many' : '')}>${v.teams.map(t => {
     const d = v.phase === 'reveal' ? v.cur.result?.deltas?.[t.id] : 0;
     return html`<div key=${t.id} class=${'team' + (t.id === act ? ' act' : v.cur?.simul ? ' on' : '')} style=${`--c:${t.color}`}><div class="tn"><b>${t.name}</b>${v.who.team === t.id && html`<i class="me">فريقك</i>`}</div><${Score} n=${t.score}/>${d ? html`<em class=${d > 0 ? 'up' : 'dn'} key=${v.cur.n + 'd'}>${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : null}
-      ${t.players.length > 0 && !many && html`<small class="pl">${t.players.map(p => p.name).join('، ')}</small>`}</div>`;
+      ${t.players.length > 0 && !many && html`<small class="pl">${t.players.map((p, i) => html`${i ? '، ' : ''}${v.caps?.[t.id] === p.id && t.players.length > 1 ? html`<b class="cap"><${Icon} n="star" s=${12}/>${p.name}</b>` : p.name}`)}</small>`}</div>`;
   })}</div>`;
 }
 function Score({ n }) {
@@ -91,7 +94,7 @@ function Board({ v, m }) {
     t = T(v, v.turn),
     R = m.room, // فريق ما عنده أحد متصل: يتجاوزه المقدم، وفي الوضع التلقائي يتجاوزه الخادم
     away = R && R.members.some(x => x.team) && !R.members.some(x => x.team === v.turn && x.on);
-  return html`<section class="boardwrap"><div class="turnline" style=${`--c:${t.color}`}><b>${t.name}</b><span>${mine ? 'اختاروا الفئة والقيمة' : v.who.role === 'player' && v.who.team === v.turn ? '' : 'يختارون السؤال'}</span></div>${away && html`<div class="offline soft"><span>${t.name} غير متصلين${v.hostMode === 'auto' ? '، ويتجاوزهم الدور بعد شوي' : ''}</span>${can(v, 'skipTurn') && html`<${Btn} on=${() => m.send({ type: 'skipTurn' })}>تجاوز دورهم<//>`}</div>`}
+  return html`<section class="boardwrap"><div class="turnline" style=${`--c:${t.color}`}><b>${t.name}</b><span>${mine ? 'اختاروا الفئة والقيمة' : v.who.team === v.turn ? `الاختيار عند الكابتن ${capOf(v, v.turn) || ''}` : 'يختارون السؤال'}</span></div>${away && html`<div class="offline soft"><span>${t.name} غير متصلين${v.hostMode === 'auto' ? '، ويتجاوزهم الدور بعد شوي' : ''}</span>${can(v, 'skipTurn') && html`<${Btn} on=${() => m.send({ type: 'skipTurn' })}>تجاوز دورهم<//>`}</div>`}
     <div class="board" style=${`--n:${v.cats.length}`}>${v.cats.map(
       c =>
         html`<div class="col" key=${c.id} style=${`--k:${c.color}`}><div class="cat">${c.image ? html`<img src=${c.image} alt=""/>` : html`<${Icon} n=${c.icon} s=${30}/>`}<b>${c.name}</b></div><div class="cells">${v.board[
@@ -138,6 +141,14 @@ function Media({ c, v }) {
   useEffect(() => {
     if (c.stage === 'done' && m?.kind === 'audio') ref.current?.pause();
   }, [c.stage]);
+  // شبكة ضعيفة أو خادم يصحى: نعيد تحميل الصورة تلقائيًا قبل ما نقول إنها ما ظهرت
+  const [tries, setTries] = useState(0),
+    later = useRef();
+  useEffect(() => () => clearTimeout(later.current), []);
+  const retry = () => {
+    if (tries >= 2) set('err');
+    if (tries < 6) later.current = setTimeout(() => setTries(tries + 1), 700 * (tries + 1));
+  };
   if (!m) return null;
   const again = () => {
     ref.current.currentTime = 0;
@@ -147,7 +158,7 @@ function Media({ c, v }) {
       .catch(() => toast('ما اشتغل المقطع على هذا الجهاز', true));
   };
   if (m.kind === 'image' || m.kind === 'map')
-    return html`<figure class=${'media ' + m.kind}><img src=${m.src} alt="صورة السؤال" onError=${() => set('err')}/>${st === 'err' && html`<p>ما ظهرت الصورة. تخطّوا السؤال من خيارات المقدم.</p>`}${m.credit && c.stage === 'done' && html`<figcaption>${m.credit}</figcaption>`}</figure>`;
+    return html`<figure class=${'media ' + m.kind}><img src=${m.src + (tries ? '?r=' + tries : '')} alt="صورة السؤال" onLoad=${() => set('')} onError=${retry}/>${st === 'err' && html`<p>ما ظهرت الصورة. تخطّوا السؤال من خيارات المقدم.</p>`}${m.credit && c.stage === 'done' && html`<figcaption>${m.credit}</figcaption>`}</figure>`;
   if (m.kind === 'symbols') return html`<div class="media symbols" aria-label="رموز الشخصية">${m.items.map(x => html`<span>${x}</span>`)}</div>`;
   const label = st === 'blocked' || (quiet && !st) ? 'شغّلوا المقطع' : 'إعادة المقطع';
   if (m.kind === 'audio')
@@ -377,7 +388,10 @@ function Controls({ v, m, c, full, peek, press, secret }) {
       );
   }
   const w = v.who;
-  if (!out.length && w.role === 'player' && !can(v, 'answer')) out.push(html`<p class="hintline">السؤال عند ${team.name}</p>`);
+  if (!out.length && w.team && !can(v, 'answer'))
+    out.push(
+      html`<p class="hintline">${w.cap === false && (c.simul || c.race?.includes(w.team) || c.team === w.team) ? `الإجابة عند الكابتن ${capOf(v, w.team) || ''}، شاركوا رأيكم` : `السؤال عند ${team.name || 'الخصم'}`}</p>`,
+    );
   const tools =
     can(v, 'pause') &&
     html`<div class="tools">${c.left != null ? html`<button type="button" class="iconbtn" aria-label="استئناف" title="استئناف" onClick=${() => m.send({ type: 'resume' })}><${Icon} n="play"/></button>` : html`<button type="button" class="iconbtn" aria-label="إيقاف المؤقت" title="إيقاف المؤقت" disabled=${!c.endsAt || c.timeUp} onClick=${() => m.send({ type: 'pause' })}><${Icon} n="pause"/></button>`}<button type="button" class="iconbtn" aria-label="زد 15 ثانية" title="زد 15 ثانية" disabled=${c.simul} onClick=${() => m.send({ type: 'extend' })}><${Icon} n="timer"/></button>${skip}</div>`;
@@ -460,7 +474,7 @@ function People({ m }) {
   const R = m.room;
   return html`<h3>الحاضرون</h3><${Switch} label="أقفل الغرفة على الجدد" value=${R.locked} on=${x => m.lobby('lock', { on: x })}/><ul class="people">${R.members.map(
     p =>
-      html`<li key=${p.pid} class=${p.on ? '' : 'off'}><span>${p.name}${p.on ? '' : ' (غير متصل)'}</span>${p.role === 'player' || p.team ? html`<select aria-label=${'فريق ' + p.name} value=${p.team} onChange=${e => m.lobby('move', { pid: p.pid, team: e.target.value })}>${R.teams.map(t => html`<option value=${t.id} selected=${t.id === p.team}>${t.name}</option>`)}</select>` : html`<small>${{ host: 'المقدم', screen: 'شاشة', viewer: 'مشاهد' }[p.role]}</small>`}${p.pid !== R.me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${p.name}؟`, text: 'ما يقدر يرجع إلا إذا فتحت قفل الغرفة وأعدت دعوته.', yes: 'أخرجه', danger: true })) && m.lobby('kick', { pid: p.pid })}>إخراج</button>`}</li>`,
+      html`<li key=${p.pid} class=${p.on ? '' : 'off'}><span>${p.name}${p.on ? '' : ' (غير متصل)'}</span>${p.role === 'player' || p.team ? html`<select aria-label=${'فريق ' + p.name} value=${p.team} onChange=${e => m.lobby('move', { pid: p.pid, team: e.target.value })}>${R.teams.map(t => html`<option value=${t.id} selected=${t.id === p.team}>${t.name}</option>`)}</select>` : html`<small>${{ host: 'المقدم', screen: 'شاشة', viewer: 'مشاهد' }[p.role]}</small>`}${p.team && (R.caps?.[p.team] === p.pid ? html`<small class="capt">كابتن</small>` : html`<button type="button" class="link" onClick=${() => m.lobby('captain', { pid: p.pid })}>خله كابتن</button>`)}${p.pid !== R.me.pid && html`<button type="button" class="link" onClick=${async () => (await ask({ title: `إخراج ${p.name}؟`, text: 'ما يقدر يرجع إلا إذا فتحت قفل الغرفة وأعدت دعوته.', yes: 'أخرجه', danger: true })) && m.lobby('kick', { pid: p.pid })}>إخراج</button>`}</li>`,
   )}</ul>`;
 }
 function Menu({ v, m, close, exit }) {

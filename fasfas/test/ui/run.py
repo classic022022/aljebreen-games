@@ -39,14 +39,15 @@ def t_local(b):
     if p.locator('.line:not(:disabled)',has_text='دبلها').count():
         p.locator('.line',has_text='دبلها').click();p.wait_for_selector('.tag:has-text("مضاعفة")');check('تأثير الوسيلة يظهر ثم تُقفل',p.locator('.line.used:disabled',has_text='دبلها').count()==1);shot(p,'m-double')
     check('المباراة تكتمل وتعلن الفائز',play_local(p));shot(p,'m-over');p.click('text=الرئيسية');p.click('text=سجل المباريات');check('المباراة في السجل',p.locator('.hist li').count()==1);shot(p,'m-history');p.get_by_label('رجوع').click();p.click('text=الإحصائيات');p.wait_for_selector('.kpis');shot(p,'m-stats');check('بدون أخطاء في المتصفح (محلي)',not p.errs,p.errs);p.context.close()
-FORCE='''async ([id,val])=>{const E=await import('./shared/engine.js');const d=await(await fetch('bank.json')).json();const bank=new Map(d.questions.map(q=>[q.id,q]));const ctx={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};const q=bank.get(id);let s=E.createMatch({mode:'classic',cats:[q.cat,...['saudi','food','songs','who','sports','anime'].filter(c=>c!==q.cat).slice(0,5)],teams:[{name:'فريق البر',color:'#1F62E0',players:['سعد','نورة']},{name:'فريق البحر',color:'#D92B2B',players:['فهد']}]},ctx);s.board[q.cat][1].qid=id;s.teams[0].score=400;s.teams[1].score=300;s=E.apply(s,{type:'pick',cat:q.cat,i:1},ctx);localStorage.setItem('fasfas.match',JSON.stringify(s));}'''
+FORCE='''async ([id,val,d])=>{const E=await import('./shared/engine.js');const bank=new Map(d.questions.map(q=>[q.id,q]));const ctx={now:Date.now(),rand:Math.random,bank,cats:d.categories,who:{role:'device'}};const q=bank.get(id);let s=E.createMatch({mode:'classic',cats:[q.cat,...['saudi','food','songs','who','sports','anime'].filter(c=>c!==q.cat).slice(0,5)],teams:[{name:'فريق البر',color:'#1F62E0',players:['سعد','نورة']},{name:'فريق البحر',color:'#D92B2B',players:['فهد']}]},ctx);s.board[q.cat][1].qid=id;s.teams[0].score=400;s.teams[1].score=300;s=E.apply(s,{type:'pick',cat:q.cat,i:1},ctx);localStorage.setItem('fasfas.match',JSON.stringify(s));localStorage.setItem('fasfas.pack',JSON.stringify({id:s.id,qs:d.questions}));}'''
+BANK=json.load(open(ROOT+'/content/bank.json'))
 def t_types(b):
     ids={'text':'saudi01','mc':'saudi07','tf':'saudi06','image':'saudi08','person':'hollywood02','audio':'songs18','song':'songs11','video':'mixed05','mime':'cartoon06','who':'who07','riddle':'mixed02','order':'knowledge17','diff':'mixed04','speed':'mixed03','memory':'mixed07','hints':'football30','team':'saudi12'}
-    bank={q['id']:q for q in json.load(open(ROOT+'/public/bank.json'))['questions']}
+    bank={q['id']:q for q in json.load(open(ROOT+'/content/bank.json'))['questions']}
     for nm,w,h,ua,t,sc in(('m',390,844,AND,True,'light'),('d',1366,768,None,False,'dark')):
         p=ctx(b,w,h,ua,t,sc);p.goto(U);p.wait_for_selector('.home');good=0
         for ty,i in ids.items():
-            q=bank[i];assert q['type']==ty,(i,q['type'],ty);p.goto(U);p.wait_for_selector('.home');p.evaluate(FORCE,[i,200]);p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.question')
+            q=bank[i];assert q['type']==ty,(i,q['type'],ty);p.goto(U);p.wait_for_selector('.home');p.evaluate(FORCE,[i,200,BANK]);p.reload();p.click('text=كمّلوا مباراتكم');p.wait_for_selector('.question')
             if ty=='memory':shot(p,f'{nm}-{ty}-show');p.wait_for_selector('.qtext',timeout=12000)
             if ty in('mime','team'):shot(p,f'{nm}-{ty}');p.locator('.controls .btn.main').first.click();p.wait_for_timeout(100)
             else:shot(p,f'{nm}-{ty}')
@@ -116,7 +117,7 @@ def t_nows(b):
     A.goto(U+'?room='+code);A.locator('.field input').nth(1).fill('ب');A.click('text=ادخل');A.locator('.lteam').nth(1).locator('.btn').click();H.wait_for_timeout(500);H.click('text=ابدؤوا المباراة')
     for p in ps:p.wait_for_selector('.opt:not(:disabled)')
     check('السباق: لا إطار دور ولا رقم جولة',H.locator('.team.act').count()==0 and 'الجولة' not in H.locator('.prog').inner_text())
-    bank={q['q']:q for q in json.load(open(ROOT+'/public/bank.json'))['questions']};q=bank[H.locator('.qtext').inner_text().strip()] if H.locator('.qtext').count() else None
+    bank={q['q']:q for q in json.load(open(ROOT+'/content/bank.json'))['questions']};q=bank[H.locator('.qtext').inner_text().strip()] if H.locator('.qtext').count() else None
     good=lambda p:p.locator('.opt',has=p.locator(f'span:text-is("{q["a"]}")')).first
     for p in ps:p.evaluate("window.S=[];new MutationObserver(()=>document.querySelectorAll('.score').forEach(e=>S.push(e.textContent))).observe(document.body,{subtree:true,childList:true,characterData:true})")
     bad=A.locator('.opt',has_not=A.locator(f'span:text-is("{q["a"]}")')).first;bad.click();check('الاختيار يتلوّن فورًا',A.locator('.opt.mine').count()==1);good(H).click()
@@ -133,7 +134,7 @@ def t_admin(b):
     for t in('الفئات','القواعد','الوسائط','الذكاء الاصطناعي','الحسابات والسجل'):p.click(f'.abar >> text={t}');p.wait_for_timeout(350);shot(p,'a-'+{'الفئات':'cats','القواعد':'rules','الوسائط':'media','الذكاء الاصطناعي':'ai','الحسابات والسجل':'users'}[t])
     q=ctx(b,390,844,IPH,True);q.goto(U);q.click('text=بنك الفئات');check('السؤال المعتمد وصل للاعبين','587' in q.goto(U) and True or q.locator('.lnk',has_text='587').count()==1) if False else None;q.goto(U);q.wait_for_selector('.home');check('السؤال المعتمد وصل للعبة',q.locator('.lnk',has_text='587').count()==1);q.goto(U+'admin.html');q.wait_for_selector('.login');check('الإدارة مغلقة لغير المسجل',True);q.context.close();e=[x for x in p.errs if '401' not in x];check('بدون أخطاء (الإدارة)',not e,e[:3]);p.context.close()
 def t_offline(b):
-    p=ctx(b,390,844,None);p.goto(U);p.wait_for_selector('.home');p.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");p.wait_for_timeout(3500);p.context.set_offline(True);p.reload();p.wait_for_selector('.home',timeout=8000);p.click('text=لعب سريع');p.wait_for_selector('.question');check('اللعبة تفتح وتلعب بدون إنترنت',play_local(p));p.context.close()
+    p=ctx(b,390,844,None);p.goto(U);p.wait_for_selector('.home');p.evaluate("navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready)");p.wait_for_timeout(3500);p.context.set_offline(True);p.reload();p.wait_for_selector('.home',timeout=8000);p.click('text=لعب سريع');p.wait_for_selector('.question');check('اللعبة تفتح وتلعب بدون إنترنت',play_local(p));p.click('text=الرئيسية');p.wait_for_selector('.home');p.click('text=لعب سريع');p.wait_for_selector('.toast');check('مباراة جديدة ثانية بلا إنترنت: رسالة واضحة','تحتاج إنترنت' in p.locator('.toast').inner_text() and p.locator('.home').count()==1,p.locator('.toast').inner_text());p.context.close()
 try:
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--autoplay-policy=no-user-gesture-required'])

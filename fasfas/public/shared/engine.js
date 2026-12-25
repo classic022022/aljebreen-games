@@ -30,7 +30,7 @@ export function usable(q, opt = {}) {
 }
 const LEVEL_MAP = { easy: [1, 1, 2, 2, 3], mixed: [1, 2, 3, 4, 5], hard: [3, 3, 4, 4, 5] };
 
-function choose(bank, { cat, level, used, seen, opt, rand }) {
+export function choose(bank, { cat, level, used, seen, opt, rand }) {
   let pool = [];
   for (const q of bank.values()) if ((!cat || q.cat === cat) && !used.has(q.id) && usable(q, opt)) pool.push(q);
   if (!pool.length) return null;
@@ -163,7 +163,13 @@ function openQuestion(s, ctx, q, { value, cell = null, teamId, kind = null, simu
     r = s.rules;
   s.used.push(q.id);
   s.qn++;
-  const base = s.mode === 'quick' ? r.quick.time : (q.time || r.timeByType[q.type] || r.time) + (s.kids && q.time ? 15 : 0);
+  const fast = q.type === 'tf' || (q.opts?.length && !T.sound && !['video', 'memory'].includes(q.type)); // خيارات ظاهرة بلا مقطع يُنتظر
+  const base =
+    s.mode === 'quick'
+      ? r.quick.time + (s.kids ? 5 : 0)
+      : fast
+        ? (q.time || r.timeByType[q.type] || r.choiceTime) + (s.kids ? 10 : 0)
+        : (q.time || r.timeByType[q.type] || r.time) + (s.kids && q.time ? 15 : 0);
   const c = {
     n: s.qn,
     q,
@@ -446,12 +452,14 @@ function allowed(s, a, who) {
     host = who.role === 'host',
     presenter = s.hostMode === 'presenter';
   if (host && presenter) return true;
-  const mine = who.team && c && who.team === c.team;
+  const mine = who.team && c && who.team === c.team,
+    cap = who.cap !== false; // كابتن الفريق وحده يختار ويجاوب
+  if (!cap && ['pick', 'answer', 'tap', 'hint', 'line', 'judge', 'count'].includes(a.type)) return false;
   switch (a.type) {
     case 'pick':
       return who.team === s.teams[s.turn].id;
     case 'start':
-      return host || mine;
+      return host || (mine && (cap || who.pid === c.actor));
     case 'answer':
     case 'tap':
     case 'hint':
@@ -676,8 +684,9 @@ function answer(s, a, ctx, who) {
     return wrongTry(s, ctx, 1);
   }
   if (T === 'order') {
-    const v = Array.isArray(a.value) ? a.value.map(Number) : [];
+    let v = Array.isArray(a.value) ? a.value.map(Number) : []; // أماكن العناصر كما ظهرت، فالترتيب الصحيح لا يصل للجهاز قبل الإجابة
     if (v.length !== c.items.length || new Set(v).size !== v.length || v.some(i => !(i >= 0 && i < c.items.length))) fail('رتّبوا كل العناصر أول');
+    v = v.map(k => c.items[k].i);
     c.typed = v;
     const good = v.filter((x, i) => x === i).length;
     return good === v.length ? settle(s, ctx, true) : settle(s, ctx, false);
@@ -719,7 +728,8 @@ export function apply(prev, a, ctx) {
   // طلب متأخر من سؤال سابق، أو من نسخة السؤال قبل «سكب» (الرقم نفسه والسؤال تغيّر)
   if (prev.cur && ((a.n != null && a.n !== prev.cur.n) || (a.q != null && a.q !== prev.cur.q.id))) fail('هذا السؤال انتهى');
   if (a.for != null && prev.cur && a.type === 'judge' && a.for !== prev.cur.team) fail('انتقل السؤال للفريق الثاني'); // ضغطة ثانية على «خطأ» لا تُحسب على الخصم
-  if (a.type !== 'tick' && !allowed(prev, a, ctx.who)) fail('هذا الإجراء مو من صلاحيتك الآن');
+  if (a.type !== 'tick' && !allowed(prev, a, ctx.who))
+    fail(ctx.who.cap === false && allowed(prev, a, { ...ctx.who, cap: true }) ? 'الاختيار عند كابتن فريقكم' : 'هذا الإجراء مو من صلاحيتك الآن');
   const s = copy(prev),
     c = s.cur,
     r = s.rules;
@@ -1001,10 +1011,10 @@ export function viewFor(s, who = { role: 'device' }) {
       count: c.count,
       revealAt: c.revealAt,
       q: q.type === 'memory' && c.stage === 'show' && !over ? null : q.type === 'mime' ? 'مثّلوها بدون ولا كلمة' : q.q,
-      media: q.media || null,
+      media: q.media ? { ...q.media, credit: over ? q.media.credit : undefined } : null,
       time0: q.time || null,
       opts: c.opts?.map(o => ({ t: o.t, gone: !!o.gone, ...(over ? { ok: o.ok } : {}) })) || null,
-      items: c.items || null,
+      items: c.items?.map((x, i) => ({ t: x.t, i })) || null,
       found: c.found || null,
       misses: c.misses || 0,
       odd: q.type === 'speed' ? c.odd : null,

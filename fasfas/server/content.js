@@ -1,7 +1,7 @@
 // البنك والفئات والقواعد: قراءة سريعة من الذاكرة وتحقق قبل الاعتماد
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import zlib from 'node:zlib';
+import path from 'node:path';
 import { day as today } from './reports.js';
 import { cleanRules } from '../public/shared/config.js';
 import { cleanQuestion, problems } from '../public/shared/validate.js';
@@ -47,6 +47,8 @@ const sig = q => JSON.stringify(KEY.map(k => q[k] ?? null));
 export class Content {
   constructor(store) {
     this.s = store;
+    this.key = 'dev';
+    this.files = new Map();
   }
   /** يضيف جديد البنك المرفق إلى القاعدة. ما حذفه المشرف لا يرجع، وما عدّله لا يُستبدل */
   seed(file) {
@@ -79,28 +81,40 @@ export class Content {
   rules() {
     return cleanRules(this.s.get('rules', 'default')?.data || {});
   }
+  /** أسماء ملفات الصور تكشف الإجابة (jp.svg)، فتصل للاعبين باسم مشفّر */
+  mask(m) {
+    if (!m?.src || m.src.startsWith('media/u/')) return m;
+    const t = crypto.createHmac('sha256', this.key).update(m.src).digest('hex').slice(0, 20) + path.extname(m.src);
+    this.files.set(t, m.src);
+    return { ...m, src: 'media/x/' + t };
+  }
   live() {
     const day = today();
     if (this._live?.day === day) return this._live;
     const cats = this.cats(),
       on = new Set(cats.filter(c => c.active).map(c => c.id));
-    const qs = this.questions().filter(q => q.status === 'approved' && on.has(q.cat) && !(q.recheck && q.recheck < day));
+    const all = this.questions();
+    for (const q of all) this.mask(q.media); // حتى الموقوف: قد يكون مفتوحًا في مباراة شغّالة
+    const qs = all.filter(q => q.status === 'approved' && on.has(q.cat) && !(q.recheck && q.recheck < day));
+    // ما يصل للمتصفح: الفئات وأعداد الأسئلة فقط. لا نص سؤال ولا إجابة
+    const n = {};
+    for (const q of qs) {
+      const k = [q.cat, q.type, q.level, q.opts?.length ? 1 : 0].join('|');
+      n[k] = (n[k] || 0) + 1;
+    }
+    const map = new Map(qs.map(({ updatedAt, updatedBy, origin, verified, recheck, ...q }) => [q.id, { ...q, media: this.mask(q.media) }]));
     const json = JSON.stringify({
-      version: 1,
+      version: 2,
       categories: cats,
       rules: this.rules(),
-      questions: qs.map(({ updatedAt, updatedBy, origin, ...q }) => q),
+      total: qs.length,
+      index: Object.entries(n).map(([k, c]) => {
+        const [cat, type, level, opts] = k.split('|');
+        return [cat, type, +level, +opts, c];
+      }),
+      media: [...new Set([...map.values()].map(q => q.media?.src).filter(s => s && !s.endsWith('.mp4')))].sort(),
     });
-    let br, gz;
-    return (this._live = {
-      day,
-      cats,
-      map: new Map(qs.map(q => [q.id, q])),
-      json,
-      br: () => (br ||= zlib.brotliCompressSync(json, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } })),
-      gz: () => (gz ||= zlib.gzipSync(json)),
-      etag: '"' + crypto.createHash('sha1').update(json).digest('base64url') + '"',
-    });
+    return (this._live = { day, cats, map, json, etag: '"' + crypto.createHash('sha1').update(json).digest('base64url') + '"' });
   }
   saveQuestion(x, who, role) {
     const old = x.id && this.question(x.id),

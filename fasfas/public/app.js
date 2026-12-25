@@ -1,5 +1,5 @@
 import { html, render, useApp, state, update, db, seat, go, applyPrefs, Dialog, Icon, toast, ask, Logo, findServer } from './ui/lib.js';
-import { LocalMatch, flushOutbox } from './ui/driver.js';
+import { LocalMatch, flushOutbox, stock } from './ui/driver.js';
 import { Play, Over } from './ui/play.js';
 import { Setup, startLocal, randomCats } from './ui/setup.js';
 import { Join, Lobby, resumeRoom } from './ui/room.js';
@@ -91,12 +91,12 @@ applyPrefs();
 (async () => {
   const root = document.getElementById('app');
   try {
-    const data = await (await fetch('bank.json')).json();
-    const cats = [...data.categories].sort((a, b) => a.order - b.order),
-      on = new Set(cats.filter(c => c.active !== false).map(c => c.id));
+    const data = await (await fetch('catalog.json')).json();
+    const cats = [...data.categories].sort((a, b) => a.order - b.order);
     Object.assign(state, {
       cats,
-      bank: new Map(data.questions.filter(q => q.status === 'approved' && on.has(q.cat)).map(q => [q.id, q])),
+      index: data.index,
+      total: data.total,
       rules: data.rules || null,
     });
     // إعادة ربط نتيجة مباراة بطولة استُكملت بعد إعادة فتح المتصفح
@@ -122,7 +122,7 @@ applyPrefs();
       mine && !other && Date.now() - mine.at < 12 * 36e5 && (invited ? mine.code === code : was === 'room' || (was === 'match' && !state.match));
     if (invited || back) update({ busy: back ? 'نرجعك للغرفة' : 'نوصلك بالغرفة' });
     Promise.resolve(findServer(invited || back ? 6 : 2)).then(async on => {
-      if (on) flushOutbox();
+      if (on) (flushOutbox(), stock());
       if (!invited && !back) return;
       update({ busy: null });
       if (invited) history.replaceState({}, '', location.pathname);
@@ -130,10 +130,10 @@ applyPrefs();
       if (back) await resumeRoom();
       if (invited && !state.room) go('join', { code });
     });
-    addEventListener('online', async () => (await findServer(3)) && flushOutbox());
+    addEventListener('online', async () => (await findServer(3)) && (flushOutbox(), stock()));
   } catch (e) {
     console.error(e);
-    root.innerHTML = '<p class="boot">تعذّر تحميل الأسئلة. تأكدوا من الاتصال ثم أعيدوا فتح الصفحة.</p>';
+    root.innerHTML = '<p class="boot">تعذّر فتح اللعبة. تأكدوا من الاتصال ثم أعيدوا فتح الصفحة.</p>';
   }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     // نسخة جديدة وصلت وأنت في الرئيسية: نحدّث الصفحة. أما وسط اللعب فتنتظر الزيارة القادمة

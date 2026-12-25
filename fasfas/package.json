@@ -1,6 +1,6 @@
 {
   "name": "fasfas",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "فصفص: لعبة أسئلة وتحديات جماعية",
   "type": "module",
   "main": "server/index.js",
@@ -26,6 +26,7 @@
   "devDependencies": {
     "@fontsource-variable/alexandria": "5.3.1",
     "@fontsource/lalezar": "5.3.1",
+    "@neon/config": "^1.19.0",
     "@phosphor-icons/core": "2.1.1",
     "flag-icons": "7.9.0",
     "htm": "3.1.1",

@@ -31,7 +31,7 @@ export async function start({
     errors.length = Math.min(errors.length, 100);
     if (!quiet) console.error(e);
   }; // prettier-ignore
-  const store = new Store(dataDir, storeOpts), content = new Content(store), bank = path.join(PUB, 'bank.json'); // prettier-ignore
+  const store = new Store(dataDir, storeOpts), content = new Content(store), bank = path.join(ROOT, 'content', 'bank.json'); // prettier-ignore
   store.onReady(() => content.seed(bank)); // بعد كل اتصال بالقاعدة: محتواها هو المرجع
   await store.init();
   if (!store.ready || store.mode === 'file') content.seed(bank);
@@ -40,6 +40,11 @@ export async function start({
     secret = store.get('meta', 'secret')?.value || crypto.randomBytes(32).toString('hex');
     store.put('meta', { id: 'secret', value: secret });
   }
+  content.key = crypto
+    .createHash('sha256')
+    .update('media' + secret)
+    .digest();
+  content.touch();
   const audit = (who, action, target = '', info = '') =>
     store.put('audit', {
       id: Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
