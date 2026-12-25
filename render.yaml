@@ -26,4 +26,4 @@ services:
       - key: APP_SECRET
         generateValue: true
       - key: SETUP_HASH
-        value: 6518254a8669f211ef3989ffc4bf07d100df16c06fa9fdfdadb36ef58a6a3164
+        value: 454b3cef1cf6a2de92e4d82664a60540a38a61e941fad9f0f4df10dcb5f8b9cc
